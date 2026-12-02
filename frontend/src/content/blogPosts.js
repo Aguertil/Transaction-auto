@@ -4,6 +4,148 @@
  */
 export const blogPosts = [
   {
+    slug: 'malus-2027-voiture-occasion',
+    title: 'Malus 2027 : ce qui change pour une voiture d’occasion',
+    description:
+      'Malus 2027 : seuil à 103 g/km, plafond à 90 000 €. Qui paie sur une voiture d’occasion, comment est calculé un import et quoi vérifier avant d’acheter.',
+    date: '2026-12-02',
+    keywords: ['malus 2027', 'malus voiture occasion', 'barème malus 2027', 'malus import occasion', 'malus au poids 2027'],
+    content: [
+      {
+        type: 'p',
+        text: 'Le malus 2027 démarre à 103 g/km de CO2 au lieu de 108 g/km en 2026, et son plafond passe de 80 000 € à 90 000 €. Bonne nouvelle pour l’occasion : une voiture déjà immatriculée en France ne paie pas de malus quand elle change de propriétaire. Le nouveau barème concerne surtout les voitures neuves et les véhicules importés immatriculés pour la première fois à partir du 1er janvier 2027.'
+      },
+      {
+        type: 'p',
+        text: 'Voici ce qui change concrètement, qui paie quoi et les bons réflexes avant d’acheter ou de vendre.'
+      },
+      { type: 'h2', text: 'Quel est le barème du malus 2027 ?' },
+      {
+        type: 'p',
+        text: 'Le barème est inscrit à l’article L421-62 du code des impositions sur les biens et services. Pour les véhicules mesurés selon la norme WLTP (la quasi-totalité des voitures récentes), il prévoit :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'En dessous de 103 g/km : pas de malus.',
+          'À 103 g/km : 50 €. Le montant augmente ensuite à chaque gramme supplémentaire.',
+          'Au-delà de 189 g/km : 90 000 €, le montant maximal.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour comparaison, en 2026, le malus commence à 108 g/km (50 €) et atteint son maximum de 80 000 € au-delà de 191 g/km. Une même voiture paiera donc plus cher si sa première immatriculation a lieu en 2027 plutôt qu’en 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Attention : le projet de loi de finances pour 2027 est encore en discussion au Parlement. Le barème ci-dessus est celui que la loi prévoit déjà pour 2027 ; il peut encore être modifié par le budget voté en fin d’année. Vérifiez le barème définitif avant une commande importante.'
+      },
+      { type: 'h2', text: 'Le malus au poids change-t-il en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Non, pas d’après le texte en vigueur. Le malus au poids (taxe sur la masse en ordre de marche) a été durci au 1er janvier 2026 et le même barème s’applique « à compter de 2026 », donc aussi en 2027 :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Jusqu’à 1 499 kg : 0 €.',
+          'De 1 500 à 1 699 kg : 10 € par kilo.',
+          'De 1 700 à 1 799 kg : 15 € par kilo.',
+          'De 1 800 à 1 899 kg : 20 € par kilo.',
+          'De 1 900 à 1 999 kg : 25 € par kilo.',
+          'À partir de 2 000 kg : 30 € par kilo.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Ces tarifs s’appliquent par tranche : seuls les kilos situés dans chaque tranche sont taxés au tarif de cette tranche. Le cumul du malus CO2 et du malus au poids ne peut pas dépasser le montant maximal du barème CO2. Les hybrides bénéficient d’un abattement sur la masse (100 kg, ou 200 kg pour certains hybrides rechargeables).'
+      },
+      { type: 'h2', text: 'Faut-il payer le malus sur une voiture d’occasion en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Le malus CO2 et le malus au poids sont dus une seule fois, lors de la première immatriculation du véhicule en France. Tout dépend donc de l’histoire de la voiture :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Voiture déjà immatriculée en France : pas de malus lors de la revente. L’acheteur paie seulement les frais habituels de carte grise (taxe régionale, taxe fixe, acheminement).',
+          'Voiture importée d’occasion : le malus est dû lors de sa première immatriculation française, avec une réduction selon son âge (voir ci-dessous).',
+          'Voiture mise en circulation pour la première fois avant le 1er janvier 2015 : le malus est nul, même en cas d’import.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour un vendeur particulier ou un garage qui revend une voiture française, 2027 ne change donc rien au moment de la vente. Le malus déjà payé (ou non) par le premier propriétaire ne se rembourse pas et ne se paie pas une deuxième fois.'
+      },
+      { type: 'h2', text: 'Comment se calcule le malus d’un véhicule d’occasion importé ?' },
+      {
+        type: 'p',
+        text: 'Pour une voiture importée, on n’applique pas le barème de l’année de l’import, mais celui de l’année de première immatriculation, que ce soit en France ou à l’étranger. Le montant obtenu est ensuite réduit d’une décote qui dépend du nombre de mois écoulés depuis cette première immatriculation.'
+      },
+      {
+        type: 'p',
+        text: 'Conséquence pratique : une voiture immatriculée en Allemagne en 2023 et importée en 2027 reste taxée selon le barème 2023, diminué de sa décote. Le barème 2027 ne la concerne pas. En revanche, une voiture presque neuve immatriculée pour la première fois à l’étranger en 2027, puis importée, relève du barème 2027.'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Relevez la date de première immatriculation sur le certificat étranger.',
+          'Notez les émissions de CO2 (WLTP) et la masse en ordre de marche indiquées sur le certificat de conformité.',
+          'Appliquez le barème de l’année de première immatriculation, puis la décote liée à l’âge.',
+          'Intégrez ce montant dans le prix d’achat avant de vous engager : c’est l’acheteur qui paie, au moment de la carte grise.'
+        ]
+      },
+      { type: 'h2', text: 'Qui est exonéré ou bénéficie d’une réduction ?' },
+      {
+        type: 'ul',
+        items: [
+          'Les voitures 100 % électriques, à hydrogène ou combinant les deux : exonérées.',
+          'Les véhicules accessibles en fauteuil roulant : exonérés.',
+          'Les titulaires de la carte mobilité inclusion mention « invalidité », de la carte d’invalidité militaire, ou les foyers ayant un enfant à charge titulaire de l’une de ces cartes : exonération pour un véhicule.',
+          'Les familles d’au moins trois enfants à charge : abattement de 20 g/km de CO2 et de 200 kg par enfant, pour un véhicule d’au moins cinq places. Le malus est payé puis remboursé sur demande, au plus tard le 31 décembre de la deuxième année qui suit l’immatriculation.'
+        ]
+      },
+      { type: 'h2', text: 'Acheter avant ou après le 1er janvier 2027 ?' },
+      {
+        type: 'p',
+        text: 'Pour une voiture neuve, ce qui compte est la date de première immatriculation, pas la date de commande. Une voiture livrée et immatriculée en janvier 2027 relève du barème 2027, même si elle a été commandée en 2026. Pour une voiture d’occasion déjà immatriculée en France, la date d’achat n’a aucun effet sur le malus.'
+      },
+      {
+        type: 'p',
+        text: 'Lors de la vente, pensez aux documents obligatoires : le certificat de cession (CERFA 15776) signé par les deux parties, la carte grise barrée et le code de cession ANTS. Sur actedevente.fr, vous pouvez générer gratuitement le certificat de cession et les autres documents de vente (facture ou attestation de vente, contrat de vente).'
+      },
+      { type: 'h2', text: 'Questions fréquentes sur le malus 2027' },
+      { type: 'h3', text: 'Le vendeur d’une voiture d’occasion doit-il payer le malus ?' },
+      {
+        type: 'p',
+        text: 'Non. Le malus est une taxe liée à la carte grise : quand il est dû (cas d’un import), c’est la personne qui immatricule le véhicule, donc l’acheteur, qui le paie.'
+      },
+      { type: 'h3', text: 'Une voiture de 2015 importée en 2027 paiera-t-elle le barème 2027 ?' },
+      {
+        type: 'p',
+        text: 'Non. Elle est taxée selon le barème de son année de première immatriculation, puis réduite selon son âge. Le malus est nul seulement pour les voitures mises en circulation avant le 1er janvier 2015.'
+      },
+      { type: 'h3', text: 'Les hybrides rechargeables paient-ils le malus en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Oui, s’ils dépassent les seuils. Ils paient le malus CO2 selon leurs émissions et bénéficient d’un abattement de 100 ou 200 kg sur le malus au poids, selon leur autonomie électrique.'
+      },
+      { type: 'h3', text: 'Le barème 2027 peut-il encore changer ?' },
+      {
+        type: 'p',
+        text: 'Oui. Le budget 2027 est en cours d’examen. Tant que la loi de finances n’est pas publiée, le barème prévu par le code reste celui décrit dans cet article.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 2 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : Légifrance, code des impositions sur les biens et services, articles L421-60, L421-62 (barème CO2), L421-65 à L421-70 (exonérations et abattements) et L421-72 à L421-75 (malus au poids) ; impots.gouv.fr, notice du formulaire 1712-SD (remboursement familles nombreuses, véhicules importés) et page « remboursement de la taxe sur la masse en ordre de marche » ; Sénat, dossier du projet de loi de finances pour 2027.'
+      }
+    ]
+  },
+  {
     slug: 'code-de-cession-ants',
     title: 'Code de cession ANTS : comment l’obtenir et le transmettre',
     description:
