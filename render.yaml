@@ -5,7 +5,7 @@
 
 services:
   - type: web
-    name: auto-documents-api
+    name: actedevente-api # renommé dans le tableau de bord le 04/12/2026 (garder identique)
     runtime: node
     region: frankfurt
     plan: free
@@ -45,7 +45,7 @@ services:
         sync: false
 
   - type: web
-    name: auto-documents-web
+    name: actedevente-web # renommé dans le tableau de bord le 04/12/2026 (garder identique)
     runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
@@ -54,7 +54,7 @@ services:
       - key: VITE_API_URL
         fromService:
           type: web
-          name: auto-documents-api
+          name: actedevente-api
           envVarKey: RENDER_EXTERNAL_URL
       - key: VITE_GA_MEASUREMENT_ID
         sync: false
