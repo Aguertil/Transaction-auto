@@ -4,6 +4,141 @@
  */
 export const blogPosts = [
   {
+    slug: 'vendre-voiture-crit-air-3',
+    title: 'Vendre une voiture Crit’Air 3 : règles ZFE en 2027',
+    description:
+      'Vendre une voiture Crit’Air 3 reste légal partout en France. ZFE du Grand Paris, Lyon, Strasbourg : ce qui change en 2027 et les papiers à préparer.',
+    date: '2026-12-06',
+    keywords: ['vendre voiture crit’air 3', 'crit’air 3 2027', 'zfe grand paris 2027', 'vignette crit’air vente', 'voiture diesel 2010 zfe'],
+    content: [
+      {
+        type: 'p',
+        text: 'Vendre une voiture Crit’Air 3 reste parfaitement légal, partout en France, y compris dans une zone à faibles émissions (ZFE). Les ZFE limitent le droit de circuler dans un périmètre et à certaines heures, pas le droit de vendre. En revanche, le calendrier 2027 des grandes métropoles pèse sur la demande et sur le prix : mieux vaut connaître les règles avant de fixer votre annonce.'
+      },
+      {
+        type: 'p',
+        text: 'Voici quelles voitures sont classées Crit’Air 3, où elles sont déjà interdites, ce qui est annoncé pour 2027 et les documents à remettre à l’acheteur.'
+      },
+      { type: 'h2', text: 'Quelles voitures sont classées Crit’Air 3 ?' },
+      {
+        type: 'p',
+        text: 'La vignette Crit’Air dépend de la norme Euro du véhicule, inscrite sur la carte grise, et de son énergie. Pour une voiture particulière, la fiche officielle de service-public.fr indique :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Crit’Air 3 essence : normes Euro 2 et Euro 3, soit en pratique des voitures immatriculées de 1997 à 2005.',
+          'Crit’Air 3 diesel : norme Euro 4, soit des voitures immatriculées de 2006 à 2010.',
+          'Crit’Air 2 : essence Euro 4 (2006 à 2010) et diesel Euro 5 ou plus récent (à partir de 2011).',
+          'Crit’Air 4 et 5 : diesels plus anciens (Euro 3 et Euro 2).'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Une diesel de 2010 ou une essence de 2005 est donc en général classée Crit’Air 3. Pour en être certain, vérifiez la norme Euro indiquée sur la carte grise ou faites une simulation sur le site officiel certificat-air.gouv.fr.'
+      },
+      { type: 'h2', text: 'Peut-on vendre une voiture Crit’Air 3 dans une ZFE ?' },
+      {
+        type: 'p',
+        text: 'Oui. Aucune règle n’interdit la vente d’un véhicule selon sa vignette. Une ZFE est créée par un arrêté local du maire ou du président de la métropole. Elle interdit à certains véhicules de rouler dans un périmètre, parfois seulement à certaines heures. La vente, la carte grise et le transfert de propriété ne sont pas concernés.'
+      },
+      {
+        type: 'p',
+        text: 'L’acheteur, lui, doit savoir où il pourra rouler. Un acheteur qui habite hors ZFE, ou qui bénéficie d’une dérogation, peut utiliser la voiture sans contrainte. C’est souvent ce public qu’il faut viser dans votre annonce.'
+      },
+      { type: 'h2', text: 'Où les voitures Crit’Air 3 sont-elles déjà interdites ?' },
+      {
+        type: 'p',
+        text: 'Selon service-public.fr, 38 territoires sont concernés par l’obligation de créer une ZFE. Seules les métropoles de Paris et de Lyon doivent obligatoirement restreindre les voitures Crit’Air 3, car la qualité de l’air y dépasse régulièrement les normes. Les autres villes fixent leur propre calendrier.'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Grand Paris : à l’intérieur de l’A86 (autoroute exclue), les voitures Crit’Air 3, 4, 5 et non classées sont interdites en semaine de 8 h à 20 h, hors jours fériés, depuis le 1er janvier 2025.',
+          'Lyon : les Crit’Air 3, 4, 5 et non classés ne peuvent ni circuler ni stationner dans le périmètre de la ZFE depuis le 1er janvier 2025. La Métropole précise que sa réglementation est toujours en vigueur.',
+          'Strasbourg : l’interdiction des Crit’Air 3 était prévue au 1er janvier 2027. L’Eurométropole a annoncé le 8 octobre 2026 son report d’un an, après une consultation publique.'
+        ]
+      },
+      { type: 'h2', text: 'Qu’est-ce qui change pour les Crit’Air 3 au 1er janvier 2027 ?' },
+      {
+        type: 'p',
+        text: 'Le point clé concerne le Grand Paris. La Ville de Paris indique que la période dite « pédagogique », pendant laquelle aucune sanction n’est appliquée, court jusqu’au 31 décembre 2026. Après cette date, la Métropole peut passer aux contrôles et aux amendes. Surveillez ses annonces officielles avant de vous déplacer.'
+      },
+      {
+        type: 'p',
+        text: 'Rouler dans une ZFE sans vignette, ou avec une vignette non autorisée, expose à une amende forfaitaire de 68 € pour une voiture particulière, qui peut aller jusqu’à 450 €. Le véhicule peut aussi être immobilisé et mis en fourrière.'
+      },
+      {
+        type: 'p',
+        text: 'Conséquence pour les vendeurs : en Île-de-France, la fin de la tolérance peut pousser davantage de propriétaires à vendre en même temps, ce qui augmente l’offre de Crit’Air 3 sur le marché. Vendre tôt, ou viser des acheteurs hors ZFE, est souvent plus efficace.'
+      },
+      { type: 'h2', text: 'Comment vendre une voiture Crit’Air 3 : les étapes' },
+      {
+        type: 'ol',
+        items: [
+          'Vérifiez la vignette et la norme Euro de la voiture, et indiquez-les clairement dans l’annonce.',
+          'Faites passer le contrôle technique si la voiture a plus de 4 ans : le procès-verbal doit dater de moins de 6 mois le jour de la vente (moins de 2 mois si une contre-visite a été prescrite).',
+          'Téléchargez le certificat de situation administrative (ex-certificat de non-gage), daté de moins de 15 jours.',
+          'Remplissez avec l’acheteur le certificat de cession (CERFA 15776) en deux exemplaires, avec la date, l’heure et le kilométrage.',
+          'Barrez la carte grise avec la mention « Vendu le » ou « Cédé le », suivie de la date et de l’heure, puis signez-la.',
+          'Déclarez la cession en ligne sur le site de l’ANTS et remettez le code de cession à l’acheteur.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'La déclaration de cession doit être faite dans les 15 jours qui suivent la remise du véhicule. Elle enregistre officiellement le changement de propriétaire : ne la repoussez pas.'
+      },
+      {
+        type: 'p',
+        text: 'Pour gagner du temps, ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli, ainsi que les autres documents de vente (facture, contrat de vente, mandat d’immatriculation).'
+      },
+      { type: 'h2', text: 'La vignette Crit’Air se transmet-elle à l’acheteur ?' },
+      {
+        type: 'p',
+        text: 'La vignette est attribuée au véhicule, pas à son propriétaire. Selon service-public.fr, elle est délivrée sans limite de durée et reste valable tant qu’elle est lisible. Elle ne peut pas être décollée et recollée sur un autre pare-brise. Laissez-la donc sur la voiture vendue. Si elle est absente ou abîmée, l’acheteur peut en commander une sur certificat-air.gouv.fr pour 3,85 €, frais d’envoi inclus.'
+      },
+      { type: 'h2', text: 'Comment mieux vendre une Crit’Air 3 ?' },
+      {
+        type: 'ul',
+        items: [
+          'Diffusez l’annonce au-delà de votre ville : les acheteurs en zone rurale ou périurbaine ne sont pas concernés par les ZFE.',
+          'Soyez transparent sur la vignette : un acheteur bien informé dès l’annonce, c’est moins de litiges après la vente.',
+          'Fournissez un dossier complet (contrôle technique récent, factures d’entretien, certificat de situation administrative) : c’est un argument fort sur un modèle ancien.',
+          'Pensez aux professionnels : un garage peut reprendre la voiture lors de l’achat d’un modèle plus récent.'
+        ]
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Est-il interdit de vendre une voiture Crit’Air 3 en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Non. Aucune loi n’interdit la vente d’une voiture selon sa vignette Crit’Air. Les ZFE ne limitent que la circulation dans certains périmètres.'
+      },
+      { type: 'h3', text: 'Un acheteur parisien peut-il acheter ma Crit’Air 3 ?' },
+      {
+        type: 'p',
+        text: 'Oui, mais il ne pourra pas rouler en semaine de 8 h à 20 h à l’intérieur de l’A86, sauf dérogation ou pass journalier accordé par la Métropole du Grand Paris. Prévenez-le avant la vente.'
+      },
+      { type: 'h3', text: 'Qui n’est pas concerné par les interdictions ZFE ?' },
+      {
+        type: 'p',
+        text: 'Les véhicules d’intérêt général (secours, ambulances), ceux du ministère des Armées et les personnes titulaires de la carte mobilité inclusion « stationnement » restent autorisés. Chaque métropole peut aussi accorder ses propres dérogations, par exemple pour des horaires de travail décalés.'
+      },
+      { type: 'h3', text: 'Ma voiture diesel de 2011 est-elle Crit’Air 3 ?' },
+      {
+        type: 'p',
+        text: 'En principe non : une diesel Euro 5, immatriculée à partir du 1er janvier 2011, est classée Crit’Air 2. En cas de doute, la norme Euro inscrite sur la carte grise fait foi.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 6 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : service-public.fr, fiche « Certificat qualité de l’air (vignette Crit’Air) » (vérifiée le 4 décembre 2026) ; entreprendre.service-public.fr, fiche « Zones à faibles émissions mobilité (ZFE-m) » ; service-public.fr, fiche « Carte grise : hériter d’un véhicule » (formalités de cession) ; Ville de Paris, page « Zone à faibles émissions métropolitaine : comment ça marche ? » ; Métropole de Lyon, zfe.grandlyon.com ; mieuxrespirerenville.gouv.fr, liste des ZFE françaises ; Eurométropole de Strasbourg, « ZFE : vers un report de l’interdiction des Crit’Air 3 » (8 octobre 2026).'
+      }
+    ]
+  },
+  {
     slug: 'malus-2027-voiture-occasion',
     title: 'Malus 2027 : ce qui change pour une voiture d’occasion',
     description:
