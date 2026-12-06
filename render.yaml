@@ -135,6 +135,9 @@ services:
         source: /blog/malus-2027-voiture-occasion
         destination: /blog/malus-2027-voiture-occasion/index.html
       - type: rewrite
+        source: /blog/vendre-voiture-crit-air-3
+        destination: /blog/vendre-voiture-crit-air-3/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite
