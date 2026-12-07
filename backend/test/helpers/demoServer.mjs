@@ -11,6 +11,7 @@ import { JWT_SECRET } from '../../src/config/jwt.js';
 import dossierRoutes from '../../src/routes/dossiers.js';
 import documentRoutes from '../../src/routes/documents.js';
 import depotRoutes from '../../src/routes/depot.js';
+import billingRoutes from '../../src/routes/billing.js';
 import { installMemoryModels } from './memoryModels.js';
 
 const user = new User({
@@ -27,6 +28,7 @@ app.get('/api/auth/me', (_req, res) => res.json({ user: user.toPublicJSON() }));
 app.use('/api/dossiers', dossierRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/depot', depotRoutes);
+app.use('/api/billing', billingRoutes);
 
 const port = Number(process.env.PORT || 3001);
 app.listen(port, () => {
