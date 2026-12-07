@@ -102,3 +102,19 @@ test('contrôle technique : le kilométrage remplit le champ vide', () => {
   const fd = appliquerAuFormulaire({ societe: {}, client: {}, vehicule: {} }, [{ type: 'controle-technique', champs: { vehicule: { kilometrage: '84500' } } }]);
   assert.equal(fd.vehicule.kilometrage, '84500');
 });
+
+test('carte grise au nom du garage et CNI de l’acheteur : vente pro à particulier', () => {
+  const cg = { type: 'carte-grise', champs: { vehicule: { titulaire: 'MB AUTO' }, titulaire: { nom: 'MB AUTO' } } };
+  const cni = { type: 'cni', champs: { client: { nom: 'HAMMOUCHAN', prenom: 'Ilhame' } } };
+  const d = detecterTypeVente([cg, cni], { formData: { societe: { type: 'pro', raisonSociale: 'MB AUTO' } } });
+  assert.equal(d.parcours, 'vente-pro-particulier');
+  assert.equal(d.roles.get(cni), 'acheteur');
+});
+
+test('carte grise étrangère : ses champs remplissent le véhicule', () => {
+  const cg = { type: 'cg-etrangere', champs: { vehicule: { marque: 'BMW', vin: 'WBA123' } } };
+  const [r] = rangerPieces([cg], { wanted: ['cg-etrangere'] });
+  assert.equal(r.section, 'vehicule');
+  const fd = appliquerAuFormulaire({ vehicule: {} }, [r]);
+  assert.equal(fd.vehicule.marque, 'BMW');
+});

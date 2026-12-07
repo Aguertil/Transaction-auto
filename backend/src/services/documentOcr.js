@@ -835,6 +835,27 @@ export function classerTexte(text, nomFichier = '') {
   return 'autre';
 }
 
+/** Plaque au format français : SIV (AB-123-CD) ou ancien FNI (123 ABC 45). */
+export function estPlaqueFrancaise(plaque) {
+  const p = String(plaque || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(p) || /^\d{1,4}[A-Z]{1,3}(\d{2}|2A|2B|97\d)$/.test(p);
+}
+
+/**
+ * Carte grise reconnue comme étrangère : les codes (A, B, D.1, E…) sont
+ * harmonisés dans l'UE, on la lit donc comme une carte grise. Si la plaque
+ * lue est française, c'était en fait une carte grise française.
+ */
+async function lireCarteGriseEtrangere(buffer, mimetype) {
+  const data = await lireDocumentIa(buffer, mimetype, 'carte-grise');
+  const plaque = data.vehicule?.immatriculation;
+  if (estPlaqueFrancaise(plaque)) {
+    return { documentType: 'carte-grise', data, method: 'ia', confidence: null, textPreview: '' };
+  }
+  const vehicule = { ...data.vehicule, immatriculationEtrangere: plaque || '' };
+  return { documentType: 'cg-etrangere', data: { ...data, vehicule }, method: 'ia', confidence: null, textPreview: '' };
+}
+
 /**
  * Pièce déposée sans type : on la reconnaît, puis on la lit si c'est
  * une carte grise, une pièce d'identité, un Kbis ou un justificatif.
@@ -843,6 +864,7 @@ export async function analyserFichier(buffer, mimetype, nomFichier = '') {
   if (iaDisponible()) {
     try {
       const type = await classerDocumentIa(buffer, mimetype);
+      if (type === 'cg-etrangere') return lireCarteGriseEtrangere(buffer, mimetype);
       if (!TYPES_LISIBLES.has(type)) {
         return { documentType: type, data: {}, method: 'ia', confidence: null, textPreview: '' };
       }
