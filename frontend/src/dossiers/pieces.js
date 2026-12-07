@@ -106,8 +106,12 @@ export function detecterTypeVente(documents, { formData = {} } = {}) {
   let vendeur = null;
   let acheteur = null;
   if (documents.some((d) => d.type === 'cg-etrangere')) {
+    // Le titulaire du certificat étranger est le vendeur particulier. La partie
+    // « Vendeur UE » du quitus reste pour un professionnel : on n'y touche pas.
     raisons.push('carte grise étrangère');
-    return { parcours: 'import-ue', vendeur: 'pro', acheteur: 'particulier', roles, raisons };
+    cnis.forEach((d) => roles.set(d, 'acheteur'));
+    kbis.forEach((d) => roles.set(d, 'acheteur'));
+    return { parcours: 'import-ue', vendeur: 'particulier', acheteur: kbis.length ? 'pro' : 'particulier', roles, raisons };
   }
   if (cniTitulaire) {
     vendeur = 'particulier';
@@ -236,22 +240,13 @@ export function appliquerAuFormulaire(formData, documents, { detection = null } 
       if (km && !next.vehicule?.kilometrage) next.vehicule = { ...next.vehicule, kilometrage: km };
       continue;
     }
-    if (doc.type === 'carte-grise' && detection?.vendeur === 'particulier') {
+    if ((doc.type === 'carte-grise' || doc.type === 'cg-etrangere') && detection?.vendeur === 'particulier') {
       const t = doc.champs?.titulaire || {};
       const vide = (k) => !next.societe?.[k];
       const depuisCg = Object.fromEntries(
         ['nom', 'prenom', 'adresse', 'codePostal', 'ville'].filter((k) => t[k] && vide(k)).map((k) => [k, t[k]])
       );
       next.societe = { ...next.societe, ...depuisCg };
-    }
-    if (doc.type === 'cg-etrangere') {
-      // Le titulaire du certificat étranger est le vendeur dans l'UE (quitus fiscal)
-      const t = doc.champs?.titulaire || {};
-      const nom = [t.prenom, t.nom].filter(Boolean).join(' ');
-      const valeurs = { raisonSociale: nom, adresse: t.adresse, codePostal: t.codePostal, ville: t.ville, pays: t.pays };
-      const ue = { ...next.vendeurUE };
-      for (const [k, v] of Object.entries(valeurs)) if (v && !ue[k]) ue[k] = v;
-      next.vendeurUE = ue;
     }
     if (!doc.section) continue;
     next[doc.section] = { ...next[doc.section], ...valeursPour(doc) };
