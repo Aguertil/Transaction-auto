@@ -5,7 +5,7 @@ import './Dossiers.css';
 /**
  * Bandeau du dossier ouvert : étapes, informations manquantes et actions.
  */
-export default function DossierBar({ dossier, parcoursLabel, saveState, onStatut, onDuplicate, onFocusField }) {
+export default function DossierBar({ dossier, parcoursLabel, saveState, onStatut, onDuplicate, onDelete, onFocusField }) {
   if (!dossier) return null;
   const manquants = dossier.manquants || [];
   const nbGen = (dossier.generations || []).length;
@@ -69,6 +69,11 @@ export default function DossierBar({ dossier, parcoursLabel, saveState, onStatut
         <button type="button" className="btn-secondary" onClick={onDuplicate} title="Nouveau dossier avec le même vendeur">
           Dupliquer
         </button>
+        {onDelete && (
+          <button type="button" className="btn-secondary btn-danger" onClick={onDelete}>
+            Supprimer
+          </button>
+        )}
       </div>
     </section>
   );

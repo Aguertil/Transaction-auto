@@ -297,6 +297,17 @@ export default function GenerateDocuments() {
     }
   };
 
+  const handleDelete = async () => {
+    const titre = [dossier?.titre?.acheteur, dossier?.titre?.vehicule].filter(Boolean).join(' · ') || 'ce dossier';
+    if (!window.confirm(`Supprimer définitivement le dossier « ${titre} » ?\n\nSes informations et son historique seront effacés. Cette action est irréversible.`)) return;
+    try {
+      await dossiersApi.remove(dossierId);
+      navigate('/dashboard');
+    } catch {
+      setError('Suppression impossible.');
+    }
+  };
+
   const focusField = (section, field) => {
     const el = document.querySelector(`[data-field="${section}.${field}"]`);
     if (!el) return;
@@ -557,6 +568,7 @@ export default function GenerateDocuments() {
           saveState={saveState}
           onStatut={handleStatut}
           onDuplicate={handleDuplicate}
+          onDelete={dossierId ? handleDelete : undefined}
           onFocusField={focusField}
         />
         <DossierPieces
