@@ -62,6 +62,13 @@ function titulaireDe(documents, formData) {
   return norm([t.nom, t.prenom].filter(Boolean).join(' ') || cg?.champs?.vehicule?.titulaire || formData.vehicule?.titulaire);
 }
 
+/** La carte grise est au nom de la société du compte (véhicule du stock du garage). */
+function carteGriseAuGarage(titulaire, formData) {
+  if (formData.societe?.type !== 'pro') return false;
+  const garage = norm(formData.societe?.raisonSociale);
+  return Boolean(garage && titulaire && (titulaire.includes(garage) || garage.includes(titulaire)));
+}
+
 const PARCOURS_PAR_PARTIES = {
   'pro>particulier': 'vente-pro-particulier',
   'pro>pro': 'vente-pro-pro',
@@ -72,7 +79,8 @@ const PARCOURS_PAR_PARTIES = {
 /**
  * Déduit le type de vente des pièces déposées.
  *  - une CNI au nom du titulaire de la carte grise : vendeur particulier ;
- *  - un Kbis (du garage ou au nom du titulaire) : vendeur professionnel ;
+ *  - un Kbis (du garage ou au nom du titulaire), ou une carte grise au nom
+ *    du garage : vendeur professionnel ;
  *  - un Kbis d'une autre société : acheteur professionnel ;
  *  - une carte grise étrangère : véhicule importé de l'UE.
  * Renvoie null quand les pièces ne permettent pas de trancher.
@@ -112,6 +120,11 @@ export function detecterTypeVente(documents, { formData = {} } = {}) {
     } else {
       acheteur = 'particulier';
     }
+  } else if (carteGriseAuGarage(titulaire, formData) && !kbis.length) {
+    vendeur = 'pro';
+    acheteur = 'particulier';
+    cnis.forEach((d) => roles.set(d, 'acheteur'));
+    raisons.push('carte grise au nom du garage');
   } else if (kbis.length) {
     vendeur = 'pro';
     const vend = kbisVendeur || (autresKbis.length === kbis.length ? kbis[0] : null);
@@ -185,7 +198,7 @@ export function rangerPieces(documents, { wanted = [], formData = {}, detection 
 
 /** Partie du formulaire qui reçoit les valeurs lues. */
 export function sectionPour(type, pieceId) {
-  if (type === 'carte-grise') return 'vehicule';
+  if (type === 'carte-grise' || type === 'cg-etrangere') return 'vehicule';
   if (type === 'cni') return pieceId === 'cni-vendeur' ? 'societe' : 'client';
   if (type === 'domicile') return 'client';
   if (type === 'kbis') return pieceId === 'kbis-acheteur' ? 'client' : 'societe';
@@ -195,7 +208,7 @@ export function sectionPour(type, pieceId) {
 /** Valeurs à copier dans la section, depuis les champs lus sur le document. */
 export function valeursPour(doc) {
   const c = doc.champs || {};
-  const source = doc.type === 'carte-grise' ? c.vehicule : doc.type === 'kbis' ? c.societe : c.client;
+  const source = doc.type === 'carte-grise' || doc.type === 'cg-etrangere' ? c.vehicule : doc.type === 'kbis' ? c.societe : c.client;
   const valeurs = Object.fromEntries(
     Object.entries(source || {}).filter(([, v]) => v != null && v !== '')
   );

@@ -355,9 +355,9 @@ const SCHEMA_CLASSEMENT = objet({
     type: 'string',
     enum: TYPES_PIECE,
     description:
-      "carte-grise : certificat d'immatriculation français ; cni : carte d'identité ou passeport (recto ou verso) ; " +
+      "carte-grise : certificat d'immatriculation français (« République française », plaque AB-123-CD ou 123 ABC 45, ancien ou nouveau modèle, recto ou verso) ; cni : carte d'identité ou passeport (recto ou verso) ; " +
       'kbis : extrait Kbis ou avis de situation SIRENE ; domicile : facture, avis d’impôt, quittance de loyer, attestation d’assurance habitation ; ' +
-      'cg-etrangere : certificat d’immatriculation d’un autre pays ; permis : permis de conduire ; ' +
+      'cg-etrangere : certificat d’immatriculation délivré par un autre pays que la France (Zulassungsbescheinigung, kentekenbewijs, permiso de circulación…) ; permis : permis de conduire ; ' +
       'controle-technique : procès-verbal de contrôle technique ; non-gage : certificat de situation administrative ; ' +
       'facture-achat : facture ou acte de vente d’un véhicule ; coc : certificat de conformité européen ; autre : tout le reste.'
   }

@@ -235,3 +235,39 @@ test('contrôle technique : kilométrage lu', () => {
   assert.equal(versDonnees('controle-technique', { kilometrage: '84 500 km', dateControle: '2026-11-02', immatriculation: '', resultat: 'Favorable' }).vehicule.kilometrage, '84500');
   assert.equal(parseDocumentText('controle-technique', 'Kilométrage relevé : 84 500 km').vehicule.kilometrage, '84500');
 });
+
+test('carte grise classée étrangère mais plaque française : relue comme carte grise française', async () => {
+  const { analyserFichier, estPlaqueFrancaise } = await import('../src/services/documentOcr.js');
+  assert.ok(estPlaqueFrancaise('AB-123-CD'));
+  assert.ok(estPlaqueFrancaise('1234 AB 57'));
+  assert.ok(!estPlaqueFrancaise('B-MW 1234'));
+  const lire = (plaque) => {
+    let n = 0;
+    setClientIa({
+      messages: {
+        create: async (params) => {
+          n += 1;
+          const reponse = n === 1
+            ? { type: 'cg-etrangere' }
+            : { immatriculation: plaque, datePremiereImmat: '2019-03-14', titulaire: 'MB AUTO', marque: 'peugeot',
+                typeVarianteVersion: '', denominationCommerciale: '308', vin: 'VF3LBHNZ6JS123456', genreNational: 'VP',
+                energie: 'GO', puissanceFiscale: '6', couleur: '' };
+          return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reponse) }] };
+        }
+      }
+    });
+    return analyserFichier(Buffer.from('%PDF-1.4'), 'application/pdf', 'cg.pdf');
+  };
+  try {
+    const fr = await lire('GH123JK');
+    assert.equal(fr.documentType, 'carte-grise');
+    assert.equal(fr.data.vehicule.immatriculation, 'GH-123-JK');
+    assert.equal(fr.data.vehicule.marque, 'PEUGEOT');
+    const de = await lire('M AB 1234');
+    assert.equal(de.documentType, 'cg-etrangere');
+    assert.equal(de.data.vehicule.vin, 'VF3LBHNZ6JS123456');
+    assert.equal(de.data.vehicule.immatriculationEtrangere, 'M AB 1234');
+  } finally {
+    setClientIa(null);
+  }
+});
