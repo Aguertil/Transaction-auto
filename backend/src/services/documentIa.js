@@ -287,7 +287,6 @@ export async function lireDocumentIa(buffer, mimetype, documentType) {
   if (!texte) throw new Error('Réponse IA vide');
   return versDonnees(documentType, JSON.parse(texte));
 }
-<<<<<<< HEAD
 
 /** Types de pièces reconnus (les quatre premiers sont lus champ par champ). */
 export const TYPES_PIECE = [
@@ -338,5 +337,3 @@ export async function classerDocumentIa(buffer, mimetype) {
   const { type } = JSON.parse(texte || '{}');
   return TYPES_PIECE.includes(type) ? type : 'autre';
 }
-=======
->>>>>>> e3e48d64da1bedb06a7316942551f607c91fd987

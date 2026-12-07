@@ -151,7 +151,6 @@ test('processDocument bascule sur la lecture classique si l’IA échoue', async
     setClientIa(null);
   }
 });
-<<<<<<< HEAD
 
 test('reconnaissance sans IA : d’après le texte, puis le nom du fichier', async () => {
   const { classerTexte } = await import('../src/services/documentOcr.js');
@@ -213,5 +212,3 @@ test('dépôt en vrac avec IA : une pièce non lisible (permis) est seulement re
     setClientIa(null);
   }
 });
-=======
->>>>>>> e3e48d64da1bedb06a7316942551f607c91fd987
