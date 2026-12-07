@@ -115,6 +115,8 @@ test('carte grise étrangère : ses champs remplissent le véhicule', () => {
   const cg = { type: 'cg-etrangere', champs: { vehicule: { marque: 'BMW', vin: 'WBA123' } } };
   const [r] = rangerPieces([cg], { wanted: ['cg-etrangere'] });
   assert.equal(r.section, 'vehicule');
-  const fd = appliquerAuFormulaire({ vehicule: {} }, [r]);
+  r.champs.titulaire = { nom: 'MÜLLER', prenom: 'Hans', adresse: 'Hauptstraße 5', codePostal: '80331', ville: 'München', pays: 'Allemagne' };
+  const fd = appliquerAuFormulaire({ vehicule: {}, vendeurUE: { numeroTVA: 'DE123' } }, [r]);
   assert.equal(fd.vehicule.marque, 'BMW');
+  assert.deepEqual(fd.vendeurUE, { numeroTVA: 'DE123', raisonSociale: 'Hans MÜLLER', adresse: 'Hauptstraße 5', codePostal: '80331', ville: 'München', pays: 'Allemagne' });
 });

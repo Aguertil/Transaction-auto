@@ -77,6 +77,27 @@ const SCHEMAS = {
     titulaireCodePostal: str(`Champ C.3 : code postal du titulaire. ${VIDE}`),
     titulaireVille: str(`Champ C.3 : commune du titulaire. ${VIDE}`)
   }),
+  'cg-etrangere': objet({
+    pays: str(`Pays qui a délivré le certificat, code international (D pour l'Allemagne, B, NL, I, E, L, F…). ${VIDE}`),
+    immatriculation: str(`Champ A : plaque telle qu'écrite sur le certificat (ex. M-AB 1234). ${VIDE}`),
+    datePremiereImmat: str(`Champ B : date de première immatriculation, au format AAAA-MM-JJ. ${VIDE}`),
+    titulaire: str(`Champ C.1 (ou C.1.1 + C.1.2) : nom et prénom, ou raison sociale, du titulaire. ${VIDE}`),
+    marque: str(`Champ D.1 (Marke), en majuscules. ${VIDE}`),
+    typeVarianteVersion: str(`Champ D.2 (Typ / Variante / Version). ${VIDE}`),
+    denominationCommerciale: str(`Champ D.3 (Handelsbezeichnung) : dénomination commerciale. ${VIDE}`),
+    vin: str(`Champ E (Fahrzeug-Identifizierungsnummer) : VIN de 17 caractères, sans espaces. ${VIDE}`),
+    categorieUe: str(`Champ J (catégorie européenne, ex. M1, N1). ${VIDE}`),
+    energie: str(`Champ P.3 (Kraftstoffart), tel qu'écrit (ex. Benzin, Diesel, Elektro, Hybr…). ${VIDE}`),
+    puissanceKw: str(`Champ P.2 : puissance nette maximale en kW (le nombre avant le « / » s'il y en a un). ${VIDE}`),
+    co2: str(`Champ V.7 : émissions de CO2 en g/km (nombre seul). ${VIDE}`),
+    couleur: str(`Champ R (Farbe) : couleur, traduite en français. ${VIDE}`),
+    dateCertificat: str(`Champ I : date de cette immatriculation, au format AAAA-MM-JJ. ${VIDE}`),
+    titulaireNom: str(`Champ C.1.1 : nom du titulaire, ou raison sociale. ${VIDE}`),
+    titulairePrenom: str(`Champ C.1.2 : prénom(s) du titulaire. ${VIDE}`),
+    titulaireAdresse: str(`Champ C.1.3 : rue et numéro du titulaire. ${VIDE}`),
+    titulaireCodePostal: str(`Champ C.1.3 : code postal du titulaire. ${VIDE}`),
+    titulaireVille: str(`Champ C.1.3 : ville du titulaire. ${VIDE}`)
+  }),
   cni: objet({
     nom: str(`Nom de famille, en majuscules, avec accents. ${VIDE}`),
     prenom: str(`Premier prénom seulement, avec accents. ${VIDE}`),
@@ -116,6 +137,8 @@ const SCHEMAS = {
 const CONSIGNES = {
   'carte-grise':
     "Ce document est un certificat d'immatriculation français (carte grise). Lis chaque champ d'après son code (A, B, C.1, D.1…).",
+  'cg-etrangere':
+    "Ce document est un certificat d'immatriculation délivré par un autre pays de l'UE (par exemple une Zulassungsbescheinigung Teil I ou Teil II allemande). Les codes des champs (A, B, C.1, D.1, E, J, P.2, P.3, R, V.7…) sont harmonisés dans l'UE : lis chaque champ d'après son code. Ne transforme pas la plaque au format français.",
   cni: "Ce document est une pièce d'identité (carte nationale d'identité française, ancienne ou nouvelle, ou passeport). Il peut y avoir le recto et le verso.",
   kbis: "Ce document est un extrait Kbis (ou avis de situation SIRENE) d'une société française.",
   'controle-technique': 'Ce document est un procès-verbal de contrôle technique d’un véhicule.',
@@ -183,7 +206,76 @@ export function tvaDepuisSiren(siretOuSiren) {
 }
 
 /** Met la réponse de l'IA dans la même forme que les lecteurs Tesseract. */
+/** Énergie au code français (P.3) depuis le libellé d'un certificat étranger. */
+function energieFrancaise(v) {
+  const t = propre(v).toUpperCase();
+  if (!t) return '';
+  if (/PLUG|EXTERN|RECHARGE/.test(t) && /DIESEL/.test(t)) return 'GL';
+  if (/PLUG|EXTERN|RECHARGE/.test(t)) return 'EE';
+  if (/HYBR/.test(t) && /DIESEL/.test(t)) return 'GH';
+  if (/HYBR/.test(t)) return 'EH';
+  if (/ELEK|ELECT/.test(t)) return 'EL';
+  if (/DIESEL|GAZOLE|GASOLIO|GASOLEO/.test(t)) return 'GO';
+  if (/BENZIN|PETROL|ESSENCE|BENZINA|GASOLINA|SUPER/.test(t)) return 'ES';
+  if (/LPG|GPL|AUTOGAS|FLÜSSIGGAS|FLUSSIGGAS/.test(t)) return 'EG';
+  if (/CNG|ERDGAS|GNV/.test(t)) return 'EN';
+  return t;
+}
+
+/**
+ * Puissance administrative française d'un véhicule importé :
+ * PA = CO2 / 45 + (P / 40)^1,6, P en kW, arrondie à l'entier le plus proche.
+ */
+export function puissanceFiscaleImport(kw, co2) {
+  const p = Number(String(kw || '').replace(',', '.').match(/[\d.]+/)?.[0]);
+  const c = Number(String(co2 || '').replace(',', '.').match(/[\d.]+/)?.[0]);
+  if (!p) return '';
+  return String(Math.max(1, Math.round((c || 0) / 45 + (p / 40) ** 1.6)));
+}
+
+const PAYS_PAR_CODE = {
+  D: 'Allemagne', DE: 'Allemagne', B: 'Belgique', BE: 'Belgique', NL: 'Pays-Bas', L: 'Luxembourg', LU: 'Luxembourg',
+  I: 'Italie', IT: 'Italie', E: 'Espagne', ES: 'Espagne', P: 'Portugal', PT: 'Portugal', A: 'Autriche', AT: 'Autriche',
+  CH: 'Suisse', PL: 'Pologne', CZ: 'Tchéquie', DK: 'Danemark', DK2: 'Danemark', S: 'Suède', SE: 'Suède', IRL: 'Irlande'
+};
+
+const GENRE_PAR_CATEGORIE = { M1: 'VP', N1: 'CTTE', L3: 'MTL', L1: 'CL' };
+
 export function versDonnees(documentType, brut) {
+  if (documentType === 'cg-etrangere') {
+    const immatriculation = propre(brut.immatriculation).toUpperCase();
+    const denominationCommerciale = propre(brut.denominationCommerciale);
+    const typeVarianteVersion = propre(brut.typeVarianteVersion);
+    const categorie = propre(brut.categorieUe).toUpperCase().replace(/\s/g, '').slice(0, 2);
+    return {
+      pays: propre(brut.pays).toUpperCase(),
+      vehicule: {
+        immatriculation,
+        immatriculationEtrangere: immatriculation,
+        vin: normaliserVin(brut.vin),
+        marque: propre(brut.marque).toUpperCase(),
+        modele: denominationCommerciale || typeVarianteVersion,
+        denominationCommerciale,
+        typeVarianteVersion,
+        datePremiereImmat: dateIso(brut.datePremiereImmat),
+        genreNational: GENRE_PAR_CATEGORIE[categorie] || '',
+        couleur: propre(brut.couleur),
+        titulaire: propre(brut.titulaire).toUpperCase(),
+        puissanceFiscale: puissanceFiscaleImport(brut.puissanceKw, brut.co2),
+        puissanceKw: propre(brut.puissanceKw).match(/\d+/)?.[0] || '',
+        energie: energieFrancaise(brut.energie),
+        dateCertificat: dateIso(brut.dateCertificat)
+      },
+      titulaire: {
+        nom: propre(brut.titulaireNom).toUpperCase(),
+        prenom: propre(brut.titulairePrenom),
+        adresse: propre(brut.titulaireAdresse),
+        codePostal: propre(brut.titulaireCodePostal),
+        ville: propre(brut.titulaireVille),
+        pays: PAYS_PAR_CODE[propre(brut.pays).toUpperCase()] || propre(brut.pays)
+      }
+    };
+  }
   if (documentType === 'carte-grise') {
     const immatriculation = normaliserPlaque(brut.immatriculation);
     const vin = normaliserVin(brut.vin);

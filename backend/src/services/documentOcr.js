@@ -842,18 +842,19 @@ export function estPlaqueFrancaise(plaque) {
 }
 
 /**
- * Carte grise reconnue comme étrangère : les codes (A, B, D.1, E…) sont
- * harmonisés dans l'UE, on la lit donc comme une carte grise. Si la plaque
- * lue est française, c'était en fait une carte grise française.
+ * Carte grise reconnue comme étrangère : lue avec ses propres consignes
+ * (codes UE harmonisés, puissance fiscale calculée). Si le pays lu est la
+ * France, c'était une carte grise française mal classée : on la relit comme telle.
  */
 async function lireCarteGriseEtrangere(buffer, mimetype) {
-  const data = await lireDocumentIa(buffer, mimetype, 'carte-grise');
-  const plaque = data.vehicule?.immatriculation;
-  if (estPlaqueFrancaise(plaque)) {
-    return { documentType: 'carte-grise', data, method: 'ia', confidence: null, textPreview: '' };
+  const data = await lireDocumentIa(buffer, mimetype, 'cg-etrangere');
+  const pays = String(data.pays || '');
+  const francaise = /^(F|FR|FRA|FRANCE)$/.test(pays) || (!pays && estPlaqueFrancaise(data.vehicule?.immatriculationEtrangere));
+  if (francaise) {
+    const fr = await lireDocumentIa(buffer, mimetype, 'carte-grise');
+    return { documentType: 'carte-grise', data: fr, method: 'ia', confidence: null, textPreview: '' };
   }
-  const vehicule = { ...data.vehicule, immatriculationEtrangere: plaque || '' };
-  return { documentType: 'cg-etrangere', data: { ...data, vehicule }, method: 'ia', confidence: null, textPreview: '' };
+  return { documentType: 'cg-etrangere', data, method: 'ia', confidence: null, textPreview: '' };
 }
 
 /**

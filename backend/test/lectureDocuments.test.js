@@ -236,22 +236,26 @@ test('contrôle technique : kilométrage lu', () => {
   assert.equal(parseDocumentText('controle-technique', 'Kilométrage relevé : 84 500 km').vehicule.kilometrage, '84500');
 });
 
-test('carte grise classée étrangère mais plaque française : relue comme carte grise française', async () => {
+test('carte grise allemande : tous les champs du véhicule et le vendeur UE sont remplis', async () => {
   const { analyserFichier, estPlaqueFrancaise } = await import('../src/services/documentOcr.js');
   assert.ok(estPlaqueFrancaise('AB-123-CD'));
   assert.ok(estPlaqueFrancaise('1234 AB 57'));
-  assert.ok(!estPlaqueFrancaise('B-MW 1234'));
-  const lire = (plaque) => {
-    let n = 0;
+  assert.ok(!estPlaqueFrancaise('M-AB 1234'));
+  const lire = (pays) => {
+    const schemas = [];
     setClientIa({
       messages: {
         create: async (params) => {
-          n += 1;
-          const reponse = n === 1
+          const props = params.output_config.format.schema.properties;
+          schemas.push(Object.keys(props));
+          const reponse = props.type
             ? { type: 'cg-etrangere' }
-            : { immatriculation: plaque, datePremiereImmat: '2019-03-14', titulaire: 'MB AUTO', marque: 'peugeot',
-                typeVarianteVersion: '', denominationCommerciale: '308', vin: 'VF3LBHNZ6JS123456', genreNational: 'VP',
-                energie: 'GO', puissanceFiscale: '6', couleur: '' };
+            : props.pays
+              ? { pays, immatriculation: 'M-AB 1234', datePremiereImmat: '2019-03-14', titulaire: 'MÜLLER HANS', marque: 'volkswagen',
+                  typeVarianteVersion: 'AU', denominationCommerciale: 'Golf', vin: 'WVWZZZAUZKW123456', categorieUe: 'M1',
+                  energie: 'Diesel', puissanceKw: '110/3500', co2: '119', couleur: 'Gris', dateCertificat: '2021-06-01',
+                  titulaireNom: 'Müller', titulairePrenom: 'Hans', titulaireAdresse: 'Hauptstraße 5', titulaireCodePostal: '80331', titulaireVille: 'München' }
+              : { immatriculation: 'GH123JK', marque: 'PEUGEOT', denominationCommerciale: '308' };
           return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reponse) }] };
         }
       }
@@ -259,14 +263,23 @@ test('carte grise classée étrangère mais plaque française : relue comme cart
     return analyserFichier(Buffer.from('%PDF-1.4'), 'application/pdf', 'cg.pdf');
   };
   try {
-    const fr = await lire('GH123JK');
+    const de = await lire('D');
+    assert.equal(de.documentType, 'cg-etrangere');
+    const v = de.data.vehicule;
+    assert.equal(v.immatriculationEtrangere, 'M-AB 1234');
+    assert.equal(v.marque, 'VOLKSWAGEN');
+    assert.equal(v.modele, 'Golf');
+    assert.equal(v.vin, 'WVWZZZAUZKW123456');
+    assert.equal(v.datePremiereImmat, '2019-03-14');
+    assert.equal(v.genreNational, 'VP');
+    assert.equal(v.energie, 'GO');
+    assert.equal(v.puissanceFiscale, '8'); // 119/45 + (110/40)^1,6 = 2,64 + 5,04
+    assert.equal(de.data.titulaire.pays, 'Allemagne');
+    assert.equal(de.data.titulaire.ville, 'München');
+
+    const fr = await lire('F');
     assert.equal(fr.documentType, 'carte-grise');
     assert.equal(fr.data.vehicule.immatriculation, 'GH-123-JK');
-    assert.equal(fr.data.vehicule.marque, 'PEUGEOT');
-    const de = await lire('M AB 1234');
-    assert.equal(de.documentType, 'cg-etrangere');
-    assert.equal(de.data.vehicule.vin, 'VF3LBHNZ6JS123456');
-    assert.equal(de.data.vehicule.immatriculationEtrangere, 'M AB 1234');
   } finally {
     setClientIa(null);
   }
