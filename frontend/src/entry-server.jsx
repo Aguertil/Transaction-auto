@@ -15,6 +15,8 @@ export const routes = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/cerfa-15776', priority: '0.9', changefreq: 'monthly' },
   { path: '/documents-vente-vehicule', priority: '0.8', changefreq: 'monthly' },
+  { path: '/simulateur-prix-carte-grise', priority: '0.9', changefreq: 'monthly' },
+  { path: '/offre-pro', priority: '0.8', changefreq: 'monthly' },
   ...seoPages.map((p) => ({ path: p.path, priority: '0.8', changefreq: 'monthly' })),
   { path: '/blog', priority: '0.7', changefreq: 'weekly' },
   ...blogPosts.map((p) => ({

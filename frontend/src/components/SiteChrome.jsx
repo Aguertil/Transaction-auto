@@ -18,6 +18,8 @@ export default function SiteHeader({ variant = 'light' }) {
         <nav className="site-nav" aria-label="Navigation">
           <Link to="/cerfa-15776">CERFA 15776</Link>
           <Link to="/documents-vente-vehicule">Documents</Link>
+          <Link to="/simulateur-prix-carte-grise">Prix carte grise</Link>
+          <Link to="/offre-pro">Offre pro</Link>
           <Link to="/blog">Blog</Link>
           {user ? (
             <Link to="/dashboard" className="site-nav-cta">Mon espace</Link>
@@ -47,6 +49,7 @@ export function SiteFooter() {
             <ul>
               <li><Link to="/#cerfa">Générer le CERFA 15776</Link></li>
               <li><Link to="/cerfa-15776">Guide CERFA 15776</Link></li>
+              <li><Link to="/simulateur-prix-carte-grise">Simulateur prix carte grise</Link></li>
               <li><Link to="/contrat-vente-vehicule-occasion">Contrat de vente VO</Link></li>
               <li><Link to="/facture-vente-vehicule-occasion">Facture véhicule d’occasion</Link></li>
               <li><Link to="/mandat-immatriculation-cerfa-13757">Mandat d’immatriculation</Link></li>
@@ -65,6 +68,7 @@ export function SiteFooter() {
           <div>
             <h2 className="site-footer-title">Compte</h2>
             <ul>
+              <li><Link to="/offre-pro">Offre pro garages</Link></li>
               <li><Link to="/register">Créer un compte</Link></li>
               <li><Link to="/login">Connexion</Link></li>
             </ul>

@@ -72,7 +72,9 @@ router.post('/extract', upload.any(), async (req, res) => {
         method: r.method,
         ocrConfidence: r.confidence,
         fieldConfidence: r.data.confidence,
-        textPreview: r.textPreview
+        textPreview: r.textPreview,
+        // Valeurs lues sur ce document seul : servent au contrôle de concordance
+        champs: { societe: r.data.societe || {}, client: r.data.client || {}, vehicule: r.data.vehicule || {} }
       }))
     });
   } catch (error) {

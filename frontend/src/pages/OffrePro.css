@@ -1,0 +1,11 @@
+.offre-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+.offre-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.offre-card-pro { border: 2px solid var(--accent); box-shadow: var(--shadow-soft); }
+.seo-main .offre-card h2 { margin: 0; }
+.seo-main .offre-prix { font-family: var(--font-display); font-size: 2.2rem; margin: 0; }
+.seo-main .offre-prix span { font-size: 1rem; font-family: var(--font-body); color: var(--muted); }
+.seo-main .offre-sous { margin: 0 0 0.5rem; color: var(--accent-deep); font-weight: 600; }
+.offre-card ul { flex: 1; padding-left: 1.1rem; margin: 0 0 1rem; }
+.offre-card li { margin-bottom: 0.35rem; }
+.offre-card .ac-btn { text-align: center; }
+.simu-note { font-size: 0.9rem; color: var(--muted); }

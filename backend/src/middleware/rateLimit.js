@@ -28,3 +28,12 @@ export const ocrLimiter = rateLimit({
   legacyHeaders: false,
   message: message('Trop de lectures de documents. Réessayez dans quelques minutes.')
 });
+
+// Lien client (page publique ouverte depuis un téléphone) : 40 requêtes par 15 min et par IP
+export const depotLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 40,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: message('Trop de requêtes. Réessayez dans quelques minutes.')
+});

@@ -1,10 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { BRAND_NAME } from '../brand';
 import PartyTypeToggle from '../components/PartyTypeToggle';
+import ParcoursPicker from '../dossiers/ParcoursPicker';
+import DossierBar from '../dossiers/DossierBar';
+import DossierPieces from '../dossiers/DossierPieces';
+import { dossiersApi, downloadBlob, blobErrorMessage } from '../dossiers/api';
+import { CHAMPS_CARTE_GRISE, etatChamp, controlerDossier } from '../dossiers/checks';
+import ControlesDossier from '../dossiers/ControlesDossier';
+import { calculerPrixCarteGrise, regionDuCodePostal, euros } from '../content/tarifsCarteGrise';
+
+/** Coût estimé de la carte grise pour l'acheteur (si CP et puissance fiscale connus). */
+function estimationCarteGrise(fd) {
+  const region = regionDuCodePostal(fd.client?.codePostal);
+  const r = region && calculerPrixCarteGrise({
+    regionId: region.id,
+    puissanceFiscale: fd.vehicule?.puissanceFiscale,
+    electrique: /^(EL|H2|HE)$/i.test(String(fd.vehicule?.energie || '').trim()),
+    datePremiereImmat: fd.vehicule?.datePremiereImmat
+  });
+  if (!r) return [];
+  return [{
+    niveau: 'ok',
+    message: `Carte grise estimée pour l’acheteur : ${euros(r.total)} (${r.region.nom}, ${r.cv} CV${r.reductions.length ? ', réduction appliquée' : ''}).`
+  }];
+}
 import './GenerateDocuments.css';
+
+const DOSSIER_SECTIONS = ['societe', 'client', 'vehicule', 'vente', 'vendeurUE'];
 
 // Documents de garantie : réservés aux vendeurs professionnels
 const PRO_ONLY_DOCS = ['garantie', 'notice'];
@@ -24,6 +49,17 @@ function todayLocalISO() {
 export default function GenerateDocuments() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const dossierId = searchParams.get('dossier');
+  const [dossier, setDossier] = useState(null);
+  const [dossierError, setDossierError] = useState(null);
+  const [parcoursList, setParcoursList] = useState([]);
+  const [piecesCatalogue, setPiecesCatalogue] = useState(null);
+  const [saveState, setSaveState] = useState('');
+  const dossierLoadedRef = useRef(false);
+  // Dernier état enregistré, section par section (JSON)
+  const lastSavedRef = useRef({});
+  const formDataRef = useRef(null);
   const [availableDocs, setAvailableDocs] = useState({ free: [], premium: [] });
   const [formData, setFormData] = useState({
     societe: {
@@ -65,7 +101,11 @@ export default function GenerateDocuments() {
       couleur: '',
       denominationCommerciale: '',
       typeVarianteVersion: '',
-      genreNational: ''
+      genreNational: '',
+      dateCertificat: '',
+      energie: '',
+      puissanceFiscale: '',
+      numeroFormule: ''
     },
     vente: {
       dateVente: todayLocalISO(),
@@ -91,6 +131,7 @@ export default function GenerateDocuments() {
       editable: false
     }
   });
+  formDataRef.current = formData;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [ocrLoading, setOcrLoading] = useState(false);
@@ -107,7 +148,8 @@ export default function GenerateDocuments() {
 
   useEffect(() => {
     fetchAvailableDocs();
-    const saved = localStorage.getItem('societeData');
+    // Les données du vendeur viennent désormais du dossier (rempli à la création)
+    const saved = dossierId ? null : localStorage.getItem('societeData');
     if (saved) {
       try {
         const societe = JSON.parse(saved);
@@ -123,7 +165,7 @@ export default function GenerateDocuments() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || dossierId) return;
     setFormData(prev => {
       const isProAccount = user.accountType === 'pro';
       const nextSociete = { ...prev.societe };
@@ -146,6 +188,129 @@ export default function GenerateDocuments() {
       return { ...prev, societe: nextSociete };
     });
   }, [user]);
+
+  // Chargement du dossier ouvert (?dossier=ID)
+  useEffect(() => {
+    dossierLoadedRef.current = false;
+    setDossier(null);
+    setDossierError(null);
+    if (!dossierId) return;
+    let cancelled = false;
+    dossiersApi.get(dossierId)
+      .then((d) => {
+        if (cancelled) return;
+        setDossier(d);
+        setFormData(prev => {
+          const next = { ...prev };
+          for (const sec of DOSSIER_SECTIONS) {
+            const fromDossier = Object.fromEntries(
+              Object.entries(d[sec] || {}).filter(([, v]) => v != null && v !== '')
+            );
+            next[sec] = { ...prev[sec], ...fromDossier };
+          }
+          if (d.selectedDocuments?.length) {
+            next.options = { ...prev.options, selectedDocuments: d.selectedDocuments };
+          }
+          return next;
+        });
+        dossierLoadedRef.current = true;
+      })
+      .catch(() => !cancelled && setDossierError('Dossier introuvable ou serveur indisponible.'));
+    return () => { cancelled = true; };
+  }, [dossierId]);
+
+  useEffect(() => {
+    dossiersApi.parcours().then((d) => { setParcoursList(d.parcours); setPiecesCatalogue(d.pieces); }).catch(() => {});
+  }, []);
+
+  const dossierPayload = useCallback((fd) => ({
+    ...Object.fromEntries(DOSSIER_SECTIONS.map((sec) => [sec, fd[sec]])),
+    selectedDocuments: fd.options.selectedDocuments
+  }), []);
+
+  // Enregistrement automatique, 1,5 s après la dernière saisie. Seules les
+  // sections modifiées sont envoyées : ce que le client a saisi depuis son
+  // lien n'est pas écrasé quand le garage complète le véhicule.
+  const changedSections = useCallback((fd) => {
+    const body = dossierPayload(fd);
+    const changed = {};
+    for (const [k, v] of Object.entries(body)) {
+      if (JSON.stringify(v) !== lastSavedRef.current[k]) changed[k] = v;
+    }
+    return changed;
+  }, [dossierPayload]);
+
+  const markSaved = useCallback((fd) => {
+    const body = dossierPayload(fd);
+    lastSavedRef.current = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, JSON.stringify(v)]));
+  }, [dossierPayload]);
+
+  useEffect(() => {
+    if (!dossierId || !dossierLoadedRef.current) return;
+    const changed = changedSections(formData);
+    if (!Object.keys(changed).length) return;
+    setSaveState('Modifications non enregistrées…');
+    const t = setTimeout(async () => {
+      try {
+        const saved = await dossiersApi.save(dossierId, changed);
+        for (const [k, v] of Object.entries(changed)) lastSavedRef.current[k] = JSON.stringify(v);
+        setDossier(saved);
+        setSaveState(`Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`);
+      } catch {
+        setSaveState('Échec de l’enregistrement, nouvel essai à la prochaine saisie');
+      }
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [formData, dossierId, changedSections]);
+
+  useEffect(() => { lastSavedRef.current = {}; }, [dossierId]);
+
+  // Lien client actif : on récupère régulièrement ce que l'acheteur a saisi
+  const lienActif = !!dossier?.lienClient?.actif;
+  useEffect(() => {
+    if (!dossierId || !lienActif) return;
+    const refresh = async () => {
+      try {
+        const d = await dossiersApi.get(dossierId);
+        setDossier(d);
+        // Pas de modification locale en attente sur l'acheteur : on reprend le serveur
+        const current = formDataRef.current.client;
+        if (JSON.stringify(current) !== lastSavedRef.current.client) return;
+        const client = { ...current, ...Object.fromEntries(Object.entries(d.client || {}).filter(([, v]) => v != null && v !== '')) };
+        lastSavedRef.current.client = JSON.stringify(client);
+        setFormData(prev => ({ ...prev, client }));
+      } catch { /* nouvel essai au prochain passage */ }
+    };
+    const timer = setInterval(refresh, 20000);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [dossierId, lienActif]);
+
+  const handleStatut = async (statut) => {
+    try {
+      setDossier(await dossiersApi.setStatut(dossierId, statut));
+    } catch {
+      setError('Changement de statut impossible.');
+    }
+  };
+
+  const handleDuplicate = async () => {
+    try {
+      const copy = await dossiersApi.duplicate(dossierId);
+      navigate(`/generate?dossier=${copy.id}`);
+    } catch {
+      setError('Duplication impossible.');
+    }
+  };
+
+  const focusField = (section, field) => {
+    const el = document.querySelector(`[data-field="${section}.${field}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.focus({ preventScroll: true });
+    el.classList.add('field-highlight');
+    setTimeout(() => el.classList.remove('field-highlight'), 2000);
+  };
 
   const requestGeolocation = () => {
     if (!navigator.geolocation) {
@@ -204,10 +369,11 @@ export default function GenerateDocuments() {
         .filter(doc => doc.available)
         .map(doc => doc.type);
 
-      setFormData(prev => ({
-        ...prev,
-        options: { ...prev.options, selectedDocuments: defaultDocs }
-      }));
+      setFormData(prev => (
+        prev.options.selectedDocuments.length
+          ? prev
+          : { ...prev, options: { ...prev.options, selectedDocuments: defaultDocs } }
+      ));
     } catch (error) {
       console.error('Erreur récupération documents:', error);
     }
@@ -265,6 +431,25 @@ export default function GenerateDocuments() {
       });
 
       applyExtractedData(response.data.data);
+      if (dossierId) {
+        // Valeurs lues par document : servent aux contrôles de concordance
+        const lectures = {};
+        for (const d of response.data.documents || []) if (d.champs) lectures[d.type] = d.champs;
+        if (Object.keys(lectures).length) {
+          try { setDossier(await dossiersApi.save(dossierId, { lectures })); } catch { /* sans gravité */ }
+        }
+        // Pièces lues : cochées dans le dossier
+        const parcoursCourant = parcoursList.find((pc) => pc.id === dossier?.parcours);
+        const wanted = parcoursCourant ? [...parcoursCourant.pieces, ...(parcoursCourant.piecesOptionnelles || [])] : [];
+        const map = { 'carte-grise': ['carte-grise'], cni: ['cni-acheteur'], domicile: ['domicile-acheteur'], kbis: ['kbis-vendeur', 'kbis-acheteur'] };
+        let last = null;
+        for (const [docType] of filesToSend) {
+          for (const pieceId of (map[docType] || []).filter((id) => wanted.includes(id))) {
+            try { last = await dossiersApi.setPiece(dossierId, pieceId, true, 'lecture'); } catch { /* sans gravité */ }
+          }
+        }
+        if (last) setDossier(last);
+      }
       setOcrWarnings(response.data.warnings || []);
       setOcrFields(response.data.extractedFields || []);
       setOcrPreviews(
@@ -302,10 +487,6 @@ export default function GenerateDocuments() {
 
     try {
       localStorage.setItem('societeData', JSON.stringify(formData.societe));
-      // Compte connecté → génération complète ; sinon CERFA public uniquement
-      const endpoint = user
-        ? `${API_URL}/api/documents/generate`
-        : `${API_URL}/api/documents/public/generate`;
 
       const payload = {
         ...formData,
@@ -317,21 +498,18 @@ export default function GenerateDocuments() {
         }
       };
 
-      const response = await axios.post(endpoint, payload, {
-        responseType: 'blob'
+      const response = await dossiersApi.generate(dossierId, {
+        ...dossierPayload(payload),
+        editable: payload.options.editable
       });
-
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'documents.zip');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      navigate('/dashboard');
+      const immat = (formData.vehicule.immatriculation || '').replace(/[^A-Za-z0-9-]/g, '');
+      downloadBlob(response.data, `documents${immat ? `-${immat}` : ''}.zip`);
+      markSaved(formData);
+      setDossier(await dossiersApi.get(dossierId));
+      setSaveState('Documents générés et dossier enregistré');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur lors de la génération');
+      const { message, code } = await blobErrorMessage(err, 'Erreur lors de la génération');
+      setError(code === 'QUOTA' ? <>{message} <a href="/dashboard">Passer Pro depuis mon espace</a></> : message);
     } finally {
       setLoading(false);
     }
@@ -342,16 +520,59 @@ export default function GenerateDocuments() {
     (t) => !isBlockedDoc(t, formData.societe.type, formData.client.type)
   ).length;
 
+  const header = (
+    <header className="generate-header">
+      <h1>{dossierId ? 'Dossier de vente' : 'Nouveau dossier'} — {BRAND_NAME}</h1>
+      <button onClick={() => navigate('/dashboard')} className="btn-back">
+        ← Mes dossiers
+      </button>
+    </header>
+  );
+
+  if (!dossierId) {
+    return (
+      <div className="generate-container">
+        {header}
+        <main className="generate-main">
+          <ParcoursPicker onCreated={(d) => navigate(`/generate?dossier=${d.id}`)} />
+        </main>
+      </div>
+    );
+  }
+
+  if (dossierError) {
+    return (
+      <div className="generate-container">
+        {header}
+        <main className="generate-main">
+          <p className="dossier-error">{dossierError}</p>
+        </main>
+      </div>
+    );
+  }
+
+  const parcoursLabel = parcoursList.find((p) => p.id === dossier?.parcours)?.label;
+
   return (
     <div className="generate-container">
-      <header className="generate-header">
-        <h1>Génération de documents — {BRAND_NAME}</h1>
-        <button onClick={() => navigate('/dashboard')} className="btn-back">
-          ← Retour
-        </button>
-      </header>
+      {header}
 
       <main className="generate-main">
+        {!dossier && <p className="dossier-loading">Chargement du dossier…</p>}
+        <DossierBar
+          dossier={dossier}
+          parcoursLabel={parcoursLabel}
+          saveState={saveState}
+          onStatut={handleStatut}
+          onDuplicate={handleDuplicate}
+          onFocusField={focusField}
+        />
+        <DossierPieces
+          dossier={dossier}
+          parcours={parcoursList.find((pc) => pc.id === dossier?.parcours)}
+          piecesCatalogue={piecesCatalogue}
+          onChange={setDossier}
+        />
         <form onSubmit={handleSubmit} className="generate-form">
           <section className="form-section ocr-section">
             <h3>Lecture automatique des pièces (gratuit)</h3>
@@ -476,6 +697,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="Raison sociale"
                     value={formData.societe.raisonSociale}
+                    data-field="societe.raisonSociale"
                     onChange={(e) => handleChange('societe', 'raisonSociale', e.target.value)}
                     required
                   />
@@ -483,6 +705,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="SIRET"
                     value={formData.societe.siret}
+                    data-field="societe.siret"
                     onChange={(e) => handleChange('societe', 'siret', e.target.value)}
                   />
                   <input
@@ -490,6 +713,7 @@ export default function GenerateDocuments() {
                     placeholder="N° TVA intracommunautaire (ex. FR12345678901)"
                     title="Mention obligatoire sur la facture"
                     value={formData.societe.numeroTVA || ''}
+                    data-field="societe.numeroTVA"
                     onChange={(e) => handleChange('societe', 'numeroTVA', e.target.value.toUpperCase().replace(/\s/g, ''))}
                   />
                 </>
@@ -499,6 +723,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="Prénom"
                     value={formData.societe.prenom}
+                    data-field="societe.prenom"
                     onChange={(e) => handleChange('societe', 'prenom', e.target.value)}
                     required
                   />
@@ -506,6 +731,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="Nom"
                     value={formData.societe.nom}
+                    data-field="societe.nom"
                     onChange={(e) => handleChange('societe', 'nom', e.target.value)}
                     required
                   />
@@ -513,12 +739,14 @@ export default function GenerateDocuments() {
                     type="date"
                     title="Date de naissance"
                     value={formData.societe.dateNaissance || ''}
+                    data-field="societe.dateNaissance"
                     onChange={(e) => handleChange('societe', 'dateNaissance', e.target.value)}
                   />
                   <input
                     type="text"
                     placeholder="Lieu de naissance"
                     value={formData.societe.lieuNaissance || ''}
+                    data-field="societe.lieuNaissance"
                     onChange={(e) => handleChange('societe', 'lieuNaissance', e.target.value)}
                   />
                 </>
@@ -527,6 +755,7 @@ export default function GenerateDocuments() {
                 type="text"
                 placeholder="Adresse"
                 value={formData.societe.adresse}
+                data-field="societe.adresse"
                 onChange={(e) => handleChange('societe', 'adresse', e.target.value)}
                 className="span-2"
               />
@@ -534,24 +763,28 @@ export default function GenerateDocuments() {
                 type="text"
                 placeholder="Code postal"
                 value={formData.societe.codePostal}
+                data-field="societe.codePostal"
                 onChange={(e) => handleChange('societe', 'codePostal', e.target.value)}
               />
               <input
                 type="text"
                 placeholder="Ville"
                 value={formData.societe.ville}
+                data-field="societe.ville"
                 onChange={(e) => handleChange('societe', 'ville', e.target.value)}
               />
               <input
                 type="tel"
                 placeholder="Téléphone"
                 value={formData.societe.telephone}
+                data-field="societe.telephone"
                 onChange={(e) => handleChange('societe', 'telephone', e.target.value)}
               />
               <input
                 type="email"
                 placeholder="Email"
                 value={formData.societe.email}
+                data-field="societe.email"
                 onChange={(e) => handleChange('societe', 'email', e.target.value)}
               />
             </div>
@@ -572,6 +805,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="Raison sociale"
                     value={formData.client.raisonSociale || ''}
+                    data-field="client.raisonSociale"
                     onChange={(e) => handleChange('client', 'raisonSociale', e.target.value)}
                     required
                   />
@@ -579,6 +813,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="SIRET"
                     value={formData.client.siret || ''}
+                    data-field="client.siret"
                     onChange={(e) => handleChange('client', 'siret', e.target.value)}
                   />
                 </>
@@ -588,6 +823,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="Prénom"
                     value={formData.client.prenom}
+                    data-field="client.prenom"
                     onChange={(e) => handleChange('client', 'prenom', e.target.value)}
                     required
                   />
@@ -595,6 +831,7 @@ export default function GenerateDocuments() {
                     type="text"
                     placeholder="Nom"
                     value={formData.client.nom}
+                    data-field="client.nom"
                     onChange={(e) => handleChange('client', 'nom', e.target.value)}
                     required
                   />
@@ -602,12 +839,14 @@ export default function GenerateDocuments() {
                     type="date"
                     title="Date de naissance"
                     value={formData.client.dateNaissance}
+                    data-field="client.dateNaissance"
                     onChange={(e) => handleChange('client', 'dateNaissance', e.target.value)}
                   />
                   <input
                     type="text"
                     placeholder="Lieu de naissance"
                     value={formData.client.lieuNaissance}
+                    data-field="client.lieuNaissance"
                     onChange={(e) => handleChange('client', 'lieuNaissance', e.target.value)}
                   />
                 </>
@@ -616,6 +855,7 @@ export default function GenerateDocuments() {
                 type="text"
                 placeholder="Adresse"
                 value={formData.client.adresse}
+                data-field="client.adresse"
                 onChange={(e) => handleChange('client', 'adresse', e.target.value)}
                 className="span-2"
                 required
@@ -624,6 +864,7 @@ export default function GenerateDocuments() {
                 type="text"
                 placeholder="Code postal"
                 value={formData.client.codePostal}
+                data-field="client.codePostal"
                 onChange={(e) => handleChange('client', 'codePostal', e.target.value)}
                 required
               />
@@ -631,6 +872,7 @@ export default function GenerateDocuments() {
                 type="text"
                 placeholder="Ville"
                 value={formData.client.ville}
+                data-field="client.ville"
                 onChange={(e) => handleChange('client', 'ville', e.target.value)}
                 required
               />
@@ -638,66 +880,46 @@ export default function GenerateDocuments() {
                 type="tel"
                 placeholder="Téléphone"
                 value={formData.client.telephone}
+                data-field="client.telephone"
                 onChange={(e) => handleChange('client', 'telephone', e.target.value)}
               />
               <input
                 type="email"
                 placeholder="Email"
                 value={formData.client.email}
+                data-field="client.email"
                 onChange={(e) => handleChange('client', 'email', e.target.value)}
               />
             </div>
           </section>
 
           <section className="form-section">
-            <h3>Véhicule</h3>
-            <div className="form-grid">
-              <input
-                type="text"
-                placeholder="Marque"
-                value={formData.vehicule.marque}
-                onChange={(e) => handleChange('vehicule', 'marque', e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="Modèle"
-                value={formData.vehicule.modele}
-                onChange={(e) => handleChange('vehicule', 'modele', e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="Immatriculation"
-                value={formData.vehicule.immatriculation}
-                onChange={(e) => handleChange('vehicule', 'immatriculation', e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="VIN"
-                value={formData.vehicule.vin}
-                onChange={(e) => handleChange('vehicule', 'vin', e.target.value)}
-                required
-              />
-              <input
-                type="date"
-                placeholder="Date première immat"
-                value={formData.vehicule.datePremiereImmat}
-                onChange={(e) => handleChange('vehicule', 'datePremiereImmat', e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="Kilométrage"
-                value={formData.vehicule.kilometrage}
-                onChange={(e) => handleChange('vehicule', 'kilometrage', e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Couleur"
-                value={formData.vehicule.couleur}
-                onChange={(e) => handleChange('vehicule', 'couleur', e.target.value)}
-              />
+            <h3>Véhicule <span className="cg-hint">codes de la carte grise</span></h3>
+            <div className="form-grid cg-grid">
+              {CHAMPS_CARTE_GRISE.map((champ) => {
+                const etat = etatChamp(champ.key, formData.vehicule, dossier?.lectures);
+                return (
+                  <label key={champ.key} className={`cg-field ${etat ? `cg-${etat}` : ''}`}>
+                    <span className="cg-label">
+                      {champ.code && <span className="cg-code">{champ.code}</span>}
+                      {champ.label}
+                      {etat === 'ok' && <span className="cg-etat" title="Identique à la carte grise lue">✓ carte grise</span>}
+                      {etat === 'diff' && (
+                        <span className="cg-etat" title="Différent de la carte grise lue">
+                          ≠ carte grise : {dossier.lectures['carte-grise'].vehicule[champ.key]}
+                        </span>
+                      )}
+                    </span>
+                    <input
+                      type={champ.type || 'text'}
+                      value={formData.vehicule[champ.key] ?? ''}
+                      data-field={`vehicule.${champ.key}`}
+                      onChange={(e) => handleChange('vehicule', champ.key, e.target.value)}
+                      required={champ.required}
+                    />
+                  </label>
+                );
+              })}
             </div>
           </section>
 
@@ -708,6 +930,7 @@ export default function GenerateDocuments() {
                 type="date"
                 title="Date de vente"
                 value={formData.vente.dateVente}
+                data-field="vente.dateVente"
                 onChange={(e) => handleChange('vente', 'dateVente', e.target.value)}
                 required
               />
@@ -715,6 +938,7 @@ export default function GenerateDocuments() {
                 type="number"
                 placeholder="Prix TTC (€)"
                 value={formData.vente.prixTTC}
+                data-field="vente.prixTTC"
                 onChange={(e) => handleChange('vente', 'prixTTC', e.target.value)}
                 step="0.01"
                 required
@@ -723,6 +947,7 @@ export default function GenerateDocuments() {
                 type="date"
                 title="Date de signature"
                 value={formData.vente.dateSignature}
+                data-field="vente.dateSignature"
                 onChange={(e) => handleChange('vente', 'dateSignature', e.target.value)}
                 required
               />
@@ -731,6 +956,7 @@ export default function GenerateDocuments() {
                   type="text"
                   placeholder="Lieu de signature (ville)"
                   value={formData.vente.lieuSignature}
+                  data-field="vente.lieuSignature"
                   onChange={(e) => handleChange('vente', 'lieuSignature', e.target.value)}
                   required
                 />
@@ -759,6 +985,7 @@ export default function GenerateDocuments() {
               )}
               <select
                 value={formData.vente.modePaiement}
+                data-field="vente.modePaiement"
                 onChange={(e) => handleChange('vente', 'modePaiement', e.target.value)}
                 className="span-2"
               >
@@ -771,6 +998,7 @@ export default function GenerateDocuments() {
                 type="text"
                 placeholder="Numéro de facture (optionnel)"
                 value={formData.vente.numeroFacture}
+                data-field="vente.numeroFacture"
                 onChange={(e) => handleChange('vente', 'numeroFacture', e.target.value)}
                 className="span-2"
               />
@@ -788,18 +1016,21 @@ export default function GenerateDocuments() {
                   type="text"
                   placeholder="Nom / raison sociale"
                   value={formData.vendeurUE.raisonSociale}
+                  data-field="vendeurUE.raisonSociale"
                   onChange={(e) => handleChange('vendeurUE', 'raisonSociale', e.target.value)}
                 />
                 <input
                   type="text"
                   placeholder="N° TVA intracommunautaire"
                   value={formData.vendeurUE.numeroTVA}
+                  data-field="vendeurUE.numeroTVA"
                   onChange={(e) => handleChange('vendeurUE', 'numeroTVA', e.target.value)}
                 />
                 <input
                   type="text"
                   placeholder="Adresse"
                   value={formData.vendeurUE.adresse}
+                  data-field="vendeurUE.adresse"
                   onChange={(e) => handleChange('vendeurUE', 'adresse', e.target.value)}
                   className="span-2"
                 />
@@ -807,29 +1038,38 @@ export default function GenerateDocuments() {
                   type="text"
                   placeholder="Code postal"
                   value={formData.vendeurUE.codePostal}
+                  data-field="vendeurUE.codePostal"
                   onChange={(e) => handleChange('vendeurUE', 'codePostal', e.target.value)}
                 />
                 <input
                   type="text"
                   placeholder="Ville"
                   value={formData.vendeurUE.ville}
+                  data-field="vendeurUE.ville"
                   onChange={(e) => handleChange('vendeurUE', 'ville', e.target.value)}
                 />
                 <input
                   type="text"
                   placeholder="Pays"
                   value={formData.vendeurUE.pays}
+                  data-field="vendeurUE.pays"
                   onChange={(e) => handleChange('vendeurUE', 'pays', e.target.value)}
                 />
                 <input
                   type="tel"
                   placeholder="Téléphone"
                   value={formData.vendeurUE.telephone}
+                  data-field="vendeurUE.telephone"
                   onChange={(e) => handleChange('vendeurUE', 'telephone', e.target.value)}
                 />
               </div>
             </section>
           )}
+
+          <ControlesDossier
+            controles={[...controlerDossier(formData, dossier?.lectures || {}), ...estimationCarteGrise(formData)]}
+            onFocusField={focusField}
+          />
 
           {error && <div className="error-message">{error}</div>}
 
