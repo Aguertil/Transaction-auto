@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFButton } from 'pdf-lib';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -6,6 +6,14 @@ import PDFKitDoc from 'pdfkit';
 import archiver from 'archiver';
 import { Readable } from 'stream';
 import { partyDisplayName, partySiret, isParticulier, isPro } from '../utils/party.js';
+import { formatKm, formatSiret } from './pdfMiseEnPage.js';
+import {
+  genererContratVente,
+  genererBonCommande,
+  genererGarantieCommerciale,
+  genererNoticeGaranties,
+  genererPVLivraison
+} from './documentsRediges.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -270,17 +278,17 @@ export async function generateSingleDocument(type, data) {
     case 'cerfa-13750':
       return await generateCerfa13750(data);
     case 'bdc-mb':
-      return await generateBDCMB(data);
+      return await genererBonCommande(data, contexteSignature(data));
     case 'facture':
       return await generateFacture(data);
     case 'contrat':
-      return await generateContratVente(data);
+      return await genererContratVente(data, contexteSignature(data));
     case 'garantie':
       return await generateContratGarantie(data);
     case 'notice':
-      return await generateNoticeGaranties(data);
+      return await genererNoticeGaranties(data, contexteSignature(data));
     case 'pv-livraison':
-      return await generatePVLivraison(data);
+      return await genererPVLivraison(data, contexteSignature(data));
     case 'quitus-fiscal':
       return await generateQuitusFiscal(data);
     default:
@@ -397,7 +405,9 @@ function fillCerfaCessionPage(form, pageIndex, data) {
 
   // Certificat d'immatriculation présent (cas standard d'une vente)
   selectPdfRadio(form, `${p}.Groupe_de_boutons_radio1[0]`, vehicule.certificatAbsent ? '2' : '1');
-  fillPdfText(form, `${p}.num_Formule[0]`, vehicule.numeroFormule);
+  // Le « 20 » de l'année est déjà imprimé devant les 9 cases : 2021AB12345 → 21AB12345
+  const formule = String(vehicule.numeroFormule || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  fillPdfText(form, `${p}.num_Formule[0]`, formule.length === 11 && formule.startsWith('20') ? formule.slice(2) : formule, 9);
 
   // ——— Ancien propriétaire (vendeur) ———
   // Groupe 3 : 1 = personne morale, 2 = personne physique
@@ -867,9 +877,17 @@ async function generateCerfa13750(data) {
     const sig = parseDateParts(getDateSignature(data));
     if (sig) fillField(`${basePath}.LeTitulaire[0]`, `${sig.jour}/${sig.mois}/${sig.annee.slice(2)}`);
 
+    // Boutons « Lire la notice / Imprimer / Réinitialiser » : inutiles et
+    // imprimés sur le document une fois aplati
+    for (const field of form.getFields()) {
+      if (field instanceof PDFButton) {
+        try { form.removeField(field); } catch { /* sans gravité */ }
+      }
+    }
+
     // Flatten seulement si l'option editable n'est pas activée
     if (!data.options?.editable) {
-    form.flatten();
+      form.flatten();
     }
   } catch (error) {
     console.error('Erreur lors du remplissage du CERFA 13750:', error);
@@ -879,150 +897,6 @@ async function generateCerfa13750(data) {
   return Buffer.from(pdfBytes);
 }
 
-/**
- * Génère un Bon de commande professionnel (PDF créé par l'application).
- */
-function generateBDCMB(data) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFKitDoc({ margin: 50, size: 'A4' });
-    const buffers = [];
-    doc.on('data', buffers.push.bind(buffers));
-    doc.on('end', () => resolve(Buffer.concat(buffers)));
-    doc.on('error', reject);
-
-    const societe = data.societe || {};
-    const client = data.client || {};
-    const vehicule = data.vehicule || {};
-    const vente = data.vente || {};
-    const dateSig = formatDateFR(getDateSignature(data));
-    const lieuSig = getLieuSignature(data);
-    const numero =
-      vente.numeroBonCommande ||
-      vente.numeroFacture ||
-      `BDC-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}`;
-
-    const drawLine = () => {
-      doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor('#cccccc').stroke();
-      doc.moveDown(0.6);
-      doc.fillColor('#000000');
-    };
-
-    // En-tête
-    doc.fontSize(18).fillColor('#1a365d').text('BON DE COMMANDE', { align: 'center' });
-    doc.moveDown(0.3);
-    doc.fontSize(10).fillColor('#666666').text(`N° ${numero}`, { align: 'center' });
-    doc.moveDown(0.2);
-    doc.text(`Date : ${formatDateFR(vente.dateVente || getDateSignature(data))}`, { align: 'center' });
-    doc.fillColor('#000000');
-    doc.moveDown(0.8);
-    drawLine();
-
-    // Vendeur
-    doc.fontSize(12).fillColor('#1a365d').text('VENDEUR', { underline: true });
-    doc.moveDown(0.3);
-    doc.fontSize(10).fillColor('#000000');
-    doc.text(partyDisplayName(societe));
-    if (isPro(societe) && partySiret(societe)) doc.text(`SIRET : ${partySiret(societe)}`);
-    if (isParticulier(societe) && societe.dateNaissance) {
-      doc.text(
-        `Né(e) le ${formatDateFR(societe.dateNaissance)}${societe.lieuNaissance ? ` à ${societe.lieuNaissance}` : ''}`
-      );
-    }
-    doc.text(`${societe.adresse || ''}`);
-    doc.text(`${societe.codePostal || ''} ${societe.ville || ''}`.trim());
-    if (societe.telephone) doc.text(`Tél. : ${societe.telephone}`);
-    if (societe.email) doc.text(`Email : ${societe.email}`);
-    doc.moveDown(0.7);
-
-    // Acheteur
-    doc.fontSize(12).fillColor('#1a365d').text('ACHETEUR', { underline: true });
-    doc.moveDown(0.3);
-    doc.fontSize(10).fillColor('#000000');
-    doc.text(partyDisplayName(client));
-    if (isPro(client) && partySiret(client)) doc.text(`SIRET : ${partySiret(client)}`);
-    doc.text(`${client.adresse || ''}`);
-    doc.text(`${client.codePostal || ''} ${client.ville || ''}`.trim());
-    if (client.telephone) doc.text(`Tél. : ${client.telephone}`);
-    if (client.email) doc.text(`Email : ${client.email}`);
-    if (isParticulier(client) && client.dateNaissance) {
-      doc.text(
-        `Né(e) le ${formatDateFR(client.dateNaissance)}${client.lieuNaissance ? ` à ${client.lieuNaissance}` : ''}`
-      );
-    }
-    doc.moveDown(0.7);
-    drawLine();
-
-    // Véhicule
-    doc.fontSize(12).fillColor('#1a365d').text('VÉHICULE COMMANDÉ', { underline: true });
-    doc.moveDown(0.4);
-    doc.fontSize(10).fillColor('#000000');
-
-    const rows = [
-      ['Marque', vehicule.marque],
-      ['Modèle / Dénomination', vehicule.denominationCommerciale || vehicule.modele],
-      ['Immatriculation', vehicule.immatriculation],
-      ['N° VIN', vehicule.vin],
-      ['1ère mise en circulation', formatDateFR(vehicule.datePremiereImmat)],
-      ['Kilométrage', vehicule.kilometrage ? `${vehicule.kilometrage} km` : ''],
-      ['Couleur', vehicule.couleur],
-      ['Genre national', vehicule.genreNational]
-    ];
-
-    rows.forEach(([label, value]) => {
-      if (!value) return;
-      doc.text(`${label} : `, { continued: true, underline: false });
-      doc.font('Helvetica-Bold').text(String(value));
-      doc.font('Helvetica');
-    });
-
-    doc.moveDown(0.7);
-    drawLine();
-
-    // Prix
-    doc.fontSize(12).fillColor('#1a365d').text('CONDITIONS FINANCIÈRES', { underline: true });
-    doc.moveDown(0.4);
-    doc.fontSize(10).fillColor('#000000');
-    doc.font('Helvetica-Bold').fontSize(12);
-    doc.text(`${isPro(societe) ? 'Prix TTC' : 'Prix de vente'} : ${formatPrix(vente.prixTTC)} €`);
-    doc.font('Helvetica').fontSize(10);
-    doc.moveDown(0.3);
-    doc.text(`Mode de paiement : ${vente.modePaiement || 'Non précisé'}`);
-    doc.text(
-      isPro(societe)
-        ? 'Régime particulier des biens d\'occasion — TVA sur marge (art. 297 A du CGI), non déductible par l\'acquéreur.'
-        : 'Vente entre particuliers, non soumise à la TVA.'
-    );
-    doc.moveDown(0.7);
-
-    // Mentions
-    doc.fontSize(12).fillColor('#1a365d').text('MENTIONS', { underline: true });
-    doc.moveDown(0.3);
-    doc.fontSize(9).fillColor('#000000');
-    doc.text(
-      'Le présent bon de commande engage l\'acheteur dès signature. Le véhicule est vendu en l\'état, ' +
-        'compte tenu de son âge et de son kilométrage. L\'acheteur déclare avoir pris connaissance de ' +
-        'l\'état du véhicule et des documents remis. La livraison et le transfert de propriété ' +
-        'interviennent selon les modalités convenues entre les parties.'
-    );
-    doc.moveDown(1);
-
-    // Signature
-    doc.fontSize(10);
-    doc.text(
-      lieuSig ? `Fait à ${lieuSig}, le ${dateSig}` : `Fait le ${dateSig}`,
-      { align: 'center' }
-    );
-    doc.moveDown(1.5);
-
-    drawSignatureBlock(
-      doc,
-      { title: 'Le Vendeur', name: partyDisplayName(societe) },
-      { title: 'L\'Acheteur', subtitle: '(lu et approuvé)', name: partyDisplayName(client) }
-    );
-
-    doc.end();
-  });
-}
 
 /**
  * Bloc de signatures sur deux colonnes, positionné en absolu pour que
@@ -1049,14 +923,6 @@ function drawSignatureBlock(doc, left, right) {
   doc.y = y + needed;
 }
 
-/** Ligne avec une case à cocher dessinée (les polices standard n'ont pas « ☐ »). */
-function checkboxLine(doc, label) {
-  const x = doc.page.margins.left;
-  const y = doc.y;
-  doc.rect(x, y + 1.5, 8, 8).lineWidth(0.7).strokeColor('#000000').stroke();
-  doc.text(label, x + 14, y);
-  doc.x = x;
-}
 
 /**
  * Facture (vendeur professionnel) ou attestation de vente (vendeur particulier).
@@ -1110,7 +976,7 @@ function generateFactureDocument(data) {
       doc.fontSize(10).fillColor('#000000').font('Helvetica-Bold').text(partyDisplayName(party), x, doc.y + 2, { width: colW });
       doc.font('Helvetica');
       const lines = [
-        isPro(party) && partySiret(party) ? `SIRET : ${partySiret(party)}` : '',
+        isPro(party) && partySiret(party) ? `SIRET : ${formatSiret(partySiret(party))}` : '',
         isPro(party) && (party.numeroTVA || party.tva) ? `N° TVA : ${party.numeroTVA || party.tva}` : '',
         party.adresse || '',
         `${party.codePostal || ''} ${party.ville || ''}`.trim(),
@@ -1143,7 +1009,7 @@ function generateFactureDocument(data) {
       vehicule.immatriculation ? `Immatriculation : ${vehicule.immatriculation}` : '',
       vehicule.vin ? `N° de série (VIN) : ${vehicule.vin}` : '',
       vehicule.datePremiereImmat ? `1re mise en circulation : ${formatDateFR(vehicule.datePremiereImmat)}` : '',
-      vehicule.kilometrage ? `Kilométrage : ${vehicule.kilometrage} km` : '',
+      vehicule.kilometrage ? `Kilométrage : ${formatKm(vehicule.kilometrage)}` : '',
       vehicule.couleur ? `Couleur : ${vehicule.couleur}` : ''
     ].filter(Boolean).forEach((l) => doc.text(l, L, doc.y, { width: W - 120 }));
     const yFinDetails = doc.y;
@@ -1523,126 +1389,6 @@ function generateFactureWithPDFKit(data) {
   });
 }
 
-/**
- * Génère le contrat de vente professionnel
- */
-function generateContratVente(data) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFKitDoc({ margin: 45, size: 'A4' }); // Marges réduites de 10% (50 -> 45)
-    const buffers = [];
-
-    doc.on('data', buffers.push.bind(buffers));
-    doc.on('end', () => resolve(Buffer.concat(buffers)));
-    doc.on('error', reject);
-
-    // Titre
-    doc.fontSize(18).text('CONTRAT DE VENTE DE VÉHICULE D\'OCCASION', { align: 'center' });
-    doc.moveDown(0.9); // Réduction de 10% (1 -> 0.9)
-
-    // Parties
-    doc.fontSize(12).text('ENTRE LES SOUSSIGNÉS:', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    doc.text('Le VENDEUR:');
-    const vendeurLine = isPro(data.societe)
-      ? `${partyDisplayName(data.societe)}${partySiret(data.societe) ? `, SIRET ${partySiret(data.societe)}` : ''}`
-      : partyDisplayName(data.societe);
-    doc.text(vendeurLine);
-    doc.text(`${data.societe.adresse || ''}, ${data.societe.codePostal || ''} ${data.societe.ville || ''}`.trim());
-    doc.moveDown(0.9);
-    doc.text('L\'ACHETEUR:');
-    const acheteurLine = isPro(data.client)
-      ? `${partyDisplayName(data.client)}${partySiret(data.client) ? `, SIRET ${partySiret(data.client)}` : ''}`
-      : partyDisplayName(data.client);
-    doc.text(acheteurLine);
-    doc.text(`${data.client.adresse || ''}, ${data.client.codePostal || ''} ${data.client.ville || ''}`.trim());
-    doc.moveDown(0.9);
-
-    // Article 1 - Objet
-    doc.fontSize(11).text('ARTICLE 1 - OBJET', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    doc.text(`Le présent contrat a pour objet la vente du véhicule suivant:`);
-    doc.moveDown(0.27); // Réduction de 10% (0.3 -> 0.27)
-    doc.text(`Marque: ${data.vehicule.marque}`);
-    doc.text(`Modèle: ${data.vehicule.modele}`);
-    doc.text(`Immatriculation: ${data.vehicule.immatriculation}`);
-    doc.text(`N° de série (VIN): ${data.vehicule.vin}`);
-    doc.text(`Date de première immatriculation: ${formatDateFR(data.vehicule.datePremiereImmat)}`);
-    doc.text(`Kilométrage déclaré: ${data.vehicule.kilometrage} km`);
-    doc.moveDown(0.9); // Réduction de 10% (1 -> 0.9)
-
-    // Article 2 - Prix
-    doc.fontSize(11).text('ARTICLE 2 - PRIX', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    doc.text(`Le prix de vente est fixé à la somme de ${formatPrix(data.vente.prixTTC)} €${isPro(data.societe) ? ' TTC' : ''}.`);
-    doc.text(`Paiement: ${data.vente.modePaiement || 'Non spécifié'}`);
-    doc.moveDown(0.9); // Réduction de 10% (1 -> 0.9)
-
-    // Article 3 - Essai
-    doc.fontSize(11).text('ARTICLE 3 - ESSAI PRÉALABLE', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    doc.text('L\'acheteur reconnaît avoir effectué un essai préalable du véhicule et avoir');
-    doc.text('constaté son état. Il accepte le véhicule en l\'état, avec les usures normales');
-    doc.text('liées à son âge et à son kilométrage.');
-    doc.moveDown(0.9); // Réduction de 10% (1 -> 0.9)
-
-    // Article 4 - Garanties
-    doc.fontSize(11).text('ARTICLE 4 - GARANTIES', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    if (isPro(data.societe)) {
-      doc.text('Le véhicule bénéficie de la garantie légale de conformité de 12 mois');
-      doc.text('(articles L. 217-4 à L. 217-14 du Code de la consommation).');
-      doc.text('En complément, une garantie commerciale de 3 mois est accordée (voir');
-      doc.text('contrat de garantie séparé).');
-    } else {
-      // Vendeur particulier : ni garantie légale de conformité, ni garantie commerciale
-      doc.text('Le vendeur, agissant en qualité de particulier, ne consent aucune');
-      doc.text('garantie commerciale.');
-      doc.text('Le vendeur reste tenu de la garantie des vices cachés (articles 1641 et');
-      doc.text('suivants du Code civil). Il déclare avoir informé l\'acheteur de tous les');
-      doc.text('défauts dont il a connaissance.');
-    }
-    doc.moveDown(0.9); // Réduction de 10% (1 -> 0.9)
-
-    // Article 5 - Livraison
-    doc.fontSize(11).text('ARTICLE 5 - LIVRAISON', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    doc.text(`Date de livraison: ${formatDateFR(data.vente.dateVente)}`);
-    doc.text('La livraison s\'effectue au siège du vendeur ou au lieu convenu.');
-    doc.moveDown(0.9); // Réduction de 10% (1 -> 0.9)
-
-    // Article 6 - Transfert de propriété
-    doc.fontSize(11).text('ARTICLE 6 - TRANSFERT DE PROPRIÉTÉ', { underline: true });
-    doc.moveDown(0.45); // Réduction de 10% (0.5 -> 0.45)
-    doc.fontSize(10);
-    doc.text('Le transfert de propriété s\'effectue à la livraison du véhicule.');
-    doc.text('L\'acheteur s\'engage à effectuer le transfert de la carte grise dans les');
-    doc.text('délais légaux.');
-    doc.moveDown(1.8); // Réduction de 10% (2 -> 1.8)
-
-    // Signatures
-    const lieuSig = getLieuSignature(data);
-    const dateSig = formatDateFR(getDateSignature(data));
-    doc.text('Fait en double exemplaire,', { align: 'center' });
-    doc.text(
-      lieuSig ? `à ${lieuSig}, le ${dateSig}` : `le ${dateSig}`,
-      { align: 'center' }
-    );
-    doc.moveDown(1.5);
-    drawSignatureBlock(
-      doc,
-      { title: 'Le Vendeur', name: partyDisplayName(data.societe) },
-      { title: 'L\'Acheteur', subtitle: '(lu et approuvé)', name: partyDisplayName(data.client) }
-    );
-
-    doc.end();
-  });
-}
 
 /**
  * Génère le contrat de garantie commerciale 3 mois
@@ -1673,8 +1419,8 @@ async function generateContratGarantie(data) {
     return await generateGarantieFromPDF(garantiePath, data);
   }
 
-  // Sinon, générer avec PDFKit (méthode originale)
-  return generateGarantieWithPDFKit(data);
+  // Sinon, contrat rédigé par le site
+  return genererGarantieCommerciale(data, contexteSignature(data));
 }
 
 /**
@@ -1846,382 +1592,16 @@ async function generateGarantieFromPDF(garantiePath, data) {
   }
 }
 
-/**
- * Génère le contrat de garantie avec PDFKit (méthode originale)
- * Intègre le contrat complet fourni par l'utilisateur
- */
-function generateGarantieWithPDFKit(data) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFKitDoc({ margin: 40, size: 'A4' });
-    const buffers = [];
 
-    doc.on('data', buffers.push.bind(buffers));
-    doc.on('end', () => resolve(Buffer.concat(buffers)));
-    doc.on('error', reject);
 
-    // Calcul de la date de fin (3 mois après)
-    let dateFinGarantie = '';
-    if (data.vente.dateVente) {
-      try {
-        const dateDebut = new Date(data.vente.dateVente);
-        const dateFin = new Date(dateDebut);
-        dateFin.setMonth(dateFin.getMonth() + 3);
-        dateFinGarantie = formatDateFR(dateFin.toISOString());
-      } catch (e) {
-        console.warn('Erreur calcul date fin garantie:', e);
-      }
-    }
 
-    // ========== PAGE 1 : INFORMATIONS PRINCIPALES ==========
-    
-    // Titre - Police agrandie
-    doc.fontSize(18).text('CONTRAT DE GARANTIE COMMERCIALE', { align: 'center' });
-    doc.fontSize(14).text('3 MOIS', { align: 'center' });
-    doc.moveDown(0.6);
-
-    // 1. Définition - Police normale
-    doc.fontSize(12).text('1. DÉFINITION', { underline: true });
-    doc.moveDown(0.3);
-    doc.fontSize(10);
-    doc.text('La présente garantie constitue un contrat de prestation de service établi entre la');
-    doc.text(`société dénommée "le Vendeur" (${data.societe.raisonSociale}) et le bénéficiaire du`);
-    doc.text(`service, ci-après dénommé "le Client" (${data.client.prenom} ${data.client.nom}).`);
-    doc.moveDown(0.5);
-
-    // Informations Client et Véhicule - Police normale
-    doc.fontSize(12).text('BÉNÉFICIAIRE (LE CLIENT):', { underline: true });
-    doc.fontSize(10);
-    doc.text(`${data.client.prenom} ${data.client.nom}`);
-    doc.text(`${data.client.adresse}, ${data.client.codePostal} ${data.client.ville}`);
-    doc.moveDown(0.4);
-    doc.fontSize(12).text('VÉHICULE GARANTI:', { underline: true });
-    doc.fontSize(10);
-    doc.text(`${data.vehicule.marque} ${data.vehicule.modele}`);
-    doc.text(`Immatriculation: ${data.vehicule.immatriculation}`);
-    doc.text(`VIN: ${data.vehicule.vin}`);
-    doc.moveDown(0.5);
-
-    // 2. Conditions de la Garantie - Résumé principal
-    doc.fontSize(12).text('2. CONDITIONS DE LA GARANTIE', { underline: true });
-    doc.moveDown(0.3);
-    doc.fontSize(10);
-    doc.text('2.1. Le véhicule doit avoir été acquis pour usage personnel, en tant que');
-    doc.text('propriétaire ou locataire de longue durée (leasing).');
-    doc.moveDown(0.25);
-    doc.text('2.2. Le véhicule ne doit pas être utilisé comme taxi, auto-école, ambulance ni en');
-    doc.text('compétition, rallye ou course et leurs essais, messagerie express ou loué par un tiers.');
-    doc.moveDown(0.25);
-    doc.text('2.3. La garantie débute au moment de la remise des clés du véhicule d\'occasion');
-    doc.text('ou après expiration de la garantie constructeur, et au plus tard dans les cinq (5) jours');
-    doc.text(`suivant la livraison du véhicule pour une durée de trois (3) mois calendaires.`);
-    doc.text(`Date de début: ${formatDateFR(data.vente.dateVente)} | Date de fin: ${dateFinGarantie}`);
-    doc.moveDown(0.25);
-    doc.text('2.4. Le bénéfice de la garantie n\'est pas cessible. Elle prend fin de plein droit');
-    doc.text('avant son terme normal en cas de : destruction, cession à un professionnel, vol,');
-    doc.text('non-respect des clauses d\'entretien ou des prescriptions du constructeur.');
-    doc.moveDown(0.25);
-    doc.text('2.5. L\'adhésion à la garantie est obligatoirement faite en France métropolitaine.');
-    doc.text('Le Client doit résider en France métropolitaine et le véhicule doit être');
-    doc.text('immatriculé en France métropolitaine.');
-    doc.moveDown(0.25);
-    doc.text('2.6. L\'entretien du véhicule pendant la durée de la garantie a lieu aux frais et');
-    doc.text('diligences du Client suivant les préconisations du constructeur. La justification des');
-    doc.text('opérations sera concrétisée par présentation des factures correspondantes.');
-    doc.moveDown(0.6);
-
-    // Signatures - Page 1
-    const lieuSig = getLieuSignature(data);
-    const dateSig = formatDateFR(getDateSignature(data));
-    doc.fontSize(10).text(
-      lieuSig ? `Fait à ${lieuSig}, le ${dateSig}` : `Fait le ${dateSig}`,
-      { align: 'center' }
-    );
-    doc.moveDown(1);
-    
-    drawSignatureBlock(
-      doc,
-      { title: 'Le Vendeur', name: partyDisplayName(data.societe) },
-      { title: 'Le Client', name: partyDisplayName(data.client) }
-    );
-
-    // ========== PAGE 2 : DÉTAILS DE LA GARANTIE ==========
-    doc.addPage();
-
-    // 3. Garantie Panne Mécanique - Police réduite
-    doc.fontSize(10).text('3. GARANTIE PANNE MÉCANIQUE', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('Sous réserve que le véhicule soit conforme aux présentes conditions, la garantie');
-    doc.text('prend en charge la panne mécanique du véhicule identifié dans le présent contrat.');
-    doc.text('Sera considéré comme panne mécanique le dysfonctionnement d\'une ou plusieurs');
-    doc.text('pièces ou organes expressément garantis dans le présent contrat et non exclu par');
-    doc.text('l\'effet d\'une cause interne au véhicule, à la suite ou au cours de son utilisation');
-    doc.text('normale. Les pannes mécaniques garanties sont celles qui résultent du');
-    doc.text('dysfonctionnement d\'une pièce expressément garantie dans le présent contrat.');
-    doc.moveDown(0.4);
-
-    // 4. Couverture - Police réduite
-    doc.fontSize(10).text('4. COUVERTURE', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('La garantie couvre exclusivement les pièces suivantes :');
-    doc.moveDown(0.15);
-    doc.text('• Moteur : vilebrequin, coussinets, bielles, pistons et leurs axes, segments,');
-    doc.text('  pignons de distribution, chaîne, tendeur de chaîne, arbre à cames, ensemble');
-    doc.text('  rampe de culbuteurs et/ou poussoirs, soupapes, pompes à huile, arbre intermédiaire.');
-    doc.moveDown(0.15);
-    doc.text('• Boîte de vitesses manuelle : roulements, pigeonnier, arbres, moyeux et système');
-    doc.text('  de synchronisation, axes et fourchette de sélection, bonhommes d\'interdiction.');
-    doc.moveDown(0.15);
-    doc.text('• Boîte de vitesses automatique : arbre des embrayages planétaires, disques');
-    doc.text('  d\'embrayage et pistons de commande, convertisseur et pompes à huile.');
-    doc.moveDown(0.15);
-    doc.text('• Pont : différentiel, pignons et roulements.');
-    doc.moveDown(0.15);
-    doc.text('• Ingrédients : pour tout remplacement ou réparation d\'un organe couvert sont');
-    doc.text('  pris en charge les ingrédients suivants : huile moteur et boîte de vitesses,');
-    doc.text('  filtre à huile moteur, liquide de refroidissement.');
-    doc.moveDown(0.4);
-
-    // 5. Exclusions Générales - Police réduite
-    doc.fontSize(10).text('5. EXCLUSIONS GÉNÉRALES', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('Sont exclus :');
-    doc.moveDown(0.15);
-    doc.text('a) Les travaux suivants ne sont pas garantis :');
-    doc.text('• L\'entretien,');
-    doc.text('• Les réglages non occasionnés par une panne garantie.');
-    doc.moveDown(0.15);
-    doc.text('b) Les pannes dont l\'origine est :');
-    doc.text('• Un événement antérieur à la souscription de la garantie ou postérieur à la fin');
-    doc.text('  de la garantie,');
-    doc.text('• Un événement consécutif au non-respect de la préparation du véhicule avant la');
-    doc.text('  vente, selon les préconisations du constructeur,');
-    doc.text('• Les équipements GPL non installés d\'origine par le constructeur du véhicule,');
-    doc.text('• Les réparations dues à une dégradation dont l\'origine est une cause externe,');
-    doc.text('• Les accessoires non montés d\'origine sur le véhicule,');
-    doc.text('• Les conséquences d\'un usage anormal ou abusif du véhicule ou d\'une');
-    doc.text('  modification du véhicule,');
-    doc.text('• Les conséquences de l\'excès de froid ou de chaleur, de l\'immersion ou de');
-    doc.text('  l\'immobilisation prolongée du véhicule,');
-    doc.text('• Un fait intentionnel ou une négligence du Client,');
-    doc.text('• Les dommages consécutifs à la rupture d\'une pièce non couverte par le présent');
-    doc.text('  contrat,');
-    doc.text('• Le non-respect de l\'entretien préconisé par le constructeur,');
-    doc.text('• Les frais consécutifs à l\'immobilisation du véhicule ainsi que les pertes');
-    doc.text('  directes, indirectes ou commerciales,');
-    doc.text('• Un court-circuit, un incendie, un accident de la circulation, un vol, un enlèvement');
-    doc.text('  ou une confiscation,');
-    doc.text('• Un élément non conforme aux données d\'origine du véhicule selon le');
-    doc.text('  constructeur,');
-    doc.text('• Un vice caché selon les Art. 1641 et suivants du Code civil,');
-    doc.text('• Les malfaçons et les dommages consécutifs à des travaux réalisés sur le');
-    doc.text('  véhicule garanti,');
-    doc.text('• Tous dommages indirects tels que privation de jouissance, dépréciation, frais de');
-    doc.text('  garage ou de gardiennage.');
-    doc.moveDown(0.4);
-
-    // 6. Mise en Œuvre de la Garantie - Police réduite
-    doc.fontSize(10).text('6. MISE EN ŒUVRE DE LA GARANTIE', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('Aucune réparation effectuée sans l\'accord express préalable du Vendeur ne sera');
-    doc.text('prise en charge. En cas de panne mécanique, le Client doit :');
-    doc.moveDown(0.15);
-    doc.text('1. S\'adresser à un réparateur professionnel agréé par Le Vendeur.');
-    doc.moveDown(0.15);
-    doc.text('2. Après examen du véhicule et diagnostic de la panne, le réparateur devra');
-    doc.text('adresser une demande de prise en charge accompagnée d\'un devis chiffré avec une');
-    doc.text('description et diagnostic de la panne à Le Vendeur.');
-    doc.moveDown(0.4);
-
-    // 7. Montant de la Prise en Charge - Police réduite
-    doc.fontSize(10).text('7. MONTANT DE LA PRISE EN CHARGE', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('Le montant des réparations est estimé sur devis du réparateur dès la déclaration');
-    doc.text('de la panne et en accord avec le service technique du Vendeur. Le coût des opérations');
-    doc.text('nécessaires pour déterminer l\'origine et l\'étendue des dommages est pris en charge');
-    doc.text('par le Vendeur dans les limites prévues par le contrat.');
-    doc.moveDown(0.4);
-
-    // 8. Cessation des Prestations - Police réduite
-    doc.fontSize(10).text('8. CESSATION DES PRESTATIONS', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('Le contrat cesse automatiquement :');
-    doc.text('• En cas de non-respect des prescriptions du constructeur sur l\'usage pour lequel');
-    doc.text('  le véhicule est conçu,');
-    doc.text('• En cas de non-respect des clauses d\'entretien,');
-    doc.text('• À la fin des trois (3) mois prévus par le contrat,');
-    doc.text('• En cas de vol du véhicule.');
-    doc.moveDown(0.4);
-
-    // 9. Dispositions Diverses - Police réduite
-    doc.fontSize(10).text('9. DISPOSITIONS DIVERSES', { underline: true });
-    doc.moveDown(0.25);
-    doc.fontSize(8);
-    doc.text('9.1 Nullité ou Perte de la Garantie');
-    doc.text('Toute fraude, falsification ou faux témoignage entraînera automatiquement la');
-    doc.text('nullité du contrat sans compensation pour le Client.');
-    doc.moveDown(0.15);
-    doc.text('9.2 Non-exécution des Prestations due à des Circonstances Exceptionnelles');
-    doc.text('Le Vendeur ne peut être tenue responsable ni des retards ni des non-exécutions');
-    doc.text('provoquées par des circonstances exceptionnelles telles que catastrophes naturelles,');
-    doc.text('guerres civiles ou étrangères déclarées ou non, réquisitions par les autorités');
-    doc.text('compétentes, actes terroristes ou tout autre cas relevant d\'une force majeure.');
-    doc.moveDown(0.15);
-    doc.text('9.3 Droit Applicable et Tribunaux Compétents');
-    doc.text('Le contrat est régi par le droit français. En cas de litige non résolu à l\'amiable');
-    doc.text('entre les parties, celui-ci sera porté devant les tribunaux compétents.');
-
-    doc.end();
-  });
-}
-
-/**
- * Génère la notice d'information sur les garanties légales
- * OBLIGATOIRE selon la DGCCRF
- */
-function generateNoticeGaranties(data) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFKitDoc({ margin: 50, size: 'A4' });
-    const buffers = [];
-
-    doc.on('data', buffers.push.bind(buffers));
-    doc.on('end', () => resolve(Buffer.concat(buffers)));
-    doc.on('error', reject);
-
-    doc.fontSize(16).text('NOTICE D\'INFORMATION', { align: 'center' });
-    doc.fontSize(14).text('GARANTIES LÉGALES', { align: 'center' });
-    doc.moveDown();
-
-    doc.fontSize(10);
-    doc.text('Conformément à la réglementation en vigueur (Code de la consommation),');
-    doc.text('vous bénéficiez de garanties légales obligatoires lors de l\'achat d\'un');
-    doc.text('véhicule d\'occasion auprès d\'un professionnel.');
-    doc.moveDown();
-
-    doc.fontSize(12).text('1. GARANTIE LÉGALE DE CONFORMITÉ', { underline: true });
-    doc.moveDown(0.5);
-    doc.fontSize(10);
-    doc.text('Durée: 12 mois à compter de la livraison du véhicule.');
-    doc.moveDown(0.3);
-    doc.text('Le vendeur professionnel est tenu de livrer un bien conforme au contrat.');
-    doc.text('Le véhicule est réputé conforme s\'il:');
-    doc.text('• Correspond à la description donnée par le vendeur');
-    doc.text('• Est propre à l\'usage attendu d\'un véhicule similaire');
-    doc.text('• Présente les qualités que vous êtes en droit d\'attendre');
-    doc.moveDown();
-
-    doc.fontSize(12).text('2. DÉFAUT DE CONFORMITÉ', { underline: true });
-    doc.moveDown(0.5);
-    doc.fontSize(10);
-    doc.text('En cas de défaut de conformité, vous pouvez:');
-    doc.text('• Exiger la réparation ou le remplacement du véhicule (sans frais)');
-    doc.text('• Demander une réduction du prix');
-    doc.text('• Résilier le contrat et obtenir le remboursement');
-    doc.moveDown();
-
-    doc.fontSize(12).text('3. GARANTIE DES VICES CACHÉS', { underline: true });
-    doc.moveDown(0.5);
-    doc.fontSize(10);
-    doc.text('Le vendeur est également tenu de garantir les vices cachés qui rendent');
-    doc.text('le véhicule impropre à sa destination ou diminuent tellement son usage');
-    doc.text('que l\'acheteur ne l\'aurait pas acquis ou l\'aurait acquis à un moindre prix.');
-    doc.text('Délai: 2 ans à compter de la découverte du vice.');
-    doc.moveDown();
-
-    doc.fontSize(12).text('4. RECOURS', { underline: true });
-    doc.moveDown(0.5);
-    doc.fontSize(10);
-    doc.text('En cas de litige, vous pouvez:');
-    doc.text('• Contacter le service client du vendeur');
-    doc.text('• Faire appel à un médiateur de la consommation');
-    doc.text('• Saisir les tribunaux compétents');
-    doc.moveDown();
-
-    doc.fontSize(9).fillColor('red');
-    doc.text('Cette notice est obligatoire et doit vous être remise lors de la vente.', { align: 'center' });
-    doc.fillColor('black');
-
-    doc.end();
-  });
-}
-
-/**
- * Génère le procès-verbal de livraison
- */
-function generatePVLivraison(data) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFKitDoc({ margin: 50, size: 'A4' });
-    const buffers = [];
-
-    doc.on('data', buffers.push.bind(buffers));
-    doc.on('end', () => resolve(Buffer.concat(buffers)));
-    doc.on('error', reject);
-
-    doc.fontSize(18).text('PROCÈS-VERBAL DE LIVRAISON', { align: 'center' });
-    doc.moveDown();
-
-    doc.fontSize(10);
-    doc.text(`Date de livraison: ${formatDateFR(data.vente.dateVente)}`);
-    doc.moveDown();
-
-    doc.fontSize(12).text('VÉHICULE LIVRÉ:', { underline: true });
-    doc.fontSize(10);
-    doc.text(`${data.vehicule.marque} ${data.vehicule.modele}`);
-    doc.text(`Immatriculation: ${data.vehicule.immatriculation}`);
-    doc.text(`VIN: ${data.vehicule.vin}`);
-    doc.text(`Kilométrage: ${data.vehicule.kilometrage} km`);
-    doc.moveDown();
-
-    doc.fontSize(12).text('ÉTAT DU VÉHICULE:', { underline: true });
-    doc.fontSize(10);
-    doc.text('Le véhicule est livré avec les équipements suivants:');
-    checkboxLine(doc, 'Clés de contact');
-    checkboxLine(doc, 'Carte grise');
-    checkboxLine(doc, 'Carnet d\'entretien');
-    checkboxLine(doc, 'Double des clés');
-    checkboxLine(doc, 'Kit de sécurité');
-    doc.moveDown();
-
-    doc.text('État extérieur:');
-    checkboxLine(doc, 'Excellent');
-    checkboxLine(doc, 'Bon');
-    checkboxLine(doc, 'Moyen');
-    checkboxLine(doc, 'À noter: ________________________________');
-    doc.moveDown();
-
-    doc.text('État intérieur:');
-    checkboxLine(doc, 'Excellent');
-    checkboxLine(doc, 'Bon');
-    checkboxLine(doc, 'Moyen');
-    checkboxLine(doc, 'À noter: ________________________________');
-    doc.moveDown();
-
-    doc.fontSize(12).text('RÉCEPTION:', { underline: true });
-    doc.fontSize(10);
-    doc.text('Je soussigné(e) reconnais avoir reçu le véhicule décrit ci-dessus');
-    doc.text('en bon état de fonctionnement et conforme à la commande.');
-    doc.moveDown();
-    const lieuSig = getLieuSignature(data);
-    const dateSig = formatDateFR(getDateSignature(data));
-    doc.text(
-      lieuSig ? `Fait à ${lieuSig}, le ${dateSig}` : `Fait le ${dateSig}`,
-      { align: 'center' }
-    );
-    doc.moveDown(2);
-
-    drawSignatureBlock(
-      doc,
-      { title: 'Signature du vendeur', name: partyDisplayName(data.societe) },
-      { title: 'Signature de l\'acheteur', name: partyDisplayName(data.client) }
-    );
-
-    doc.end();
-  });
+/** Lieu, date de signature et prix mis en forme pour les documents rédigés. */
+function contexteSignature(data) {
+  return {
+    lieu: getLieuSignature(data),
+    date: formatDateFR(getDateSignature(data)),
+    prix: formatPrix(data.vente?.prixTTC)
+  };
 }
 
 /**
