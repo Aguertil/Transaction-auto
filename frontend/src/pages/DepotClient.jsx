@@ -28,7 +28,6 @@ export default function DepotClient() {
   const [info, setInfo] = useState(null);
   const [error, setError] = useState(null);
   const [values, setValues] = useState({});
-  const [files, setFiles] = useState({});
   const [reading, setReading] = useState(false);
   const [readMsg, setReadMsg] = useState(null);
   const [sending, setSending] = useState(false);
@@ -44,8 +43,8 @@ export default function DepotClient() {
     });
   }, [token]);
 
-  const lire = async () => {
-    const entries = Object.entries(files).filter(([, f]) => f);
+  /** Lecture dès qu'une photo est choisie : rangée par pièce, ou en vrac (« auto »). */
+  const lire = async (entries) => {
     if (!entries.length) return;
     setReading(true);
     setReadMsg(null);
@@ -56,9 +55,13 @@ export default function DepotClient() {
       const n = Object.keys(res.champs).length;
       setValues((prev) => ({ ...res.champs, ...Object.fromEntries(Object.entries(prev).filter(([, v]) => v)) }));
       setInfo((prev) => ({ ...prev, pieces: res.pieces }));
-      setReadMsg(n
-        ? `${n} information(s) lue(s). Vérifiez-les ci-dessous et corrigez si besoin.`
-        : 'Rien n’a pu être lu sur la photo. Saisissez vos informations à la main.');
+      const nonRangees = (res.reconnues || []).filter((r) => !r.pieceId).length;
+      setReadMsg([
+        n
+          ? `${n} information(s) lue(s). Vérifiez-les ci-dessous et corrigez si besoin.`
+          : 'Rien n’a pu être lu. Saisissez vos informations à la main.',
+        nonRangees ? `${nonRangees} photo(s) non reconnue(s) : réessayez avec une photo plus nette, à plat et sans reflet.` : ''
+      ].filter(Boolean).join(' '));
     } catch (e) {
       setReadMsg(e.response?.data?.error || 'Lecture impossible. Saisissez vos informations à la main.');
     } finally {
@@ -112,20 +115,39 @@ export default function DepotClient() {
         <section className="depot-card">
           <h2>1. Prenez vos papiers en photo <span>(facultatif)</span></h2>
           <p>Le formulaire se remplit tout seul. Les photos servent uniquement à la lecture et ne sont pas conservées.</p>
-          {info.pieces.map((p) => (
-            <label key={p.id} className="depot-file">
-              <span>{p.label}{p.recu ? ' ✓' : ''}</span>
-              <input
-                type="file"
-                accept="image/*,application/pdf"
-                capture="environment"
-                onChange={(e) => setFiles((prev) => ({ ...prev, [p.id]: e.target.files?.[0] || null }))}
-              />
-            </label>
-          ))}
-          <button type="button" className="btn-depot" onClick={lire} disabled={reading || !Object.values(files).some(Boolean)}>
-            {reading ? 'Lecture en cours (jusqu’à une minute)…' : 'Lire mes papiers'}
-          </button>
+          <ul className="depot-checklist">
+            {info.pieces.map((p) => (
+              <li key={p.id} className={p.recu ? 'depot-check depot-check--ok' : 'depot-check'}>
+                <span>{p.recu ? '✓ ' : ''}{p.label}</span>
+                <label className="depot-file-btn">
+                  {p.recu ? 'Reprendre' : 'Photo'}
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    capture="environment"
+                    hidden
+                    disabled={reading}
+                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) lire([[p.id, f]]); }}
+                  />
+                </label>
+              </li>
+            ))}
+          </ul>
+          <label className={`btn-depot${reading ? ' btn-depot--busy' : ''}`}>
+            {reading ? 'Lecture en cours…' : 'Ou envoyez toutes vos photos d’un coup'}
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              multiple
+              hidden
+              disabled={reading}
+              onChange={(e) => {
+                const fs = [...(e.target.files || [])].slice(0, 6);
+                e.target.value = '';
+                lire(fs.map((f) => ['auto', f]));
+              }}
+            />
+          </label>
           {readMsg && <p className="depot-note" aria-live="polite">{readMsg}</p>}
         </section>
       )}

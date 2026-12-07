@@ -13,6 +13,32 @@ import documentRoutes from '../../src/routes/documents.js';
 import depotRoutes from '../../src/routes/depot.js';
 import billingRoutes from '../../src/routes/billing.js';
 import { installMemoryModels } from './memoryModels.js';
+import ocrRoutes from '../../src/routes/ocr.js';
+import sharp from 'sharp';
+import { setClientIa } from '../../src/services/documentIa.js';
+
+// IA simulée (DEMO_IA_FAKE=1) : le type de pièce est codé dans la largeur de l'image
+if (process.env.DEMO_IA_FAKE === '1') {
+  const TYPES = { 401: 'carte-grise', 402: 'cni', 403: 'permis', 404: 'non-gage', 405: 'domicile', 406: 'autre' };
+  const LECTURES = {
+    'carte-grise': { immatriculation: 'GH-456-JK', datePremiereImmat: '2018-05-02', titulaire: 'DURAND PAUL', marque: 'PEUGEOT', typeVarianteVersion: '', denominationCommerciale: '308', vin: 'VF3LBHNZ6JS123456', genreNational: 'VP', energie: 'GO', puissanceFiscale: '6', couleur: 'GRIS' },
+    cni: { nom: 'MARTIN', prenom: 'Léa', dateNaissance: '1990-07-13', lieuNaissance: 'Metz', adresse: '', codePostal: '', ville: '', mrz: '' },
+    domicile: { nom: 'MARTIN', prenom: 'Léa', adresse: '12 rue des Lilas', codePostal: '57000', ville: 'Metz' }
+  };
+  setClientIa({
+    messages: {
+      create: async (params) => {
+        const bloc = params.messages[0].content[0];
+        const { width } = await sharp(Buffer.from(bloc.source.data, 'base64')).metadata();
+        const type = TYPES[width] || 'autre';
+        const classement = 'type' in params.output_config.format.schema.properties;
+        await new Promise((r) => setTimeout(r, 600));
+        const texte = JSON.stringify(classement ? { type } : LECTURES[type]);
+        return { stop_reason: 'end_turn', content: [{ type: 'text', text: texte }] };
+      }
+    }
+  });
+}
 
 const user = new User({
   email: 'demo@example.test', nom: 'Démo', prenom: 'Garage', accountType: 'pro', isActive: true,
@@ -29,6 +55,7 @@ app.use('/api/dossiers', dossierRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/depot', depotRoutes);
 app.use('/api/billing', billingRoutes);
+app.use('/api/ocr', ocrRoutes);
 
 const port = Number(process.env.PORT || 3001);
 app.listen(port, () => {

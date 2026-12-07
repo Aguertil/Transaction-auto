@@ -151,3 +151,64 @@ test('processDocument bascule sur la lecture classique si l’IA échoue', async
     setClientIa(null);
   }
 });
+
+test('reconnaissance sans IA : d’après le texte, puis le nom du fichier', async () => {
+  const { classerTexte } = await import('../src/services/documentOcr.js');
+  assert.equal(classerTexte("CERTIFICAT D'IMMATRICULATION\nA AB-123-CD"), 'carte-grise');
+  assert.equal(classerTexte('IDFRADOUEL<<<<<<<<<<'), 'cni');
+  assert.equal(classerTexte('Extrait Kbis\nRegistre du commerce'), 'kbis');
+  assert.equal(classerTexte('Certificat de situation administrative détaillé'), 'non-gage');
+  assert.equal(classerTexte('PROCÈS-VERBAL DE CONTRÔLE TECHNIQUE'), 'controle-technique');
+  assert.equal(classerTexte('Votre facture d’électricité EDF'), 'domicile');
+  assert.equal(classerTexte('', 'permis_jean.jpg'), 'permis');
+  assert.equal(classerTexte('', 'IMG_2031.jpg'), 'autre');
+});
+
+test('dépôt en vrac avec IA : la pièce est reconnue puis lue', async () => {
+  const { analyserFichier } = await import('../src/services/documentOcr.js');
+  const appels = [];
+  setClientIa({
+    messages: {
+      create: async (params) => {
+        appels.push(params);
+        const reponse = appels.length === 1
+          ? { type: 'carte-grise' }
+          : {
+              immatriculation: 'AB123CD', datePremiereImmat: '2019-03-14', titulaire: 'DURAND PAUL',
+              marque: 'RENAULT', typeVarianteVersion: '', denominationCommerciale: 'CLIO', vin: '',
+              genreNational: 'VP', energie: 'ES', puissanceFiscale: '5', couleur: ''
+            };
+        return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reponse) }] };
+      }
+    }
+  });
+  try {
+    const r = await analyserFichier(await petiteImage(), 'image/png', 'scan.png');
+    assert.equal(r.documentType, 'carte-grise');
+    assert.equal(r.data.vehicule.immatriculation, 'AB-123-CD');
+    assert.equal(appels.length, 2);
+    assert.ok(appels[0].output_config.format.schema.properties.type.enum.includes('non-gage'));
+  } finally {
+    setClientIa(null);
+  }
+});
+
+test('dépôt en vrac avec IA : une pièce non lisible (permis) est seulement reconnue', async () => {
+  const { analyserFichier } = await import('../src/services/documentOcr.js');
+  let n = 0;
+  setClientIa({
+    messages: {
+      create: async () => {
+        n += 1;
+        return { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"type":"permis"}' }] };
+      }
+    }
+  });
+  try {
+    const r = await analyserFichier(await petiteImage(), 'image/png', 'x.png');
+    assert.equal(r.documentType, 'permis');
+    assert.equal(n, 1);
+  } finally {
+    setClientIa(null);
+  }
+});
