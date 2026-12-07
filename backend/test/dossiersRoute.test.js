@@ -98,7 +98,7 @@ test('un utilisateur ne voit pas les dossiers des autres', async () => {
   assert.equal((await call(userB, 'GET', '/pas-un-id')).status, 404);
 });
 
-test('reprise : le garage devient acheteur ; compte particulier : il est le vendeur', async () => {
+test('reprise : le garage devient acheteur ; compte particulier : vendeur laissé vide', async () => {
   let r = await call(userA, 'POST', '', { parcours: 'reprise' });
   let { dossier } = await r.json();
   assert.equal(dossier.client.raisonSociale, 'GARAGE TEST');
@@ -106,7 +106,7 @@ test('reprise : le garage devient acheteur ; compte particulier : il est le vend
 
   r = await call(userB, 'POST', '', { parcours: 'vente-particuliers' });
   ({ dossier } = await r.json());
-  assert.equal(dossier.societe.nom, 'Martin');
+  assert.ok(!dossier.societe.nom, 'le nom du compte ne préremplit pas le vendeur');
 });
 
 test('dupliquer garde le garage, pas le client', async () => {

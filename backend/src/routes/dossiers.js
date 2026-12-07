@@ -151,13 +151,8 @@ router.post('/', async (req, res) => {
         dossier.client = { ...company, ...dossier.client };
       }
     }
-    // Compte particulier qui vend son véhicule : il est le vendeur
-    if (req.user.accountType !== 'pro' && dossier.societe?.type === 'particulier' && !dossier.societe.nom) {
-      dossier.societe = {
-        nom: req.user.nom || '', prenom: req.user.prenom || '', email: req.user.email || '',
-        ...dossier.societe
-      };
-    }
+    // Pas de nom ni de prénom repris du compte : le vendeur particulier est
+    // rempli à partir des pièces (ou à la main), jamais avec l'identité du compte.
     dossier.statut = computeStatut(dossier);
     await dossier.save();
     res.status(201).json({ dossier: serialize(dossier) });
