@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "build:spa": "vite build"
+    "build:spa": "vite build",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "axios": "^1.13.2",

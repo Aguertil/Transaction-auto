@@ -273,6 +273,17 @@ function parseCarteGrise(text) {
 
   const modele = cleanValue(denominationCommerciale || typeVarianteVersion);
 
+  // C.1 : titulaire du certificat (sert à vérifier que le vendeur est bien le titulaire)
+  const titulaire = matchFirst(raw, [
+    /(?:^|\n)\s*C\.?\s*1\.?\s*[:\s]*(.+?)(?:\n|$)/im
+  ]);
+  const puissanceFiscale = matchFirst(raw, [
+    /(?:^|\n)\s*P\.?\s*6\.?\s*[:\s]*([0-9]{1,3})\b/im
+  ]);
+  const energie = matchFirst(raw, [
+    /(?:^|\n)\s*P\.?\s*3\.?\s*[:\s]*([A-Z]{2,12})\b/im
+  ]).toUpperCase();
+
   return {
     vehicule: {
       immatriculation,
@@ -283,7 +294,10 @@ function parseCarteGrise(text) {
       typeVarianteVersion: cleanValue(typeVarianteVersion),
       datePremiereImmat,
       genreNational: cleanValue(genreNational),
-      couleur: cleanValue(couleur)
+      couleur: cleanValue(couleur),
+      titulaire: cleanValue(titulaire).toUpperCase(),
+      puissanceFiscale,
+      energie
     },
     confidence: {
       immatriculation: /^[A-Z]{2}-\d{3}-[A-Z]{2}$/.test(immatriculation) || immatriculation.length >= 5,

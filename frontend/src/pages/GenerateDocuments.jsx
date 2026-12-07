@@ -8,6 +8,8 @@ import ParcoursPicker from '../dossiers/ParcoursPicker';
 import DossierBar from '../dossiers/DossierBar';
 import DossierPieces from '../dossiers/DossierPieces';
 import { dossiersApi, downloadBlob } from '../dossiers/api';
+import { CHAMPS_CARTE_GRISE, etatChamp, controlerDossier } from '../dossiers/checks';
+import ControlesDossier from '../dossiers/ControlesDossier';
 import './GenerateDocuments.css';
 
 const DOSSIER_SECTIONS = ['societe', 'client', 'vehicule', 'vente', 'vendeurUE'];
@@ -82,7 +84,11 @@ export default function GenerateDocuments() {
       couleur: '',
       denominationCommerciale: '',
       typeVarianteVersion: '',
-      genreNational: ''
+      genreNational: '',
+      dateCertificat: '',
+      energie: '',
+      puissanceFiscale: '',
+      numeroFormule: ''
     },
     vente: {
       dateVente: todayLocalISO(),
@@ -409,6 +415,12 @@ export default function GenerateDocuments() {
 
       applyExtractedData(response.data.data);
       if (dossierId) {
+        // Valeurs lues par document : servent aux contrôles de concordance
+        const lectures = {};
+        for (const d of response.data.documents || []) if (d.champs) lectures[d.type] = d.champs;
+        if (Object.keys(lectures).length) {
+          try { setDossier(await dossiersApi.save(dossierId, { lectures })); } catch { /* sans gravité */ }
+        }
         // Pièces lues : cochées dans le dossier
         const parcoursCourant = parcoursList.find((pc) => pc.id === dossier?.parcours);
         const wanted = parcoursCourant ? [...parcoursCourant.pieces, ...(parcoursCourant.piecesOptionnelles || [])] : [];
@@ -864,61 +876,32 @@ export default function GenerateDocuments() {
           </section>
 
           <section className="form-section">
-            <h3>Véhicule</h3>
-            <div className="form-grid">
-              <input
-                type="text"
-                placeholder="Marque"
-                value={formData.vehicule.marque}
-                data-field="vehicule.marque"
-                onChange={(e) => handleChange('vehicule', 'marque', e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="Modèle"
-                value={formData.vehicule.modele}
-                data-field="vehicule.modele"
-                onChange={(e) => handleChange('vehicule', 'modele', e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="Immatriculation"
-                value={formData.vehicule.immatriculation}
-                data-field="vehicule.immatriculation"
-                onChange={(e) => handleChange('vehicule', 'immatriculation', e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                placeholder="VIN"
-                value={formData.vehicule.vin}
-                data-field="vehicule.vin"
-                onChange={(e) => handleChange('vehicule', 'vin', e.target.value)}
-                required
-              />
-              <input
-                type="date"
-                placeholder="Date première immat"
-                value={formData.vehicule.datePremiereImmat}
-                data-field="vehicule.datePremiereImmat"
-                onChange={(e) => handleChange('vehicule', 'datePremiereImmat', e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="Kilométrage"
-                value={formData.vehicule.kilometrage}
-                data-field="vehicule.kilometrage"
-                onChange={(e) => handleChange('vehicule', 'kilometrage', e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Couleur"
-                value={formData.vehicule.couleur}
-                data-field="vehicule.couleur"
-                onChange={(e) => handleChange('vehicule', 'couleur', e.target.value)}
-              />
+            <h3>Véhicule <span className="cg-hint">codes de la carte grise</span></h3>
+            <div className="form-grid cg-grid">
+              {CHAMPS_CARTE_GRISE.map((champ) => {
+                const etat = etatChamp(champ.key, formData.vehicule, dossier?.lectures);
+                return (
+                  <label key={champ.key} className={`cg-field ${etat ? `cg-${etat}` : ''}`}>
+                    <span className="cg-label">
+                      {champ.code && <span className="cg-code">{champ.code}</span>}
+                      {champ.label}
+                      {etat === 'ok' && <span className="cg-etat" title="Identique à la carte grise lue">✓ carte grise</span>}
+                      {etat === 'diff' && (
+                        <span className="cg-etat" title="Différent de la carte grise lue">
+                          ≠ carte grise : {dossier.lectures['carte-grise'].vehicule[champ.key]}
+                        </span>
+                      )}
+                    </span>
+                    <input
+                      type={champ.type || 'text'}
+                      value={formData.vehicule[champ.key] ?? ''}
+                      data-field={`vehicule.${champ.key}`}
+                      onChange={(e) => handleChange('vehicule', champ.key, e.target.value)}
+                      required={champ.required}
+                    />
+                  </label>
+                );
+              })}
             </div>
           </section>
 
@@ -1064,6 +1047,11 @@ export default function GenerateDocuments() {
               </div>
             </section>
           )}
+
+          <ControlesDossier
+            controles={controlerDossier(formData, dossier?.lectures || {})}
+            onFocusField={focusField}
+          />
 
           {error && <div className="error-message">{error}</div>}
 

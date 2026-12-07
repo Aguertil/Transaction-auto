@@ -96,3 +96,27 @@
 .lien-share input { width: 100%; font-size: 0.8rem; padding: 0.4rem; border: 1px solid var(--line); border-radius: 6px; }
 .dossier-pieces { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
 .dossier-pieces h3 { margin-top: 0; }
+
+/* Formulaire véhicule par case de carte grise */
+.cg-hint { font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-left: 0.4rem; }
+.cg-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.cg-label { font-size: 0.85rem; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.cg-code { display: inline-block; min-width: 1.6rem; text-align: center; background: var(--ink); color: #fff; border-radius: 4px; padding: 0.05rem 0.3rem; font-size: 0.75rem; font-family: ui-monospace, Menlo, monospace; }
+.cg-etat { font-weight: 500; font-size: 0.78rem; }
+.cg-ok .cg-etat { color: var(--accent-deep); }
+.cg-diff .cg-etat { color: #8a4b00; }
+.cg-diff input { border-color: #f5a524 !important; }
+
+/* Contrôles */
+.controles ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.controles li { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.5rem; align-items: start; font-size: 0.92rem; padding: 0.45rem 0.6rem; border-radius: 8px; }
+.controle-icon { width: 1.4rem; height: 1.4rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: #fff; }
+.controle-ok { background: var(--accent-soft); }
+.controle-ok .controle-icon { background: var(--accent); }
+.controle-alerte { background: #fff8ec; }
+.controle-alerte .controle-icon { background: #f5a524; }
+.controle-erreur { background: var(--danger-bg); }
+.controle-erreur .controle-icon { background: var(--danger); }
+.controles-count { font-size: 0.85rem; font-weight: 500; color: var(--accent-deep); margin-left: 0.3rem; }
+.controles-count.warn { color: #8a4b00; }
+.controles-note { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 0; }

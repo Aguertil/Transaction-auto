@@ -32,6 +32,8 @@ const dossierSchema = new mongoose.Schema(
     // Pièces du parcours : { [pieceId]: { recu: true, at, source: 'garage' | 'client' | 'lecture' } }
     // Les fichiers eux-mêmes ne sont pas conservés (lus puis oubliés).
     pieces: { type: mongoose.Schema.Types.Mixed, default: {} },
+    // Valeurs lues automatiquement, par document : { 'carte-grise': { at, vehicule: {...} }, cni: { at, client: {...} } }
+    lectures: { type: mongoose.Schema.Types.Mixed, default: {} },
     // Lien envoyé au client pour qu'il saisisse ses informations depuis son téléphone
     lienClient: {
       tokenHash: { type: String, default: null, index: true, sparse: true },

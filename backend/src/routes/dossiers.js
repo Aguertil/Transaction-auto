@@ -38,6 +38,21 @@ function applyBody(dossier, body = {}) {
     dossier.selectedDocuments = body.selectedDocuments.filter((t) => typeof t === 'string').slice(0, 20);
   }
   if (typeof body.note === 'string') dossier.note = body.note.slice(0, 2000);
+  if (body.lectures && typeof body.lectures === 'object' && !Array.isArray(body.lectures)) {
+    const lectures = { ...(dossier.lectures || {}) };
+    for (const docType of ['carte-grise', 'cni', 'domicile', 'kbis']) {
+      const l = body.lectures[docType];
+      if (!l || typeof l !== 'object') continue;
+      lectures[docType] = {
+        at: new Date(),
+        societe: cleanSection(l.societe),
+        client: cleanSection(l.client),
+        vehicule: cleanSection(l.vehicule)
+      };
+    }
+    dossier.lectures = lectures;
+    dossier.markModified('lectures');
+  }
 }
 
 function serialize(d) {
