@@ -4,6 +4,136 @@
  */
 export const blogPosts = [
   {
+    slug: 'controle-technique-voiture-sans-permis',
+    title: 'Contrôle technique voiture sans permis : la date limite',
+    description:
+      'Contrôle technique voiture sans permis : immatriculée en 2020 ou 2021, elle doit le passer avant le 31 décembre 2026. Calendrier, validité, vente, amende.',
+    date: '2026-12-07',
+    keywords: ['contrôle technique voiture sans permis', 'contrôle technique quadricycle', 'contrôle technique 31 décembre 2026', 'vendre voiture sans permis', 'contrôle technique moto scooter'],
+    content: [
+      {
+        type: 'p',
+        text: 'Le contrôle technique d’une voiture sans permis est obligatoire, et la date limite approche : si votre voiturette a été immatriculée en 2020 ou en 2021, elle doit passer son premier contrôle au plus tard le 31 décembre 2026. La même règle vaut pour les motos, scooters et quads de ces années. Pour celles immatriculées à partir de 2022, le premier rendez-vous tombe l’année de leurs 5 ans.'
+      },
+      {
+        type: 'p',
+        text: 'Voici le calendrier exact, ce qui se passe en cas d’échec, les sanctions et les règles à connaître si vous voulez vendre.'
+      },
+      { type: 'h2', text: 'Quels véhicules doivent passer le contrôle technique ?' },
+      {
+        type: 'p',
+        text: 'L’obligation concerne tous les véhicules de la catégorie L, de L1e à L7e. On y trouve :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Les voitures sans permis, appelées quadricycles légers (catégorie L6e) : 425 kg à vide au maximum, vitesse limitée à 45 km/h, 2 places.',
+          'Les quadricycles lourds (catégorie L7e), un peu plus lourds et plus puissants.',
+          'Les motos, scooters, cyclomoteurs, tricycles et quads.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Sur la carte grise, une voiture sans permis apparaît en général avec le genre national « QM », pour quadricycle à moteur.'
+      },
+      { type: 'h2', text: 'Contrôle technique voiture sans permis : quel est le calendrier ?' },
+      {
+        type: 'p',
+        text: 'La date du premier contrôle dépend de l’année de première mise en circulation, inscrite sur la carte grise.'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Immatriculée en 2017, 2018 ou 2019 : le premier contrôle devait être fait en 2025.',
+          'Immatriculée en 2020 ou 2021 : contrôle à faire en 2026, au plus tard 4 mois après la date anniversaire de la première mise en circulation, et dans tous les cas avant le 31 décembre 2026.',
+          'Immatriculée en 2022 ou après : contrôle dans les 6 mois qui précèdent le 5e anniversaire de la mise en circulation.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Deux exemples tirés de service-public.fr : une voiturette mise en circulation le 20 juin 2021 devait être contrôlée au plus tard le 20 octobre 2026. Une autre mise en circulation le 1er octobre 2022 devra l’être entre le 1er avril et le 30 septembre 2027.'
+      },
+      {
+        type: 'p',
+        text: 'Attention : vous ne recevez aucune convocation. C’est au propriétaire de prendre rendez-vous à temps.'
+      },
+      { type: 'h2', text: 'Comment se passe le contrôle ?' },
+      {
+        type: 'ol',
+        items: [
+          'Prenez rendez-vous dans un centre de contrôle technique agréé qui accepte les véhicules de catégorie L.',
+          'Présentez le véhicule avec sa carte grise.',
+          'Le contrôleur vérifie 80 points de contrôle prévus pour la catégorie L.',
+          'Vous repartez avec un procès-verbal. S’il est favorable, il est valable 3 ans.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Le prix n’est pas fixé par l’État : chaque centre fixe ses tarifs et doit les afficher à l’entrée. Comparez avant de réserver.'
+      },
+      { type: 'h2', text: 'Que se passe-t-il en cas de contre-visite ?' },
+      {
+        type: 'ul',
+        items: [
+          'Défaillance majeure : le contrôle est valable 2 mois. Vous devez faire réparer et repasser une contre-visite dans ce délai.',
+          'Défaillance critique : le véhicule ne peut rouler que le jour du contrôle. La contre-visite doit aussi avoir lieu dans les 2 mois.',
+          'Contre-visite favorable : le véhicule est en règle pour 3 ans, comptés à partir du premier contrôle.'
+        ]
+      },
+      { type: 'h2', text: 'Quelle amende sans contrôle technique ?' },
+      {
+        type: 'p',
+        text: 'Circuler sans contrôle technique valide expose à une amende forfaitaire de 135 €, qui peut aller jusqu’à 750 €. Les forces de l’ordre peuvent aussi immobiliser le véhicule et retenir la carte grise. Vous recevez alors une fiche de circulation valable 7 jours pour aller faire le contrôle. Une mise en fourrière est également possible.'
+      },
+      { type: 'h2', text: 'Faut-il un contrôle technique pour vendre une voiture sans permis ?' },
+      {
+        type: 'p',
+        text: 'Oui, si elle a plus de 5 ans et que vous la vendez ou la donnez à un particulier. Le procès-verbal doit dater de moins de 6 mois au moment où l’acheteur demande la nouvelle carte grise. Si une contre-visite a été prescrite, elle doit être faite dans le délai de 2 mois.'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Moins de 5 ans : vente possible à un particulier sans contrôle technique.',
+          'Vente à un professionnel de l’automobile : pas de contrôle exigé.',
+          'Véhicule qui ne roule plus : il ne peut être vendu qu’à un professionnel disposant d’un numéro Siret.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour le reste, la vente suit les mêmes étapes qu’une voiture classique : certificat de cession (CERFA 15776) signé par les deux parties, carte grise barrée et signée, certificat de situation administrative, puis déclaration de cession sur le site de l’ANTS. ActeDeVente.fr génère gratuitement le certificat de cession pré-rempli et les autres documents de vente, comme l’attestation de vente ou le contrat.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Ma voiture sans permis date de 2021 : suis-je en retard ?' },
+      {
+        type: 'p',
+        text: 'Peut-être. La règle est de passer le contrôle au plus tard 4 mois après la date anniversaire de la mise en circulation en 2026. Si cette date est dépassée, prenez rendez-vous au plus vite : le 31 décembre 2026 est la limite absolue.'
+      },
+      { type: 'h3', text: 'Le contrôle technique d’une voiture sans permis est-il valable 2 ans ?' },
+      {
+        type: 'p',
+        text: 'Non. Pour la catégorie L, un contrôle favorable est valable 3 ans, contre 2 ans pour une voiture classique.'
+      },
+      { type: 'h3', text: 'Puis-je vendre ma voiturette sans contrôle technique ?' },
+      {
+        type: 'p',
+        text: 'Oui, dans deux cas : si elle a moins de 5 ans, ou si vous la vendez à un professionnel de l’automobile. Sinon, un procès-verbal de moins de 6 mois est exigé.'
+      },
+      { type: 'h3', text: 'Mon scooter de 2020 est-il concerné par la date du 31 décembre 2026 ?' },
+      {
+        type: 'p',
+        text: 'Oui. Le calendrier est le même pour tous les véhicules de catégorie L : motos, scooters, quads et voitures sans permis.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 7 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : service-public.fr, fiche « Contrôle technique d’un 2 ou 3 roues, quadricycle à moteur (catégorie L) » (vérifiée le 1er janvier 2026) ; service-public.fr, fiche « Vente d’un véhicule d’occasion : contrôle technique » (vérifiée le 30 octobre 2026) ; décret n° 2023-974 et arrêté du 23 octobre 2023 relatifs au contrôle technique des véhicules de catégorie L.'
+      }
+    ]
+  },
+  {
     slug: 'vendre-voiture-crit-air-3',
     title: 'Vendre une voiture Crit’Air 3 : règles ZFE en 2027',
     description:
