@@ -14,6 +14,7 @@ import { authLimiter, generateLimiter, ocrLimiter } from './middleware/rateLimit
 import adminRoutes from './routes/admin.js';
 import billingRoutes from './routes/billing.js';
 import ocrRoutes from './routes/ocr.js';
+import dossierRoutes from './routes/dossiers.js';
 import { handleStripeWebhook } from './services/stripeBilling.js';
 
 // Import de la base de données
@@ -104,6 +105,10 @@ app.use('/api/billing', billingRoutes);
 app.use('/api/documents/public/generate', generateLimiter);
 app.use('/api/documents/generate', generateLimiter);
 app.use('/api/documents', documentRoutes);
+
+// Dossiers de vente (espace connecté)
+app.use('/api/dossiers/:id/generate', generateLimiter);
+app.use('/api/dossiers', dossierRoutes);
 
 // Lecture OCR des pièces justificatives
 app.use('/api/ocr', ocrLimiter, ocrRoutes);

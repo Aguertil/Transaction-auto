@@ -1,58 +1,57 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { BRAND_NAME } from '../brand';
+import { dossiersApi, STATUTS, statutLabel, statutTone, formatDate } from '../dossiers/api';
 import './Dashboard.css';
+import '../dossiers/Dossiers.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const FILTRES = [
+  { id: '', label: 'Tous' },
+  { id: 'a-completer', label: 'À compléter' },
+  { id: 'pret', label: 'Prêts' },
+  { id: 'genere', label: 'Générés' },
+  { id: 'termine', label: 'Terminés' },
+  { id: 'archive', label: 'Archivés' }
+];
 
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
-  const [availableDocs, setAvailableDocs] = useState({ free: [], premium: [] });
-  const [history, setHistory] = useState([]);
+  const [filtre, setFiltre] = useState('');
+  const [dossiers, setDossiers] = useState([]);
+  const [compteurs, setCompteurs] = useState({});
+  const [parcoursLabels, setParcoursLabels] = useState({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchAvailableDocs();
-    if (user) {
-      fetchHistory();
-    }
-  }, [user]);
-
-  const fetchAvailableDocs = async () => {
+  const load = useCallback(async (statut) => {
+    setLoading(true);
+    setError(null);
     try {
-      const token = localStorage.getItem('token');
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const response = await axios.get(`${API_URL}/api/documents/available`, { headers });
-      setAvailableDocs(response.data);
-    } catch (error) {
-      console.error('Erreur récupération documents:', error);
+      const data = await dossiersApi.list(statut);
+      setDossiers(data.dossiers);
+      setCompteurs(data.compteurs || {});
+    } catch {
+      setError('Impossible de charger vos dossiers. Le serveur se réveille peut-être : réessayez dans quelques secondes.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchHistory = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/api/documents/history`);
-      setHistory(response.data.documents);
-    } catch (error) {
-      console.error('Erreur récupération historique:', error);
-    }
-  };
+  useEffect(() => { load(filtre); }, [filtre, load]);
+  useEffect(() => {
+    dossiersApi.parcours()
+      .then((d) => setParcoursLabels(Object.fromEntries(d.parcours.map((p) => [p.id, p.label]))))
+      .catch(() => {});
+  }, []);
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
-  if (loading) {
-    return <div className="loading">Chargement...</div>;
-  }
-
-  const allDocs = [...(availableDocs.free || []), ...(availableDocs.premium || [])];
+  const enCours = (compteurs['a-completer'] || 0) + (compteurs.pret || 0) + (compteurs.genere || 0);
 
   return (
     <div className="dashboard-container">
@@ -68,70 +67,68 @@ export default function Dashboard() {
       </header>
 
       <main className="dashboard-main">
-        <div className="user-info-card">
-          <div className="user-avatar">
-            {user?.prenom?.[0] || user?.email?.[0] || 'U'}
-          </div>
-          <div className="user-details">
-            <h2>{user?.prenom} {user?.nom}</h2>
-            <p>{user?.email}</p>
-            <div className="user-badge">
-              {user?.role === 'admin' && <span className="badge-admin">Admin</span>}
-              {user?.accountType === 'pro' ? (
-                <span className="badge-pro">Professionnel</span>
-              ) : (
-                <span className="badge-free">Particulier</span>
-              )}
-            </div>
-            {user?.accountType === 'pro' && user?.societe?.raisonSociale && (
-              <p className="user-company">{user.societe.raisonSociale}</p>
-            )}
-          </div>
-        </div>
-
-        {/* (Paiement / abonnement Stripe : mis de côté pour l’instant) */}
-
-        <div className="dashboard-grid">
-          <div className="dashboard-card">
-            <h3>Documents disponibles</h3>
-            <p style={{ marginBottom: '1rem', color: '#555', fontSize: '0.95rem' }}>
-              Avec votre compte, vous pouvez générer tous les documents.
+        <div className="dossiers-head">
+          <div>
+            <p className="dossiers-hello">
+              Bonjour {user?.accountType === 'pro' && user?.societe?.raisonSociale ? user.societe.raisonSociale : (user?.prenom || '')}
             </p>
-            <div className="documents-list">
-              <div className="doc-section">
-                {allDocs.map(doc => (
-                  <div key={doc.type} className="doc-item">
-                    <span className="doc-name">{doc.label}</span>
-                    <span className="doc-status available">Disponible</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <Link to="/generate" className="btn-generate-docs">
-              Générer des documents
-            </Link>
+            <h2>Mes dossiers de vente</h2>
           </div>
-
-          <div className="dashboard-card">
-            <h3>Historique</h3>
-            {history.length === 0 ? (
-              <p className="empty-state">Aucun document généré</p>
-            ) : (
-              <div className="history-list">
-                {history.map((doc, index) => (
-                  <div key={index} className="history-item">
-                    <div className="history-info">
-                      <strong>{doc.fileName}</strong>
-                      <span className="history-date">
-                        {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <Link to="/generate" className="btn-generate-docs">+ Nouveau dossier</Link>
         </div>
+
+        <div className="dossiers-counters">
+          <div><strong>{enCours}</strong><span>en cours</span></div>
+          <div><strong>{compteurs['a-completer'] || 0}</strong><span>à compléter</span></div>
+          <div><strong>{compteurs.genere || 0}</strong><span>documents générés</span></div>
+          <div><strong>{compteurs.termine || 0}</strong><span>ventes terminées</span></div>
+        </div>
+
+        <div className="dossiers-filters" role="tablist" aria-label="Filtrer par statut">
+          {FILTRES.map((f) => (
+            <button
+              key={f.id || 'tous'}
+              type="button"
+              role="tab"
+              aria-selected={filtre === f.id}
+              className={filtre === f.id ? 'active' : ''}
+              onClick={() => setFiltre(f.id)}
+            >
+              {f.label}
+              {f.id && compteurs[f.id] ? <span className="count">{compteurs[f.id]}</span> : null}
+            </button>
+          ))}
+        </div>
+
+        {error && <p className="dossier-error">{error} <button type="button" className="link-button" onClick={() => load(filtre)}>Réessayer</button></p>}
+
+        {loading ? (
+          <p className="dossier-loading">Chargement…</p>
+        ) : dossiers.length === 0 ? (
+          <div className="dossiers-empty">
+            <p>{filtre ? `Aucun dossier « ${statutLabel(filtre)} ».` : 'Aucun dossier pour l’instant.'}</p>
+            <Link to="/generate" className="btn-generate-docs">Préparer une première vente</Link>
+          </div>
+        ) : (
+          <ul className="dossiers-list">
+            {dossiers.map((d) => (
+              <li key={d.id}>
+                <Link to={`/generate?dossier=${d.id}`} className="dossier-row">
+                  <span className="dossier-main">
+                    <strong>{d.titre.acheteur}</strong>
+                    <span>{parcoursLabels[d.parcours] || 'Dossier'} · {d.titre.vehicule}</span>
+                  </span>
+                  {d.titre.immatriculation ? <span className="plaque">{d.titre.immatriculation}</span> : <span />}
+                  <span className="dossier-date">{formatDate(d.updatedAt)}</span>
+                  <span className={`statut-badge statut-${statutTone(d.statut)}`}>{statutLabel(d.statut)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="dossiers-legend">
+          {STATUTS.slice(0, 4).map((s) => s.label).join(' → ')}
+        </p>
       </main>
     </div>
   );

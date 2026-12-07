@@ -1,0 +1,115 @@
+/**
+ * Test des routes /api/dossiers sans base MongoDB : le modèle est remplacé
+ * par un stockage en mémoire (find / findOne / save / deleteOne).
+ */
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import User from '../src/models/User.js';
+import { JWT_SECRET } from '../src/config/jwt.js';
+import dossierRoutes from '../src/routes/dossiers.js';
+import { installMemoryModels } from './helpers/memoryModels.js';
+
+const userA = new User({ email: 'a@example.test', accountType: 'pro', societe: { raisonSociale: 'GARAGE TEST', adresse: '1 rue du Test', codePostal: '57000', ville: 'METZ' }, isActive: true });
+const userB = new User({ email: 'b@example.test', accountType: 'particulier', nom: 'Martin', prenom: 'Léa', isActive: true });
+
+before(() => { installMemoryModels([userA, userB]); });
+
+let server;
+let base;
+before(async () => {
+  const app = express();
+  app.use(express.json());
+  app.use('/api/dossiers', dossierRoutes);
+  await new Promise((r) => { server = app.listen(0, r); });
+  base = `http://127.0.0.1:${server.address().port}/api/dossiers`;
+});
+after(() => server?.close());
+
+const tokenFor = (u) => jwt.sign({ userId: String(u._id) }, JWT_SECRET);
+const call = (u, method, path = '', body) => fetch(base + path, {
+  method,
+  headers: { 'Content-Type': 'application/json', ...(u ? { Authorization: `Bearer ${tokenFor(u)}` } : {}) },
+  body: body ? JSON.stringify(body) : undefined
+});
+
+test('connexion obligatoire', async () => {
+  const r = await call(null, 'GET');
+  assert.equal(r.status, 401);
+});
+
+test('parcours disponibles', async () => {
+  const r = await call(userA, 'GET', '/parcours');
+  const data = await r.json();
+  assert.ok(data.parcours.length >= 6);
+  assert.ok(data.pieces['carte-grise']);
+});
+
+test('cycle complet : création depuis un parcours, saisie, génération, clôture', async () => {
+  let r = await call(userA, 'POST', '', { parcours: 'vente-pro-particulier' });
+  assert.equal(r.status, 201);
+  let { dossier } = await r.json();
+  assert.equal(dossier.statut, 'a-completer');
+  assert.equal(dossier.societe.raisonSociale, 'GARAGE TEST', 'société du compte reprise comme vendeur');
+  assert.ok(dossier.selectedDocuments.includes('garantie'));
+
+  r = await call(userA, 'PUT', `/${dossier.id}`, {
+    client: { type: 'particulier', nom: 'Dupont', prenom: 'Jean', adresse: '2 rue Y', codePostal: '57100', ville: 'THIONVILLE', $where: 'x' },
+    vehicule: { immatriculation: 'AB-123-CD', vin: 'VF1CR1JBH44199545', marque: 'RENAULT', modele: 'CLIO' },
+    vente: { dateVente: '2026-12-07', prixTTC: '5900', lieuSignature: 'METZ' }
+  });
+  ({ dossier } = await r.json());
+  assert.equal(dossier.statut, 'pret');
+  assert.equal(dossier.client.$where, undefined, 'clés dangereuses retirées');
+
+  r = await call(userA, 'POST', `/${dossier.id}/generate`, {});
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'application/zip');
+  const zip = Buffer.from(await r.arrayBuffer());
+  assert.equal(zip.subarray(0, 2).toString(), 'PK');
+
+  r = await call(userA, 'GET', `/${dossier.id}`);
+  ({ dossier } = await r.json());
+  assert.equal(dossier.statut, 'genere');
+  assert.equal(dossier.generations.length, 1);
+
+  r = await call(userA, 'POST', `/${dossier.id}/statut`, { statut: 'termine' });
+  ({ dossier } = await r.json());
+  assert.equal(dossier.statut, 'termine');
+
+  r = await call(userA, 'GET', '?statut=termine');
+  const list = await r.json();
+  assert.equal(list.dossiers.length, 1);
+  assert.equal(list.dossiers[0].titre.acheteur, 'DUPONT JEAN');
+  assert.equal(list.compteurs.termine, 1);
+});
+
+test('un utilisateur ne voit pas les dossiers des autres', async () => {
+  const r1 = await call(userA, 'POST', '', { parcours: 'export' });
+  const { dossier } = await r1.json();
+  assert.equal((await call(userB, 'GET', `/${dossier.id}`)).status, 404);
+  assert.equal((await call(userB, 'PUT', `/${dossier.id}`, { note: 'x' })).status, 404);
+  assert.equal((await call(userB, 'DELETE', `/${dossier.id}`)).status, 404);
+  assert.equal((await call(userB, 'GET', '/pas-un-id')).status, 404);
+});
+
+test('reprise : le garage devient acheteur ; compte particulier : il est le vendeur', async () => {
+  let r = await call(userA, 'POST', '', { parcours: 'reprise' });
+  let { dossier } = await r.json();
+  assert.equal(dossier.client.raisonSociale, 'GARAGE TEST');
+  assert.equal(dossier.societe.type, 'particulier');
+
+  r = await call(userB, 'POST', '', { parcours: 'vente-particuliers' });
+  ({ dossier } = await r.json());
+  assert.equal(dossier.societe.nom, 'Martin');
+});
+
+test('dupliquer garde le garage, pas le client', async () => {
+  let r = await call(userA, 'POST', '', { parcours: 'vente-pro-particulier', client: { type: 'particulier', nom: 'Client' } });
+  const { dossier } = await r.json();
+  r = await call(userA, 'POST', `/${dossier.id}/dupliquer`);
+  const copy = (await r.json()).dossier;
+  assert.equal(copy.societe.raisonSociale, 'GARAGE TEST');
+  assert.equal(copy.client.nom, undefined);
+});

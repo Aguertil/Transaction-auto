@@ -1,6 +1,7 @@
 import express from 'express';
 import User from '../models/User.js';
 import Document from '../models/Document.js';
+import Dossier from '../models/Dossier.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 import { buildDocumentsWorkbook } from '../utils/exportDocumentsExcel.js';
 
@@ -177,6 +178,7 @@ router.delete('/users/:userId', async (req, res) => {
     await User.findByIdAndDelete(userId);
     // Documents conservés 6 mois puis effacés automatiquement (index TTL)
     await Document.updateMany({ userId: user._id }, { $set: { accountDeletedAt: new Date() } });
+    await Dossier.updateMany({ userId: user._id }, { $set: { accountDeletedAt: new Date() } });
 
     res.json({ message: 'Utilisateur supprimé avec succès' });
   } catch (error) {
