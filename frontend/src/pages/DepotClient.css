@@ -14,3 +14,9 @@
 .btn-depot { background: var(--accent); color: var(--ink); border: none; border-radius: 10px; padding: 0.9rem; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
 .btn-depot:disabled { opacity: 0.6; cursor: default; }
 .depot-legal { font-size: 0.8rem !important; text-align: center; }
+.depot-checklist { list-style: none; margin: 0 0 0.9rem; padding: 0; display: grid; gap: 0.5rem; }
+.depot-check { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border: 1px dashed var(--line); border-radius: 8px; padding: 0.6rem 0.7rem; font-weight: 600; }
+.depot-check--ok { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+.depot-file-btn { flex-shrink: 0; border: 1px solid var(--accent); color: var(--accent-deep); background: #fff; border-radius: 8px; padding: 0.45rem 0.8rem; font-weight: 600; cursor: pointer; }
+label.btn-depot { display: block; text-align: center; }
+.btn-depot--busy { opacity: 0.6; cursor: default; }

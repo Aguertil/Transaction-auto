@@ -2,7 +2,7 @@ import Tesseract from 'tesseract.js';
 import { PDFParse } from 'pdf-parse';
 import sharp from 'sharp';
 import { parseMrz } from './mrz.js';
-import { iaDisponible, lireDocumentIa } from './documentIa.js';
+import { iaDisponible, lireDocumentIa, classerDocumentIa } from './documentIa.js';
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/bmp']);
 const PDF_TYPE = 'application/pdf';
@@ -770,4 +770,70 @@ export async function processDocument(buffer, mimetype, documentType) {
     confidence,
     textPreview: text.slice(0, 800)
   };
+}
+
+/** Types que l'on sait lire champ par champ. */
+export const TYPES_LISIBLES = new Set(Object.keys(PARSERS));
+
+const sansAccentsMaj = (s) =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase();
+
+/**
+ * Reconnaît le type d'une pièce d'après son texte (et le nom du fichier),
+ * quand la lecture IA n'est pas disponible.
+ */
+export function classerTexte(text, nomFichier = '') {
+  const t = sansAccentsMaj(text);
+  const f = sansAccentsMaj(nomFichier);
+  const regles = [
+    ['non-gage', /SITUATION ADMINISTRATIVE|NON[\s-]?GAGE|HISTOVEC/],
+    ['controle-technique', /CONTROLE TECHNIQUE|PROCES[\s-]?VERBAL DE CONTROLE|\bCT\b.*DEFAILLANCE/],
+    ['coc', /CERTIFICAT(E)? (DE|OF) CONFORMITE|CERTIFICATE OF CONFORMITY|\bCOC\b/],
+    ['kbis', /K\s?BIS|REGISTRE DU COMMERCE|AVIS DE SITUATION|IMMATRICULATION PRINCIPALE AU RCS/],
+    ['permis', /PERMIS DE CONDUIRE|DRIVING LICEN/],
+    ['cni', /IDFRA|I<FRA|P<FRA|CARTE NATIONALE D.?IDENTITE|IDENTITY CARD|PASSEPORT|PASSPORT/],
+    ['carte-grise', /CERTIFICAT D.?IMMATRICULATION|\bD\.1\b.*\bD\.2\b|\bC\.1\b/s],
+    ['facture-achat', /FACTURE.*(VEHICULE|VIN|IMMATRICULATION)|ACTE DE VENTE/s],
+    ['domicile', /FACTURE|AVIS D.?IMPOT|QUITTANCE|ECHEANCIER|ATTESTATION D.?ASSURANCE|ELECTRICITE|\bGAZ\b|\bEAU\b/]
+  ];
+  for (const [type, re] of regles) if (re.test(t)) return type;
+
+  const indicesNom = [
+    ['carte-grise', /CARTE[\s_-]?GRISE|\bCG\b|IMMAT/],
+    ['cni', /\bCNI\b|IDENTITE|PASSEPORT|\bID\b/],
+    ['kbis', /KBIS/],
+    ['domicile', /DOMICILE|FACTURE|EDF|ENGIE|QUITTANCE/],
+    ['permis', /PERMIS/],
+    ['controle-technique', /CONTROLE|\bCT\b/],
+    ['non-gage', /GAGE|SITUATION/]
+  ];
+  for (const [type, re] of indicesNom) if (re.test(f)) return type;
+  return 'autre';
+}
+
+/**
+ * Pièce déposée sans type : on la reconnaît, puis on la lit si c'est
+ * une carte grise, une pièce d'identité, un Kbis ou un justificatif.
+ */
+export async function analyserFichier(buffer, mimetype, nomFichier = '') {
+  if (iaDisponible()) {
+    try {
+      const type = await classerDocumentIa(buffer, mimetype);
+      if (!TYPES_LISIBLES.has(type)) {
+        return { documentType: type, data: {}, method: 'ia', confidence: null, textPreview: '' };
+      }
+      const data = await lireDocumentIa(buffer, mimetype, type);
+      return { documentType: type, data, method: 'ia', confidence: null, textPreview: '' };
+    } catch (error) {
+      console.warn("Reconnaissance IA indisponible, bascule sur l'OCR :", error.message);
+    }
+  }
+
+  const { text, method, confidence } = await extractTextFromFile(buffer, mimetype);
+  const type = classerTexte(text, nomFichier);
+  const data = TYPES_LISIBLES.has(type) ? parseDocumentText(type, text) : {};
+  return { documentType: type, data, method, confidence, textPreview: text.slice(0, 800) };
 }

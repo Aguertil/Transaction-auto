@@ -127,3 +127,66 @@
 .offre-epuise { border-left-color: #f5a524; background: #fff8ec; }
 .offre-pro { border-left-color: var(--ink); }
 .offre-banner .dossier-error { width: 100%; margin: 0; }
+
+/* Dépôt de plusieurs pièces d'un coup */
+.depot-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px 16px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.depot-zone strong { color: var(--text); font-size: 16px; }
+.depot-zone:hover,
+.depot-zone:focus-visible,
+.depot-zone--survol {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+.btn-depot-photo {
+  margin-top: 10px;
+  padding: 10px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--accent-deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-depot-photo:hover { background: var(--accent-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-depot-photo { display: none; }
+}
+.depot-erreur { margin-top: 12px; color: var(--danger); font-size: 14px; }
+.depot-liste { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.depot-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(160px, 240px);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+}
+.depot-item-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.depot-item-etat { font-weight: 600; color: var(--muted); white-space: nowrap; }
+.depot-item--ok .depot-item-etat { color: var(--accent-deep); }
+.depot-item--erreur .depot-item-etat { color: var(--danger); }
+.depot-item--lecture .depot-item-etat { color: var(--muted); font-weight: 400; }
+.depot-item select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
+@media (max-width: 640px) {
+  .depot-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .depot-item select { grid-column: 1 / -1; }
+}
+.depot-item--libre .depot-item-etat { color: var(--muted); }

@@ -6,7 +6,7 @@
 import express from 'express';
 import multer from 'multer';
 import Dossier from '../models/Dossier.js';
-import { processDocument, mergeExtractedData } from '../services/documentOcr.js';
+import { processDocument, mergeExtractedData, analyserFichier } from '../services/documentOcr.js';
 import { hashToken, CHAMPS_CLIENT, PIECES_CLIENT } from '../services/lienClient.js';
 import { PIECES, getParcours } from '../services/parcours.js';
 import { computeStatut } from '../services/dossierStatus.js';
@@ -15,7 +15,7 @@ const router = express.Router();
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 15 * 1024 * 1024, files: 3 },
+  limits: { fileSize: 15 * 1024 * 1024, files: 6 },
   fileFilter: (_req, file, cb) => {
     const ok = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'].includes(file.mimetype);
     cb(ok ? null : new Error('Format non supporté. Utilisez une photo (JPG, PNG) ou un PDF.'), ok);
@@ -73,12 +73,24 @@ router.post('/:token/lecture', upload.any(), async (req, res) => {
   try {
     const dossier = await findByToken(req, res);
     if (!dossier) return;
-    const files = (req.files || []).filter((f) => PIECES_CLIENT[f.fieldname]);
+    // Photos déposées en vrac (champ « auto ») ou rangées par pièce
+    const files = (req.files || []).filter((f) => f.fieldname === 'auto' || PIECES_CLIENT[f.fieldname]);
     if (!files.length) return res.status(400).json({ error: 'Aucune photo reçue' });
 
-    const results = await Promise.all(
-      files.map((f) => processDocument(f.buffer, f.mimetype, PIECES_CLIENT[f.fieldname]))
+    const pieceDuType = Object.fromEntries(
+      Object.entries(PIECES_CLIENT).map(([pieceId, type]) => [type, pieceId])
     );
+    const attendues = new Set(piecesPourClient(dossier).map((p) => p.id));
+    const analyses = await Promise.all(
+      files.map(async (f) => {
+        const r = f.fieldname === 'auto'
+          ? await analyserFichier(f.buffer, f.mimetype, f.originalname)
+          : await processDocument(f.buffer, f.mimetype, PIECES_CLIENT[f.fieldname]);
+        const pieceId = f.fieldname === 'auto' ? pieceDuType[r.documentType] : f.fieldname;
+        return { ...r, pieceId: attendues.has(pieceId) ? pieceId : null };
+      })
+    );
+    const results = analyses.filter((r) => r.pieceId);
     const merged = mergeExtractedData(results);
     // Un Kbis remplit la partie « société » : ici, c'est l'acheteur
     const fromKbis = merged.societe || {};
@@ -89,13 +101,17 @@ router.post('/:token/lecture', upload.any(), async (req, res) => {
     }
 
     const pieces = { ...(dossier.pieces || {}) };
-    for (const f of files) pieces[f.fieldname] = { recu: true, at: new Date(), source: 'client' };
+    for (const r of results) pieces[r.pieceId] = { recu: true, at: new Date(), source: 'client' };
     dossier.pieces = pieces;
     dossier.markModified('pieces');
     dossier.lienClient.lastUseAt = new Date();
     await dossier.save();
 
-    res.json({ champs: propose, pieces: piecesPourClient(dossier) });
+    res.json({
+      champs: propose,
+      pieces: piecesPourClient(dossier),
+      reconnues: analyses.map((r) => ({ type: r.documentType, pieceId: r.pieceId }))
+    });
   } catch (error) {
     console.error('Erreur lecture dépôt client:', error);
     res.status(500).json({ error: 'Lecture impossible. Vous pouvez saisir vos informations à la main.' });

@@ -7,6 +7,8 @@ import PartyTypeToggle from '../components/PartyTypeToggle';
 import ParcoursPicker from '../dossiers/ParcoursPicker';
 import DossierBar from '../dossiers/DossierBar';
 import DossierPieces from '../dossiers/DossierPieces';
+import DepotPieces from '../dossiers/DepotPieces';
+import { appliquerAuFormulaire } from '../dossiers/pieces';
 import { dossiersApi, downloadBlob, blobErrorMessage } from '../dossiers/api';
 import { CHAMPS_CARTE_GRISE, etatChamp, controlerDossier } from '../dossiers/checks';
 import ControlesDossier from '../dossiers/ControlesDossier';
@@ -134,17 +136,8 @@ export default function GenerateDocuments() {
   formDataRef.current = formData;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [ocrLoading, setOcrLoading] = useState(false);
-  const [ocrWarnings, setOcrWarnings] = useState([]);
-  const [ocrPreviews, setOcrPreviews] = useState([]);
-  const [ocrFields, setOcrFields] = useState([]);
+  const [ocrFields, setOcrFields] = useState(0);
   const [geoStatus, setGeoStatus] = useState('idle'); // idle | loading | ok | denied | error
-  const [uploads, setUploads] = useState({
-    'carte-grise': null,
-    kbis: null,
-    cni: null,
-    domicile: null
-  });
 
   useEffect(() => {
     fetchAvailableDocs();
@@ -389,81 +382,49 @@ export default function GenerateDocuments() {
     }));
   };
 
-  const handleFileSelect = (docType, file) => {
-    setUploads(prev => ({ ...prev, [docType]: file || null }));
-    setOcrWarnings([]);
-  };
+  const parcoursActuel = parcoursList.find((pc) => pc.id === dossier?.parcours);
+  const piecesDuParcours = parcoursActuel
+    ? [...parcoursActuel.pieces, ...(parcoursActuel.piecesOptionnelles || [])]
+    : [];
 
-  const applyExtractedData = (data) => {
-    setFormData(prev => ({
-      ...prev,
-      societe: { ...prev.societe, ...filterEmpty(data.societe) },
-      client: { ...prev.client, ...filterEmpty(data.client) },
-      vehicule: { ...prev.vehicule, ...filterEmpty(data.vehicule) }
-    }));
-  };
-
-  const filterEmpty = (obj = {}) =>
-    Object.fromEntries(Object.entries(obj).filter(([, v]) => v != null && v !== ''));
-
-  const handleOcrExtract = async () => {
-    const filesToSend = Object.entries(uploads).filter(([, file]) => file);
-    if (!filesToSend.length) {
-      setError('Ajoutez au moins un document à lire.');
-      return;
+  /** Pièces déposées et reconnues : formulaire prérempli, pièces cochées. */
+  const handlePiecesLues = async (docs) => {
+    const avant = formDataRef.current;
+    const apres = appliquerAuFormulaire(avant, docs);
+    setFormData(apres);
+    let n = 0;
+    for (const section of ['societe', 'client', 'vehicule']) {
+      for (const [k, v] of Object.entries(apres[section] || {})) if (v !== avant[section]?.[k]) n += 1;
     }
+    setOcrFields((prev) => prev + n);
+    if (!dossierId) return;
 
-    setOcrLoading(true);
-    setError(null);
-    setOcrWarnings([]);
-    setOcrPreviews([]);
-    setOcrFields([]);
+    // Valeurs lues par document : servent aux contrôles de concordance
+    const lectures = {};
+    for (const d of docs) {
+      if (!d.section) continue;
+      const cle = d.pieceId === 'cni-vendeur' ? 'cni-vendeur' : d.type;
+      lectures[cle] = d.champs;
+    }
+    if (Object.keys(lectures).length) {
+      try { setDossier(await dossiersApi.save(dossierId, { lectures })); } catch { /* sans gravité */ }
+    }
+    let last = null;
+    for (const d of docs) {
+      if (!d.pieceId) continue;
+      try { last = await dossiersApi.setPiece(dossierId, d.pieceId, true, 'lecture'); } catch { /* sans gravité */ }
+    }
+    if (last) setDossier(last);
+  };
 
-    try {
-      const form = new FormData();
-      filesToSend.forEach(([docType, file]) => {
-        form.append(docType, file);
-      });
-
-      const response = await axios.post(`${API_URL}/api/ocr/extract`, form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 180000
-      });
-
-      applyExtractedData(response.data.data);
-      if (dossierId) {
-        // Valeurs lues par document : servent aux contrôles de concordance
-        const lectures = {};
-        for (const d of response.data.documents || []) if (d.champs) lectures[d.type] = d.champs;
-        if (Object.keys(lectures).length) {
-          try { setDossier(await dossiersApi.save(dossierId, { lectures })); } catch { /* sans gravité */ }
-        }
-        // Pièces lues : cochées dans le dossier
-        const parcoursCourant = parcoursList.find((pc) => pc.id === dossier?.parcours);
-        const wanted = parcoursCourant ? [...parcoursCourant.pieces, ...(parcoursCourant.piecesOptionnelles || [])] : [];
-        const map = { 'carte-grise': ['carte-grise'], cni: ['cni-acheteur'], domicile: ['domicile-acheteur'], kbis: ['kbis-vendeur', 'kbis-acheteur'] };
-        let last = null;
-        for (const [docType] of filesToSend) {
-          for (const pieceId of (map[docType] || []).filter((id) => wanted.includes(id))) {
-            try { last = await dossiersApi.setPiece(dossierId, pieceId, true, 'lecture'); } catch { /* sans gravité */ }
-          }
-        }
-        if (last) setDossier(last);
-      }
-      setOcrWarnings(response.data.warnings || []);
-      setOcrFields(response.data.extractedFields || []);
-      setOcrPreviews(
-        (response.data.documents || []).map((d) => ({
-          type: d.type,
-          method: d.method,
-          confidence: d.ocrConfidence,
-          preview: d.textPreview
-        }))
-      );
-    } catch (err) {
-      setError(err.response?.data?.message || err.response?.data?.error || 'Erreur lors de la lecture OCR');
-    } finally {
-      setOcrLoading(false);
+  /** Un fichier rangé à la main dans une autre pièce. */
+  const handlePieceReclassee = async (doc, ancienPieceId) => {
+    if (doc.section) await handlePiecesLues([doc]);
+    else if (doc.pieceId && dossierId) {
+      try { setDossier(await dossiersApi.setPiece(dossierId, doc.pieceId, true, 'lecture')); } catch { /* sans gravité */ }
+    }
+    if (ancienPieceId && ancienPieceId !== doc.pieceId && dossierId) {
+      try { setDossier(await dossiersApi.setPiece(dossierId, ancienPieceId, false)); } catch { /* sans gravité */ }
     }
   };
 
@@ -574,70 +535,18 @@ export default function GenerateDocuments() {
           onChange={setDossier}
         />
         <form onSubmit={handleSubmit} className="generate-form">
-          <section className="form-section ocr-section">
-            <h3>Lecture automatique des pièces (gratuit)</h3>
-            <p className="ocr-hint">
-              Uploadez la <strong>carte grise</strong> pour le véhicule, ou le trio{' '}
-              <strong>KBIS + carte d&apos;identité + justificatif de domicile</strong> pour l&apos;acheteur
-              et la société. Les champs seront pré-remplis — vérifiez-les avant génération.
+          <DepotPieces
+            pieces={piecesDuParcours}
+            piecesCatalogue={piecesCatalogue || {}}
+            formData={formData}
+            onLu={handlePiecesLues}
+            onReclasse={handlePieceReclassee}
+          />
+          {ocrFields > 0 && (
+            <p className="ocr-success">
+              {ocrFields} champ(s) prérempli(s) depuis les pièces. Vérifiez le formulaire ci-dessous.
             </p>
-            <div className="ocr-upload-grid">
-              {[
-                { key: 'carte-grise', label: 'Carte grise', hint: 'Véhicule' },
-                { key: 'kbis', label: 'KBIS', hint: 'Société vendeur' },
-                { key: 'cni', label: "Carte d'identité", hint: 'Acheteur' },
-                { key: 'domicile', label: 'Justificatif de domicile', hint: 'Adresse acheteur' }
-              ].map(({ key, label, hint }) => (
-                <label key={key} className="ocr-upload-card">
-                  <span className="ocr-upload-title">{label}</span>
-                  <span className="ocr-upload-sub">{hint}</span>
-                  <input
-                    type="file"
-                    accept="image/*,.pdf,application/pdf"
-                    onChange={(e) => handleFileSelect(key, e.target.files?.[0] || null)}
-                  />
-                  <span className="ocr-file-name">
-                    {uploads[key] ? uploads[key].name : 'JPG, PNG ou PDF'}
-                  </span>
-                </label>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="btn-ocr"
-              onClick={handleOcrExtract}
-              disabled={ocrLoading}
-            >
-              {ocrLoading ? 'Lecture en cours (peut prendre 30–90 s)...' : 'Lire les documents'}
-            </button>
-            {ocrFields.length > 0 && (
-              <p className="ocr-success">
-                {ocrFields.length} champ(s) prérempli(s). Vérifiez le formulaire ci-dessous.
-              </p>
-            )}
-            {ocrWarnings.length > 0 && (
-              <ul className="ocr-warnings">
-                {ocrWarnings.map((w, i) => (
-                  <li key={i}>{w}</li>
-                ))}
-              </ul>
-            )}
-            {ocrPreviews.some((p) => p.preview) && (
-              <details className="ocr-preview-box">
-                <summary>Texte lu par l’OCR (aperçu)</summary>
-                {ocrPreviews.filter((p) => p.preview).map((p) => (
-                  <div key={p.type} className="ocr-preview-item">
-                    <strong>
-                      {p.type}
-                      {p.method ? ` · ${p.method}` : ''}
-                      {p.confidence != null ? ` · ${p.confidence}%` : ''}
-                    </strong>
-                    <pre>{p.preview || '(vide)'}</pre>
-                  </div>
-                ))}
-              </details>
-            )}
-          </section>
+          )}
 
           <section className="form-section">
             <h3>Documents à générer</h3>

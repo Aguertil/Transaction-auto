@@ -287,3 +287,53 @@ export async function lireDocumentIa(buffer, mimetype, documentType) {
   if (!texte) throw new Error('Réponse IA vide');
   return versDonnees(documentType, JSON.parse(texte));
 }
+
+/** Types de pièces reconnus (les quatre premiers sont lus champ par champ). */
+export const TYPES_PIECE = [
+  'carte-grise',
+  'cni',
+  'kbis',
+  'domicile',
+  'cg-etrangere',
+  'permis',
+  'controle-technique',
+  'non-gage',
+  'facture-achat',
+  'coc',
+  'autre'
+];
+
+const SCHEMA_CLASSEMENT = objet({
+  type: {
+    type: 'string',
+    enum: TYPES_PIECE,
+    description:
+      "carte-grise : certificat d'immatriculation français ; cni : carte d'identité ou passeport (recto ou verso) ; " +
+      'kbis : extrait Kbis ou avis de situation SIRENE ; domicile : facture, avis d’impôt, quittance de loyer, attestation d’assurance habitation ; ' +
+      'cg-etrangere : certificat d’immatriculation d’un autre pays ; permis : permis de conduire ; ' +
+      'controle-technique : procès-verbal de contrôle technique ; non-gage : certificat de situation administrative ; ' +
+      'facture-achat : facture ou acte de vente d’un véhicule ; coc : certificat de conformité européen ; autre : tout le reste.'
+  }
+});
+
+/** Reconnaît le type d'une pièce. Lève une erreur si l'IA n'est pas joignable. */
+export async function classerDocumentIa(buffer, mimetype) {
+  if (!reserverAppel()) throw new Error('Plafond quotidien de lecture IA atteint');
+  const response = await getClient().messages.create({
+    model: MODELE,
+    max_tokens: 200,
+    thinking: { type: 'disabled' },
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA_CLASSEMENT } },
+    system: 'Tu classes des pièces justificatives françaises pour un dossier de vente de véhicule.',
+    messages: [
+      {
+        role: 'user',
+        content: [await blocDocument(buffer, mimetype), { type: 'text', text: 'Quel est le type de ce document ?' }]
+      }
+    ]
+  });
+  if (response.stop_reason !== 'end_turn') throw new Error(`Classement IA interrompu (${response.stop_reason})`);
+  const texte = response.content.find((b) => b.type === 'text')?.text;
+  const { type } = JSON.parse(texte || '{}');
+  return TYPES_PIECE.includes(type) ? type : 'autre';
+}
