@@ -244,6 +244,15 @@ export function appliquerAuFormulaire(formData, documents, { detection = null } 
       );
       next.societe = { ...next.societe, ...depuisCg };
     }
+    if (doc.type === 'cg-etrangere') {
+      // Le titulaire du certificat étranger est le vendeur dans l'UE (quitus fiscal)
+      const t = doc.champs?.titulaire || {};
+      const nom = [t.prenom, t.nom].filter(Boolean).join(' ');
+      const valeurs = { raisonSociale: nom, adresse: t.adresse, codePostal: t.codePostal, ville: t.ville, pays: t.pays };
+      const ue = { ...next.vendeurUE };
+      for (const [k, v] of Object.entries(valeurs)) if (v && !ue[k]) ue[k] = v;
+      next.vendeurUE = ue;
+    }
     if (!doc.section) continue;
     next[doc.section] = { ...next[doc.section], ...valeursPour(doc) };
   }
