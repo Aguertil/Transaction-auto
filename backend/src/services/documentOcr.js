@@ -2,7 +2,11 @@ import Tesseract from 'tesseract.js';
 import { PDFParse } from 'pdf-parse';
 import sharp from 'sharp';
 import { parseMrz } from './mrz.js';
+<<<<<<< HEAD
 import { iaDisponible, lireDocumentIa, classerDocumentIa } from './documentIa.js';
+=======
+import { iaDisponible, lireDocumentIa } from './documentIa.js';
+>>>>>>> e3e48d64da1bedb06a7316942551f607c91fd987
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/bmp']);
 const PDF_TYPE = 'application/pdf';
