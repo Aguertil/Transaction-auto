@@ -212,3 +212,26 @@ test('dépôt en vrac avec IA : une pièce non lisible (permis) est seulement re
     setClientIa(null);
   }
 });
+
+test('IA carte grise : formule, date du certificat et titulaire structuré', () => {
+  const r = versDonnees('carte-grise', {
+    immatriculation: 'AB123CD', datePremiereImmat: '2018-05-02', titulaire: 'DURAND PAUL', marque: 'RENAULT',
+    typeVarianteVersion: '', denominationCommerciale: 'CLIO', vin: '', genreNational: 'VP', energie: 'ES',
+    puissanceFiscale: '5', couleur: '', numeroFormule: '2021 AB 12345', dateCertificat: '2021-03-10',
+    titulaireNom: 'Durand', titulairePrenom: 'Paul', titulaireAdresse: '3 rue du Pont', titulaireCodePostal: '57000', titulaireVille: 'Metz'
+  });
+  assert.equal(r.vehicule.numeroFormule, '2021AB12345');
+  assert.equal(r.vehicule.dateCertificat, '2021-03-10');
+  assert.deepEqual(r.titulaire, { nom: 'DURAND', prenom: 'Paul', adresse: '3 rue du Pont', codePostal: '57000', ville: 'Metz' });
+});
+
+test('IA Kbis : TVA intracommunautaire calculée et représentant légal', () => {
+  const r = versDonnees('kbis', { raisonSociale: 'GARAGE', siret: '732 829 320 00074', adresse: '', codePostal: '', ville: '', representantNom: 'Lefèvre', representantPrenom: 'Mathieu' });
+  assert.equal(r.societe.numeroTVA, 'FR44732829320');
+  assert.equal(r.societe.nom, 'LEFÈVRE');
+});
+
+test('contrôle technique : kilométrage lu', () => {
+  assert.equal(versDonnees('controle-technique', { kilometrage: '84 500 km', dateControle: '2026-11-02', immatriculation: '', resultat: 'Favorable' }).vehicule.kilometrage, '84500');
+  assert.equal(parseDocumentText('controle-technique', 'Kilométrage relevé : 84 500 km').vehicule.kilometrage, '84500');
+});

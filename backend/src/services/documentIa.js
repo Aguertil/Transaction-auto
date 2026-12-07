@@ -68,7 +68,14 @@ const SCHEMAS = {
     genreNational: str(`Champ J.1 (ex. VP, CTTE). ${VIDE}`),
     energie: str(`Champ P.3 (ex. GO, ES, EL, EH). ${VIDE}`),
     puissanceFiscale: str(`Champ P.6 : nombre de CV. ${VIDE}`),
-    couleur: str(`Couleur si indiquée. ${VIDE}`)
+    couleur: str(`Couleur si indiquée. ${VIDE}`),
+    numeroFormule: str(`Numéro de formule (en haut du certificat, ex. 2021AB12345), sans espaces. ${VIDE}`),
+    dateCertificat: str(`Champ I : date du certificat, au format AAAA-MM-JJ. ${VIDE}`),
+    titulaireNom: str(`Champ C.1.1 : nom de naissance du titulaire, ou raison sociale si c'est une société. ${VIDE}`),
+    titulairePrenom: str(`Champ C.1.2 : prénom(s) du titulaire (vide pour une société). ${VIDE}`),
+    titulaireAdresse: str(`Champ C.3 : numéro et rue du titulaire. ${VIDE}`),
+    titulaireCodePostal: str(`Champ C.3 : code postal du titulaire. ${VIDE}`),
+    titulaireVille: str(`Champ C.3 : commune du titulaire. ${VIDE}`)
   }),
   cni: objet({
     nom: str(`Nom de famille, en majuscules, avec accents. ${VIDE}`),
@@ -87,7 +94,15 @@ const SCHEMAS = {
     siret: str(`SIRET du siège à 14 chiffres sans espaces (SIREN + NIC). ${VIDE}`),
     adresse: str(`Numéro et rue du siège. ${VIDE}`),
     codePostal: str(`Code postal du siège. ${VIDE}`),
-    ville: str(`Ville du siège. ${VIDE}`)
+    ville: str(`Ville du siège. ${VIDE}`),
+    representantNom: str(`Nom du représentant légal (gérant, président). ${VIDE}`),
+    representantPrenom: str(`Prénom du représentant légal. ${VIDE}`)
+  }),
+  'controle-technique': objet({
+    kilometrage: str(`Kilométrage relevé au compteur, chiffres seuls. ${VIDE}`),
+    dateControle: str(`Date du contrôle, au format AAAA-MM-JJ. ${VIDE}`),
+    immatriculation: str(`Immatriculation du véhicule contrôlé. ${VIDE}`),
+    resultat: str(`Résultat : favorable, défavorable ou contre-visite. ${VIDE}`)
   }),
   domicile: objet({
     nom: str(`Nom de famille du destinataire / titulaire, en majuscules. ${VIDE}`),
@@ -103,6 +118,7 @@ const CONSIGNES = {
     "Ce document est un certificat d'immatriculation français (carte grise). Lis chaque champ d'après son code (A, B, C.1, D.1…).",
   cni: "Ce document est une pièce d'identité (carte nationale d'identité française, ancienne ou nouvelle, ou passeport). Il peut y avoir le recto et le verso.",
   kbis: "Ce document est un extrait Kbis (ou avis de situation SIRENE) d'une société française.",
+  'controle-technique': 'Ce document est un procès-verbal de contrôle technique d’un véhicule.',
   domicile:
     "Ce document est un justificatif de domicile (facture d'énergie, internet, avis d'imposition, quittance…). On cherche l'adresse du client destinataire, pas celle de l'émetteur."
 };
@@ -158,6 +174,14 @@ function normaliserVin(v) {
     .replace(/I/g, '1');
 }
 
+/** N° de TVA intracommunautaire français déduit du SIREN (clé = (12 + 3 × (SIREN mod 97)) mod 97). */
+export function tvaDepuisSiren(siretOuSiren) {
+  const siren = String(siretOuSiren || '').replace(/\D/g, '').slice(0, 9);
+  if (siren.length !== 9) return '';
+  const cle = (12 + 3 * (Number(siren) % 97)) % 97;
+  return `FR${String(cle).padStart(2, '0')}${siren}`;
+}
+
 /** Met la réponse de l'IA dans la même forme que les lecteurs Tesseract. */
 export function versDonnees(documentType, brut) {
   if (documentType === 'carte-grise') {
@@ -179,7 +203,16 @@ export function versDonnees(documentType, brut) {
         couleur: propre(brut.couleur),
         titulaire: propre(brut.titulaire).toUpperCase(),
         puissanceFiscale: propre(brut.puissanceFiscale).replace(/\D/g, ''),
-        energie: propre(brut.energie).toUpperCase()
+        energie: propre(brut.energie).toUpperCase(),
+        numeroFormule: propre(brut.numeroFormule).toUpperCase().replace(/[^A-Z0-9]/g, ''),
+        dateCertificat: dateIso(brut.dateCertificat)
+      },
+      titulaire: {
+        nom: propre(brut.titulaireNom).toUpperCase(),
+        prenom: propre(brut.titulairePrenom),
+        adresse: propre(brut.titulaireAdresse),
+        codePostal: propre(brut.titulaireCodePostal).replace(/\D/g, ''),
+        ville: propre(brut.titulaireVille)
       },
       confidence: {
         immatriculation: immatriculation.length >= 5,
@@ -224,6 +257,17 @@ export function versDonnees(documentType, brut) {
     };
   }
 
+  if (documentType === 'controle-technique') {
+    return {
+      vehicule: {
+        kilometrage: propre(brut.kilometrage).replace(/\D/g, ''),
+        dateControleTechnique: dateIso(brut.dateControle),
+        resultatControleTechnique: propre(brut.resultat).toLowerCase()
+      },
+      confidence: { kilometrage: !!propre(brut.kilometrage) }
+    };
+  }
+
   if (documentType === 'kbis') {
     const siret = propre(brut.siret).replace(/\D/g, '');
     const raisonSociale = propre(brut.raisonSociale);
@@ -231,6 +275,9 @@ export function versDonnees(documentType, brut) {
       societe: {
         raisonSociale,
         siret,
+        numeroTVA: tvaDepuisSiren(siret),
+        nom: propre(brut.representantNom).toUpperCase(),
+        prenom: propre(brut.representantPrenom),
         adresse: propre(brut.adresse),
         codePostal: propre(brut.codePostal).replace(/\D/g, ''),
         ville: propre(brut.ville)

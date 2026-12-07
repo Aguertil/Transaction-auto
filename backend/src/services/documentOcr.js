@@ -2,7 +2,7 @@ import Tesseract from 'tesseract.js';
 import { PDFParse } from 'pdf-parse';
 import sharp from 'sharp';
 import { parseMrz } from './mrz.js';
-import { iaDisponible, lireDocumentIa, classerDocumentIa } from './documentIa.js';
+import { iaDisponible, lireDocumentIa, classerDocumentIa, tvaDepuisSiren } from './documentIa.js';
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/bmp']);
 const PDF_TYPE = 'application/pdf';
@@ -285,6 +285,10 @@ function parseCarteGrise(text) {
   const energie = matchFirst(raw, [
     /(?:^|\n)\s*P\.?\s*3\.?\s*[:\s]*([A-Z]{2,12})\b/im
   ]).toUpperCase();
+  const numeroFormule = (upper.match(/\b(20\d{2}\s?[A-Z]{2}\s?\d{5})\b/) || [])[1]?.replace(/\s/g, '') || '';
+  const dateCertificat = parseDate(
+    matchFirst(raw, [/(?:^|\n)\s*I[\.\s]*[:\s]*([0-9OIl]{2}[./\-][0-9OIl]{2}[./\-][0-9OIl]{4})/im])
+  );
 
   return {
     vehicule: {
@@ -299,7 +303,9 @@ function parseCarteGrise(text) {
       couleur: cleanValue(couleur),
       titulaire: cleanValue(titulaire).toUpperCase(),
       puissanceFiscale,
-      energie
+      energie,
+      numeroFormule,
+      dateCertificat
     },
     confidence: {
       immatriculation: /^[A-Z]{2}-\d{3}-[A-Z]{2}$/.test(immatriculation) || immatriculation.length >= 5,
@@ -492,6 +498,7 @@ function parseKbis(text) {
     societe: {
       raisonSociale: cleanValue(raisonSociale),
       siret,
+      numeroTVA: tvaDepuisSiren(siret),
       adresse,
       codePostal,
       ville
@@ -545,7 +552,21 @@ function parseDomicile(text) {
   };
 }
 
+function parseControleTechnique(text) {
+  const raw = normalizeText(text);
+  const km = matchFirst(raw, [
+    /KILOM[EÉ]TRAGE[^0-9]{0,40}([0-9][0-9\s.]{2,9})/i,
+    /\b([0-9]{1,3}(?:[\s.][0-9]{3})+|[0-9]{4,7})\s*KM\b/i
+  ]).replace(/\D/g, '');
+  const dateControle = parseDate(matchFirst(raw, [/DATE\s+DU\s+CONTR[ÔO]LE[^0-9]{0,20}([0-9]{2}[./-][0-9]{2}[./-][0-9]{4})/i]));
+  return {
+    vehicule: { kilometrage: km, dateControleTechnique: dateControle },
+    confidence: { kilometrage: !!km }
+  };
+}
+
 const PARSERS = {
+  'controle-technique': parseControleTechnique,
   'carte-grise': parseCarteGrise,
   cni: parseCni,
   kbis: parseKbis,

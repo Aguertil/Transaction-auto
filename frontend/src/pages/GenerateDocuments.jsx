@@ -8,7 +8,7 @@ import ParcoursPicker from '../dossiers/ParcoursPicker';
 import DossierBar from '../dossiers/DossierBar';
 import DossierPieces from '../dossiers/DossierPieces';
 import DepotPieces from '../dossiers/DepotPieces';
-import { appliquerAuFormulaire } from '../dossiers/pieces';
+import { appliquerAuFormulaire, rangerPieces, detecterTypeVente, basculerParties } from '../dossiers/pieces';
 import { dossiersApi, downloadBlob, blobErrorMessage } from '../dossiers/api';
 import { CHAMPS_CARTE_GRISE, etatChamp, controlerDossier } from '../dossiers/checks';
 import ControlesDossier from '../dossiers/ControlesDossier';
@@ -137,6 +137,7 @@ export default function GenerateDocuments() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [ocrFields, setOcrFields] = useState(0);
+  const [typeVenteDetecte, setTypeVenteDetecte] = useState(null);
   const [geoStatus, setGeoStatus] = useState('idle'); // idle | loading | ok | denied | error
 
   useEffect(() => {
@@ -387,14 +388,18 @@ export default function GenerateDocuments() {
     ? [...parcoursActuel.pieces, ...(parcoursActuel.piecesOptionnelles || [])]
     : [];
 
-  /** Pièces déposées et reconnues : formulaire prérempli, pièces cochées. */
-  const handlePiecesLues = async (docs) => {
-    const avant = formDataRef.current;
-    const apres = appliquerAuFormulaire(avant, docs);
+  /** Applique des documents déjà rangés : formulaire, lectures, pièces cochées. */
+  const appliquerDocuments = async (docs, { detection = null, avant = formDataRef.current, base = avant, extra = {} } = {}) => {
+    let apres = appliquerAuFormulaire(base, docs, { detection });
+    // Lieu de signature : la ville du vendeur, à défaut d'autre chose
+    if (!apres.vente?.lieuSignature && apres.societe?.ville) {
+      apres = { ...apres, vente: { ...apres.vente, lieuSignature: apres.societe.ville } };
+    }
+    apres = { ...apres, ...extra };
     setFormData(apres);
     let n = 0;
-    for (const section of ['societe', 'client', 'vehicule']) {
-      for (const [k, v] of Object.entries(apres[section] || {})) if (v !== avant[section]?.[k]) n += 1;
+    for (const section of ['societe', 'client', 'vehicule', 'vente']) {
+      for (const [k, v] of Object.entries(apres[section] || {})) if (v && v !== avant[section]?.[k]) n += 1;
     }
     setOcrFields((prev) => prev + n);
     if (!dossierId) return;
@@ -417,9 +422,35 @@ export default function GenerateDocuments() {
     if (last) setDossier(last);
   };
 
+  /**
+   * Pièces déposées et reconnues : type de vente déduit (parcours et
+   * documents adaptés), pièces rangées et cochées, formulaire prérempli.
+   */
+  const handlePiecesLues = async (docs) => {
+    const avant = formDataRef.current;
+    const detection = detecterTypeVente(docs, { formData: avant });
+    const nouveau = detection && detection.parcours !== dossier?.parcours
+      ? parcoursList.find((pc) => pc.id === detection.parcours)
+      : null;
+    const parcoursRetenu = nouveau || parcoursActuel;
+    const wanted = parcoursRetenu ? [...parcoursRetenu.pieces, ...(parcoursRetenu.piecesOptionnelles || [])] : [];
+    const ranges = rangerPieces(docs, { wanted, formData: avant, detection });
+
+    const base = nouveau ? basculerParties(avant, detection) : avant;
+    const extra = nouveau ? { options: { ...avant.options, selectedDocuments: [...nouveau.documents] } } : {};
+    if (nouveau) {
+      setTypeVenteDetecte({ label: nouveau.label, raisons: detection.raisons });
+      if (dossierId) {
+        try { setDossier(await dossiersApi.save(dossierId, { parcours: nouveau.id })); } catch { /* sans gravité */ }
+      }
+    }
+    await appliquerDocuments(ranges, { detection, avant, base, extra });
+    return ranges;
+  };
+
   /** Un fichier rangé à la main dans une autre pièce. */
   const handlePieceReclassee = async (doc, ancienPieceId) => {
-    if (doc.section) await handlePiecesLues([doc]);
+    if (doc.section) await appliquerDocuments([doc]);
     else if (doc.pieceId && dossierId) {
       try { setDossier(await dossiersApi.setPiece(dossierId, doc.pieceId, true, 'lecture')); } catch { /* sans gravité */ }
     }
@@ -538,10 +569,15 @@ export default function GenerateDocuments() {
           <DepotPieces
             pieces={piecesDuParcours}
             piecesCatalogue={piecesCatalogue || {}}
-            formData={formData}
             onLu={handlePiecesLues}
             onReclasse={handlePieceReclassee}
           />
+          {typeVenteDetecte && (
+            <p className="ocr-success">
+              Type de vente détecté : <strong>{typeVenteDetecte.label}</strong>
+              {typeVenteDetecte.raisons?.length ? ` (${typeVenteDetecte.raisons.join(', ')})` : ''}. Les pièces à réunir et les documents à générer ont été adaptés.
+            </p>
+          )}
           {ocrFields > 0 && (
             <p className="ocr-success">
               {ocrFields} champ(s) prérempli(s) depuis les pièces. Vérifiez le formulaire ci-dessous.

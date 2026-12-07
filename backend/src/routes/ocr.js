@@ -79,7 +79,7 @@ router.post('/extract', upload.any(), async (req, res) => {
         fieldConfidence: r.data.confidence,
         textPreview: r.textPreview,
         // Valeurs lues sur ce document seul : servent au contrôle de concordance
-        champs: { societe: r.data.societe || {}, client: r.data.client || {}, vehicule: r.data.vehicule || {} }
+        champs: { societe: r.data.societe || {}, client: r.data.client || {}, vehicule: r.data.vehicule || {}, titulaire: r.data.titulaire || {} }
       }))
     });
   } catch (error) {
@@ -130,7 +130,7 @@ router.post('/auto', upload.any(), async (req, res) => {
         erreur: !!r.erreur,
         ocrConfidence: r.confidence,
         textPreview: r.textPreview || '',
-        champs: { societe: r.data.societe || {}, client: r.data.client || {}, vehicule: r.data.vehicule || {} }
+        champs: { societe: r.data.societe || {}, client: r.data.client || {}, vehicule: r.data.vehicule || {}, titulaire: r.data.titulaire || {} }
       }))
     });
   } catch (error) {
