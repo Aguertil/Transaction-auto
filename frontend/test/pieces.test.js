@@ -116,7 +116,19 @@ test('carte grise étrangère : ses champs remplissent le véhicule', () => {
   const [r] = rangerPieces([cg], { wanted: ['cg-etrangere'] });
   assert.equal(r.section, 'vehicule');
   r.champs.titulaire = { nom: 'MÜLLER', prenom: 'Hans', adresse: 'Hauptstraße 5', codePostal: '80331', ville: 'München', pays: 'Allemagne' };
-  const fd = appliquerAuFormulaire({ vehicule: {}, vendeurUE: { numeroTVA: 'DE123' } }, [r]);
+  const garage = { type: 'pro', raisonSociale: 'MB AUTO', siret: '12345678900011', numeroTVA: 'FR11123456789', adresse: '80 rue de Gandrange', codePostal: '57185', ville: 'Vitry-sur-Orne' };
+  const detection = detecterTypeVente([r], { formData: { societe: garage } });
+  assert.equal(detection.parcours, 'import-ue');
+  assert.equal(detection.vendeur, 'particulier');
+  const base = basculerParties({ societe: garage, client: {}, vehicule: {}, vendeurUE: {} }, detection);
+  const fd = appliquerAuFormulaire(base, [r], { detection });
   assert.equal(fd.vehicule.marque, 'BMW');
-  assert.deepEqual(fd.vendeurUE, { numeroTVA: 'DE123', raisonSociale: 'Hans MÜLLER', adresse: 'Hauptstraße 5', codePostal: '80331', ville: 'München', pays: 'Allemagne' });
+  // Le titulaire allemand est le vendeur particulier
+  assert.equal(fd.societe.type, 'particulier');
+  assert.equal(fd.societe.nom, 'MÜLLER');
+  assert.equal(fd.societe.prenom, 'Hans');
+  assert.equal(fd.societe.ville, 'München');
+  assert.equal(fd.societe.raisonSociale, '');
+  // La partie « Vendeur UE » du quitus n'est pas remplie avec le particulier
+  assert.deepEqual(fd.vendeurUE, {});
 });

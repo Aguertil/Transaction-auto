@@ -447,7 +447,7 @@ export default function GenerateDocuments() {
     const wanted = parcoursRetenu ? [...parcoursRetenu.pieces, ...(parcoursRetenu.piecesOptionnelles || [])] : [];
     const ranges = rangerPieces(docs, { wanted, formData: avant, detection });
 
-    const base = nouveau ? basculerParties(avant, detection) : avant;
+    const base = detection ? basculerParties(avant, detection) : avant;
     const extra = nouveau ? { options: { ...avant.options, selectedDocuments: [...nouveau.documents] } } : {};
     if (nouveau) {
       setTypeVenteDetecte({ label: nouveau.label, raisons: detection.raisons });
