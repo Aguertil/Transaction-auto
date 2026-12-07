@@ -142,19 +142,6 @@ export default function GenerateDocuments() {
 
   useEffect(() => {
     fetchAvailableDocs();
-    // Les données du vendeur viennent désormais du dossier (rempli à la création)
-    const saved = dossierId ? null : localStorage.getItem('societeData');
-    if (saved) {
-      try {
-        const societe = JSON.parse(saved);
-        setFormData(prev => ({
-          ...prev,
-          societe: { ...prev.societe, ...societe, type: societe.type || prev.societe.type }
-        }));
-      } catch {
-        /* ignore */
-      }
-    }
     requestGeolocation();
   }, []);
 
@@ -175,9 +162,6 @@ export default function GenerateDocuments() {
         if (user.email) nextSociete.email = user.email;
       } else {
         nextSociete.type = 'particulier';
-        if (user.prenom) nextSociete.prenom = user.prenom;
-        if (user.nom) nextSociete.nom = user.nom;
-        if (user.email) nextSociete.email = user.email;
       }
       return { ...prev, societe: nextSociete };
     });
@@ -200,7 +184,12 @@ export default function GenerateDocuments() {
             const fromDossier = Object.fromEntries(
               Object.entries(d[sec] || {}).filter(([, v]) => v != null && v !== '')
             );
-            next[sec] = { ...prev[sec], ...fromDossier };
+            // Les parties et le véhicule viennent du dossier seul : rien de ce qui
+            // traînait dans le formulaire (ancien vendeur, compte) n'y est repris.
+            const base = sec === 'vente'
+              ? prev[sec]
+              : Object.fromEntries(Object.entries(prev[sec] || {}).map(([k, v]) => [k, k === 'type' || typeof v !== 'string' ? v : '']));
+            next[sec] = { ...base, ...fromDossier };
           }
           if (d.selectedDocuments?.length) {
             next.options = { ...prev.options, selectedDocuments: d.selectedDocuments };
@@ -489,7 +478,6 @@ export default function GenerateDocuments() {
     setError(null);
 
     try {
-      localStorage.setItem('societeData', JSON.stringify(formData.societe));
 
       const payload = {
         ...formData,
