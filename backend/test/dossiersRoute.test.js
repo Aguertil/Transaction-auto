@@ -9,6 +9,7 @@ import jwt from 'jsonwebtoken';
 import User from '../src/models/User.js';
 import { JWT_SECRET } from '../src/config/jwt.js';
 import dossierRoutes from '../src/routes/dossiers.js';
+import depotRoutes from '../src/routes/depot.js';
 import { installMemoryModels } from './helpers/memoryModels.js';
 
 const userA = new User({ email: 'a@example.test', accountType: 'pro', societe: { raisonSociale: 'GARAGE TEST', adresse: '1 rue du Test', codePostal: '57000', ville: 'METZ' }, isActive: true });
@@ -18,12 +19,15 @@ before(() => { installMemoryModels([userA, userB]); });
 
 let server;
 let base;
+let depotBase;
 before(async () => {
   const app = express();
   app.use(express.json());
   app.use('/api/dossiers', dossierRoutes);
+  app.use('/api/depot', depotRoutes);
   await new Promise((r) => { server = app.listen(0, r); });
   base = `http://127.0.0.1:${server.address().port}/api/dossiers`;
+  depotBase = `http://127.0.0.1:${server.address().port}/api/depot`;
 });
 after(() => server?.close());
 
@@ -112,4 +116,42 @@ test('dupliquer garde le garage, pas le client', async () => {
   const copy = (await r.json()).dossier;
   assert.equal(copy.societe.raisonSociale, 'GARAGE TEST');
   assert.equal(copy.client.nom, undefined);
+});
+
+test('lien client : pièces, saisie par le client, expiration et désactivation', async () => {
+  let r = await call(userA, 'POST', '', { parcours: 'vente-pro-particulier' });
+  let { dossier } = await r.json();
+
+  r = await call(userA, 'PUT', `/${dossier.id}/pieces/carte-grise`, { recu: true });
+  ({ dossier } = await r.json());
+  assert.equal(dossier.pieces['carte-grise'].recu, true);
+  assert.equal((await call(userA, 'PUT', `/${dossier.id}/pieces/inconnue`, { recu: true })).status, 400);
+
+  r = await call(userA, 'POST', `/${dossier.id}/lien-client`);
+  const { token, dossier: withLink } = await r.json();
+  assert.ok(token.length >= 30);
+  assert.equal(withLink.lienClient.actif, true);
+  assert.equal(withLink.lienClient.tokenHash, undefined, 'empreinte du jeton jamais renvoyée');
+
+  const depot = (path, method = 'GET', body) => fetch(`${depotBase}/${token}${path}`, {
+    method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined
+  });
+  r = await depot('');
+  const info = await r.json();
+  assert.equal(info.vendeur, 'GARAGE TEST');
+  assert.deepEqual(info.pieces.map((p) => p.id), ['cni-acheteur', 'domicile-acheteur']);
+  assert.equal(info.dejaRempli, false);
+  assert.equal(JSON.stringify(info).includes('a@example.test'), false);
+
+  r = await depot('', 'POST', { nom: 'Durand', prenom: 'Zoé', type: 'pro', ville: 'METZ', $set: 'x' });
+  assert.equal(r.status, 200);
+  r = await call(userA, 'GET', `/${dossier.id}`);
+  ({ dossier } = await r.json());
+  assert.equal(dossier.client.nom, 'Durand');
+  assert.equal(dossier.client.type, 'particulier', 'le client ne change pas son statut');
+
+  assert.equal((await fetch(`${depotBase}/mauvais-jeton-mauvais-jeton-123`)).status, 404);
+
+  await call(userA, 'DELETE', `/${dossier.id}/lien-client`);
+  assert.equal((await depot('')).status, 404);
 });

@@ -10,11 +10,12 @@ import dotenv from 'dotenv';
 // Import des routes
 import documentRoutes from './routes/documents.js';
 import authRoutes from './routes/auth.js';
-import { authLimiter, generateLimiter, ocrLimiter } from './middleware/rateLimit.js';
+import { authLimiter, generateLimiter, ocrLimiter, depotLimiter } from './middleware/rateLimit.js';
 import adminRoutes from './routes/admin.js';
 import billingRoutes from './routes/billing.js';
 import ocrRoutes from './routes/ocr.js';
 import dossierRoutes from './routes/dossiers.js';
+import depotRoutes from './routes/depot.js';
 import { handleStripeWebhook } from './services/stripeBilling.js';
 
 // Import de la base de données
@@ -109,6 +110,8 @@ app.use('/api/documents', documentRoutes);
 // Dossiers de vente (espace connecté)
 app.use('/api/dossiers/:id/generate', generateLimiter);
 app.use('/api/dossiers', dossierRoutes);
+// Lien client (public, protégé par un jeton secret)
+app.use('/api/depot', depotLimiter, depotRoutes);
 
 // Lecture OCR des pièces justificatives
 app.use('/api/ocr', ocrLimiter, ocrRoutes);

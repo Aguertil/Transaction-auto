@@ -19,6 +19,7 @@ import CookieBanner from './components/CookieBanner';
 import LegalPage from './pages/LegalPage';
 import SeoDocPage from './pages/SeoDocPage';
 import NotFound from './pages/NotFound';
+import DepotClient from './pages/DepotClient';
 import { seoPages } from './content/seoPages';
 import { legalPages } from './content/legalPages';
 import './index.css';
@@ -41,6 +42,7 @@ function AppRoutes() {
       <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/auth/error" element={<AuthError />} />
+      <Route path="/depot/:token" element={<DepotClient />} />
       <Route 
         path="/dashboard" 
         element={

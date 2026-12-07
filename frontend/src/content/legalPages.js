@@ -82,6 +82,18 @@ export const legalPages = [
             `Pendant la vie du compte, puis ${L.conservationCompte}`
           ],
           [
+            'Dossiers de vente (compte professionnel ou particulier)',
+            'Informations du vendeur, de l’acheteur et du véhicule saisies dans le dossier, pièces cochées comme reçues',
+            'Exécution du contrat',
+            `Pendant la vie du compte (le titulaire peut supprimer un dossier à tout moment), puis ${L.conservationCompte}`
+          ],
+          [
+            'Lien envoyé à l’acheteur',
+            'Identité et coordonnées saisies par l’acheteur ; photos de pièces lues automatiquement puis supprimées aussitôt (jamais enregistrées)',
+            'Exécution de la vente pour le compte du vendeur',
+            'Comme le dossier ; le lien expire au bout de 7 jours'
+          ],
+          [
             'Paiement',
             'Données de facturation ; les données bancaires sont traitées uniquement par Stripe',
             'Exécution du contrat, obligations comptables',

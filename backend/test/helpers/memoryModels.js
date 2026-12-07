@@ -7,8 +7,9 @@ import Dossier from '../../src/models/Dossier.js';
 import Document from '../../src/models/Document.js';
 import User from '../../src/models/User.js';
 
+const get = (doc, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), doc);
 const matches = (doc, filter) => Object.entries(filter).every(([k, v]) => {
-  const val = doc[k];
+  const val = get(doc, k);
   if (v && typeof v === 'object' && !(v instanceof mongoose.Types.ObjectId)) {
     if (v.$in) return v.$in.includes(val);
     if (v.$ne) return val !== v.$ne;

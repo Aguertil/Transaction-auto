@@ -6,6 +6,7 @@ import { BRAND_NAME } from '../brand';
 import PartyTypeToggle from '../components/PartyTypeToggle';
 import ParcoursPicker from '../dossiers/ParcoursPicker';
 import DossierBar from '../dossiers/DossierBar';
+import DossierPieces from '../dossiers/DossierPieces';
 import { dossiersApi, downloadBlob } from '../dossiers/api';
 import './GenerateDocuments.css';
 
@@ -34,9 +35,12 @@ export default function GenerateDocuments() {
   const [dossier, setDossier] = useState(null);
   const [dossierError, setDossierError] = useState(null);
   const [parcoursList, setParcoursList] = useState([]);
+  const [piecesCatalogue, setPiecesCatalogue] = useState(null);
   const [saveState, setSaveState] = useState('');
   const dossierLoadedRef = useRef(false);
-  const lastSavedRef = useRef('');
+  // Dernier état enregistré, section par section (JSON)
+  const lastSavedRef = useRef({});
+  const formDataRef = useRef(null);
   const [availableDocs, setAvailableDocs] = useState({ free: [], premium: [] });
   const [formData, setFormData] = useState({
     societe: {
@@ -104,6 +108,7 @@ export default function GenerateDocuments() {
       editable: false
     }
   });
+  formDataRef.current = formData;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [ocrLoading, setOcrLoading] = useState(false);
@@ -192,7 +197,7 @@ export default function GenerateDocuments() {
   }, [dossierId]);
 
   useEffect(() => {
-    dossiersApi.parcours().then((d) => setParcoursList(d.parcours)).catch(() => {});
+    dossiersApi.parcours().then((d) => { setParcoursList(d.parcours); setPiecesCatalogue(d.pieces); }).catch(() => {});
   }, []);
 
   const dossierPayload = useCallback((fd) => ({
@@ -200,18 +205,32 @@ export default function GenerateDocuments() {
     selectedDocuments: fd.options.selectedDocuments
   }), []);
 
-  // Enregistrement automatique du dossier, 1,5 s après la dernière saisie
+  // Enregistrement automatique, 1,5 s après la dernière saisie. Seules les
+  // sections modifiées sont envoyées : ce que le client a saisi depuis son
+  // lien n'est pas écrasé quand le garage complète le véhicule.
+  const changedSections = useCallback((fd) => {
+    const body = dossierPayload(fd);
+    const changed = {};
+    for (const [k, v] of Object.entries(body)) {
+      if (JSON.stringify(v) !== lastSavedRef.current[k]) changed[k] = v;
+    }
+    return changed;
+  }, [dossierPayload]);
+
+  const markSaved = useCallback((fd) => {
+    const body = dossierPayload(fd);
+    lastSavedRef.current = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, JSON.stringify(v)]));
+  }, [dossierPayload]);
+
   useEffect(() => {
     if (!dossierId || !dossierLoadedRef.current) return;
-    const body = dossierPayload(formData);
-    const serialized = JSON.stringify(body);
-    // Au premier passage, enregistre aussi les valeurs par défaut (dates du jour)
-    if (serialized === lastSavedRef.current) return;
+    const changed = changedSections(formData);
+    if (!Object.keys(changed).length) return;
     setSaveState('Modifications non enregistrées…');
     const t = setTimeout(async () => {
       try {
-        const saved = await dossiersApi.save(dossierId, body);
-        lastSavedRef.current = serialized;
+        const saved = await dossiersApi.save(dossierId, changed);
+        for (const [k, v] of Object.entries(changed)) lastSavedRef.current[k] = JSON.stringify(v);
         setDossier(saved);
         setSaveState(`Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`);
       } catch {
@@ -219,9 +238,30 @@ export default function GenerateDocuments() {
       }
     }, 1500);
     return () => clearTimeout(t);
-  }, [formData, dossierId, dossierPayload]);
+  }, [formData, dossierId, changedSections]);
 
-  useEffect(() => { lastSavedRef.current = ''; }, [dossierId]);
+  useEffect(() => { lastSavedRef.current = {}; }, [dossierId]);
+
+  // Lien client actif : on récupère régulièrement ce que l'acheteur a saisi
+  const lienActif = !!dossier?.lienClient?.actif;
+  useEffect(() => {
+    if (!dossierId || !lienActif) return;
+    const refresh = async () => {
+      try {
+        const d = await dossiersApi.get(dossierId);
+        setDossier(d);
+        // Pas de modification locale en attente sur l'acheteur : on reprend le serveur
+        const current = formDataRef.current.client;
+        if (JSON.stringify(current) !== lastSavedRef.current.client) return;
+        const client = { ...current, ...Object.fromEntries(Object.entries(d.client || {}).filter(([, v]) => v != null && v !== '')) };
+        lastSavedRef.current.client = JSON.stringify(client);
+        setFormData(prev => ({ ...prev, client }));
+      } catch { /* nouvel essai au prochain passage */ }
+    };
+    const timer = setInterval(refresh, 20000);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [dossierId, lienActif]);
 
   const handleStatut = async (statut) => {
     try {
@@ -368,6 +408,19 @@ export default function GenerateDocuments() {
       });
 
       applyExtractedData(response.data.data);
+      if (dossierId) {
+        // Pièces lues : cochées dans le dossier
+        const parcoursCourant = parcoursList.find((pc) => pc.id === dossier?.parcours);
+        const wanted = parcoursCourant ? [...parcoursCourant.pieces, ...(parcoursCourant.piecesOptionnelles || [])] : [];
+        const map = { 'carte-grise': ['carte-grise'], cni: ['cni-acheteur'], domicile: ['domicile-acheteur'], kbis: ['kbis-vendeur', 'kbis-acheteur'] };
+        let last = null;
+        for (const [docType] of filesToSend) {
+          for (const pieceId of (map[docType] || []).filter((id) => wanted.includes(id))) {
+            try { last = await dossiersApi.setPiece(dossierId, pieceId, true, 'lecture'); } catch { /* sans gravité */ }
+          }
+        }
+        if (last) setDossier(last);
+      }
       setOcrWarnings(response.data.warnings || []);
       setOcrFields(response.data.extractedFields || []);
       setOcrPreviews(
@@ -422,7 +475,7 @@ export default function GenerateDocuments() {
       });
       const immat = (formData.vehicule.immatriculation || '').replace(/[^A-Za-z0-9-]/g, '');
       downloadBlob(response.data, `documents${immat ? `-${immat}` : ''}.zip`);
-      lastSavedRef.current = JSON.stringify(dossierPayload(formData));
+      markSaved(formData);
       setDossier(await dossiersApi.get(dossierId));
       setSaveState('Documents générés et dossier enregistré');
     } catch (err) {
@@ -483,6 +536,12 @@ export default function GenerateDocuments() {
           onStatut={handleStatut}
           onDuplicate={handleDuplicate}
           onFocusField={focusField}
+        />
+        <DossierPieces
+          dossier={dossier}
+          parcours={parcoursList.find((pc) => pc.id === dossier?.parcours)}
+          piecesCatalogue={piecesCatalogue}
+          onChange={setDossier}
         />
         <form onSubmit={handleSubmit} className="generate-form">
           <section className="form-section ocr-section">

@@ -83,6 +83,10 @@ services:
       - type: rewrite
         source: /auth/*
         destination: /app.html
+      # Lien envoyé à l'acheteur pour qu'il saisisse ses informations
+      - type: rewrite
+        source: /depot/*
+        destination: /app.html
       - type: rewrite
         source: /cerfa-15776
         destination: /cerfa-15776/index.html

@@ -1,11 +1,13 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import crypto from 'crypto';
 import { authenticateToken } from '../middleware/auth.js';
 import Dossier from '../models/Dossier.js';
 import Document from '../models/Document.js';
 import { generateAllDocuments } from '../services/documentGenerator.js';
 import { computeStatut, missingFields, dossierTitle } from '../services/dossierStatus.js';
 import { PARCOURS, PARCOURS_LIBRE, PIECES, initialDataForParcours } from '../services/parcours.js';
+import { hashToken, LIEN_CLIENT_JOURS } from '../services/lienClient.js';
 
 const router = express.Router();
 router.use(authenticateToken);
@@ -40,8 +42,10 @@ function applyBody(dossier, body = {}) {
 
 function serialize(d) {
   const obj = d.toObject ? d.toObject() : d;
+  const lien = obj.lienClient || {};
   return {
     ...obj,
+    lienClient: { actif: !!(lien.tokenHash && lien.expiresAt && new Date(lien.expiresAt) > new Date()), expiresAt: lien.expiresAt || null, lastUseAt: lien.lastUseAt || null },
     id: String(obj._id),
     titre: dossierTitle(obj),
     manquants: missingFields(obj)
@@ -208,6 +212,62 @@ router.post('/:id/dupliquer', async (req, res) => {
   } catch (error) {
     console.error('Erreur duplication dossier:', error);
     res.status(500).json({ error: 'Erreur lors de la duplication' });
+  }
+});
+
+/** PUT /api/dossiers/:id/pieces/:pieceId { recu: true|false } — coche une pièce reçue */
+router.put('/:id/pieces/:pieceId', async (req, res) => {
+  try {
+    const dossier = await findOwned(req, res);
+    if (!dossier) return;
+    const { pieceId } = req.params;
+    if (!PIECES[pieceId]) return res.status(400).json({ error: 'Pièce inconnue' });
+    const pieces = { ...(dossier.pieces || {}) };
+    if (req.body?.recu) pieces[pieceId] = { recu: true, at: new Date(), source: req.body.source === 'lecture' ? 'lecture' : 'garage' };
+    else delete pieces[pieceId];
+    dossier.pieces = pieces;
+    dossier.markModified('pieces');
+    await dossier.save();
+    res.json({ dossier: serialize(dossier) });
+  } catch (error) {
+    console.error('Erreur pièce dossier:', error);
+    res.status(500).json({ error: 'Erreur lors de la mise à jour de la pièce' });
+  }
+});
+
+/**
+ * POST /api/dossiers/:id/lien-client — crée (ou remplace) le lien à envoyer au client.
+ * Le jeton n'est renvoyé qu'une fois ; seule son empreinte est conservée.
+ */
+router.post('/:id/lien-client', async (req, res) => {
+  try {
+    const dossier = await findOwned(req, res);
+    if (!dossier) return;
+    const token = crypto.randomBytes(24).toString('base64url');
+    dossier.lienClient = {
+      tokenHash: hashToken(token),
+      expiresAt: new Date(Date.now() + LIEN_CLIENT_JOURS * 24 * 3600 * 1000),
+      lastUseAt: null
+    };
+    await dossier.save();
+    res.status(201).json({ token, dossier: serialize(dossier) });
+  } catch (error) {
+    console.error('Erreur lien client:', error);
+    res.status(500).json({ error: 'Erreur lors de la création du lien' });
+  }
+});
+
+/** DELETE /api/dossiers/:id/lien-client — désactive le lien */
+router.delete('/:id/lien-client', async (req, res) => {
+  try {
+    const dossier = await findOwned(req, res);
+    if (!dossier) return;
+    dossier.lienClient = { tokenHash: null, expiresAt: null, lastUseAt: null };
+    await dossier.save();
+    res.json({ dossier: serialize(dossier) });
+  } catch (error) {
+    console.error('Erreur lien client:', error);
+    res.status(500).json({ error: 'Erreur lors de la désactivation du lien' });
   }
 });
 

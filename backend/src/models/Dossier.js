@@ -29,6 +29,15 @@ const dossierSchema = new mongoose.Schema(
     selectedDocuments: [String],
     generations: [generationSchema],
     note: { type: String, default: '', maxlength: 2000 },
+    // Pièces du parcours : { [pieceId]: { recu: true, at, source: 'garage' | 'client' | 'lecture' } }
+    // Les fichiers eux-mêmes ne sont pas conservés (lus puis oubliés).
+    pieces: { type: mongoose.Schema.Types.Mixed, default: {} },
+    // Lien envoyé au client pour qu'il saisisse ses informations depuis son téléphone
+    lienClient: {
+      tokenHash: { type: String, default: null, index: true, sparse: true },
+      expiresAt: { type: Date, default: null },
+      lastUseAt: { type: Date, default: null }
+    },
     accountDeletedAt: { type: Date, default: undefined }
   },
   { timestamps: true, minimize: false }

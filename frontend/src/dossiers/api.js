@@ -22,6 +22,9 @@ export const dossiersApi = {
   setStatut: (id, statut) => axios.post(`${API_URL}/api/dossiers/${id}/statut`, { statut }).then((r) => r.data.dossier),
   duplicate: (id) => axios.post(`${API_URL}/api/dossiers/${id}/dupliquer`).then((r) => r.data.dossier),
   remove: (id) => axios.delete(`${API_URL}/api/dossiers/${id}`).then((r) => r.data),
+  setPiece: (id, pieceId, recu, source) => axios.put(`${API_URL}/api/dossiers/${id}/pieces/${pieceId}`, { recu, source }).then((r) => r.data.dossier),
+  createLink: (id) => axios.post(`${API_URL}/api/dossiers/${id}/lien-client`).then((r) => r.data),
+  removeLink: (id) => axios.delete(`${API_URL}/api/dossiers/${id}/lien-client`).then((r) => r.data.dossier),
   generate: (id, body) => axios.post(`${API_URL}/api/dossiers/${id}/generate`, body, { responseType: 'blob' })
 };
 
@@ -39,4 +42,15 @@ export function downloadBlob(data, fileName) {
 export function formatDate(d) {
   if (!d) return '';
   return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+export const depotApi = {
+  info: (token) => axios.get(`${API_URL}/api/depot/${token}`).then((r) => r.data),
+  lecture: (token, form) => axios.post(`${API_URL}/api/depot/${token}/lecture`, form, { timeout: 180000 }).then((r) => r.data),
+  envoyer: (token, body) => axios.post(`${API_URL}/api/depot/${token}`, body).then((r) => r.data)
+};
+
+export function formatLongDate(d) {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
