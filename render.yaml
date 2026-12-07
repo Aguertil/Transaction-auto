@@ -91,6 +91,9 @@ services:
         source: /cerfa-15776
         destination: /cerfa-15776/index.html
       - type: rewrite
+        source: /simulateur-prix-carte-grise
+        destination: /simulateur-prix-carte-grise/index.html
+      - type: rewrite
         source: /documents-vente-vehicule
         destination: /documents-vente-vehicule/index.html
       - type: rewrite

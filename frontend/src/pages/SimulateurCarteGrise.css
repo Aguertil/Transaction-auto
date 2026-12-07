@@ -1,0 +1,22 @@
+.simu { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.25rem; margin: 1.5rem 0 2rem; }
+@media (max-width: 760px) { .simu { grid-template-columns: 1fr; } }
+.simu-form { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; display: grid; gap: 0.8rem; }
+.simu-form label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; font-size: 0.92rem; }
+.simu-form input, .simu-form select { font: inherit; font-weight: 400; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.simu-form small { color: var(--accent-deep); font-weight: 500; }
+.simu-form fieldset { border: none; padding: 0; margin: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+.simu-form legend { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.3rem; width: 100%; }
+.simu-form .simu-radio { flex-direction: row; align-items: center; font-weight: 400; gap: 0.4rem; }
+.simu-result { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 1.25rem; align-self: start; }
+.seo-main .simu-total-label { margin: 0; color: rgba(255, 255, 255, 0.8); }
+.seo-main .simu-total { font-family: var(--font-display); font-size: 2.4rem; margin: 0.2rem 0 0.8rem; color: var(--accent); }
+.simu-result table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.simu-result td { padding: 0.35rem 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.simu-result td:last-child { text-align: right; white-space: nowrap; }
+.seo-main .simu-reduc { color: var(--accent); font-size: 0.9rem; margin: 0.5rem 0 0; }
+.seo-main .simu-result .simu-note { color: rgba(255, 255, 255, 0.7); }
+.simu-note { font-size: 0.85rem; color: var(--muted); }
+.seo-main .simu-empty { color: rgba(255, 255, 255, 0.85); margin: 0; }
+.simu-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
+.simu-table th, .simu-table td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--mist); }
+.simu-table td:not(:first-child), .simu-table th:not(:first-child) { text-align: right; }

@@ -10,6 +10,23 @@ import DossierPieces from '../dossiers/DossierPieces';
 import { dossiersApi, downloadBlob } from '../dossiers/api';
 import { CHAMPS_CARTE_GRISE, etatChamp, controlerDossier } from '../dossiers/checks';
 import ControlesDossier from '../dossiers/ControlesDossier';
+import { calculerPrixCarteGrise, regionDuCodePostal, euros } from '../content/tarifsCarteGrise';
+
+/** Coût estimé de la carte grise pour l'acheteur (si CP et puissance fiscale connus). */
+function estimationCarteGrise(fd) {
+  const region = regionDuCodePostal(fd.client?.codePostal);
+  const r = region && calculerPrixCarteGrise({
+    regionId: region.id,
+    puissanceFiscale: fd.vehicule?.puissanceFiscale,
+    electrique: /^(EL|H2|HE)$/i.test(String(fd.vehicule?.energie || '').trim()),
+    datePremiereImmat: fd.vehicule?.datePremiereImmat
+  });
+  if (!r) return [];
+  return [{
+    niveau: 'ok',
+    message: `Carte grise estimée pour l’acheteur : ${euros(r.total)} (${r.region.nom}, ${r.cv} CV${r.reductions.length ? ', réduction appliquée' : ''}).`
+  }];
+}
 import './GenerateDocuments.css';
 
 const DOSSIER_SECTIONS = ['societe', 'client', 'vehicule', 'vente', 'vendeurUE'];
@@ -1049,7 +1066,7 @@ export default function GenerateDocuments() {
           )}
 
           <ControlesDossier
-            controles={controlerDossier(formData, dossier?.lectures || {})}
+            controles={[...controlerDossier(formData, dossier?.lectures || {}), ...estimationCarteGrise(formData)]}
             onFocusField={focusField}
           />
 
