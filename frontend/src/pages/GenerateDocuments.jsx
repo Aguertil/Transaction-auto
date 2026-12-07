@@ -622,10 +622,10 @@ export default function GenerateDocuments() {
                 ))}
               </ul>
             )}
-            {ocrPreviews.length > 0 && (
+            {ocrPreviews.some((p) => p.preview) && (
               <details className="ocr-preview-box">
                 <summary>Texte lu par l’OCR (aperçu)</summary>
-                {ocrPreviews.map((p) => (
+                {ocrPreviews.filter((p) => p.preview).map((p) => (
                   <div key={p.type} className="ocr-preview-item">
                     <strong>
                       {p.type}

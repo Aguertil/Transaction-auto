@@ -1,6 +1,8 @@
 import Tesseract from 'tesseract.js';
 import { PDFParse } from 'pdf-parse';
 import sharp from 'sharp';
+import { parseMrz } from './mrz.js';
+import { iaDisponible, lireDocumentIa } from './documentIa.js';
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/bmp']);
 const PDF_TYPE = 'application/pdf';
@@ -366,7 +368,16 @@ function parseCni(text) {
     .split('\n')
     .filter((l) => (l.match(/</g) || []).length < 3)
     .join('\n');
-  const mrz = parseMrzCni(raw);
+  // MRZ avec chiffres de contrôle ; à défaut, l'ancienne lecture approximative
+  // (sans la date, qu'elle confondait avec le n° de carte).
+  const mrzVerifiee = parseMrz(raw);
+  const mrz = mrzVerifiee
+    ? {
+        nom: mrzVerifiee.nom,
+        prenom: mrzVerifiee.prenoms[0] || '',
+        dateNaissance: mrzVerifiee.dateNaissanceValide ? mrzVerifiee.dateNaissance : ''
+      }
+    : { ...parseMrzCni(raw), dateNaissance: '' };
 
   const blacklist =
     /^(REPUBLIQUE|FRANCAISE|FRANÇAISE|CARTE|NATIONALE|IDENTITE|IDENTITY|DOCUMENT|IDFRA|FRANCE)$/i;
@@ -388,12 +399,13 @@ function parseCni(text) {
   if (!prenom && mrz.prenom) prenom = mrz.prenom.split(/\s+/)[0];
 
   const dateNaissance =
+    mrz.dateNaissance ||
     parseDate(
       matchFirst(visualLines, [
         /N[ÉE]E?\s*(?:LE)?\s*[:\s]*(\d{2}[./\-]\d{2}[./\-]\d{4})/i,
         /DATE OF BIRTH\s*[:\s]*(\d{2}[./\-]\d{2}[./\-]\d{4})/i
       ])
-    ) || mrz.dateNaissance;
+    );
 
   const lieuNaissance = matchFirst(visualLines, [
     /N[ÉE]E?\s*(?:LE)?\s*\d{2}[./\-]\d{2}[./\-]\d{4}\s+[àa]\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\-\s']{1,30}?)(?:\n|$)/i,
@@ -428,7 +440,7 @@ function parseCni(text) {
       nom: !!nom && nom.length > 1,
       prenom: !!prenom && prenom.length > 1,
       adresse: !!(adresseBlock || codePostal),
-      mrz: !!(mrz.nom || mrz.dateNaissance)
+      mrz: !!mrz.dateNaissance
     }
   };
 }
@@ -584,21 +596,75 @@ async function extractTextFromPdf(buffer) {
   }
 }
 
-async function extractTextFromImage(buffer) {
+/**
+ * Passe dédiée à la bande MRZ (bas de la pièce d'identité) : on recadre,
+ * on binarise et on limite l'alphabet à A-Z, 0-9 et « < ».
+ * Les deux orientations (bas / haut) sont tentées pour les photos retournées.
+ */
+async function recognizeMrz(buffer) {
+  const worker = await getWorker();
+  const lignes = [];
+  try {
+    const base = sharp(buffer, { failOn: 'none' }).rotate();
+    const { width = 1000, height = 700 } = await base.metadata();
+    const bande = Math.round(height * 0.32);
+    for (const [top, flip] of [
+      [height - bande, false],
+      [0, true]
+    ]) {
+      let img = sharp(buffer, { failOn: 'none' })
+        .rotate()
+        .extract({ left: 0, top, width, height: bande });
+      if (flip) img = img.rotate(180);
+      const crop = await img
+        .resize({ width: 2400, withoutEnlargement: false })
+        .grayscale()
+        .normalize()
+        .threshold(140)
+        .png()
+        .toBuffer();
+      await worker.setParameters({
+        tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<',
+        preserve_interword_spaces: '0'
+      });
+      const { data } = await worker.recognize(crop);
+      const texte = String(data.text || '');
+      if (parseMrz(texte)) {
+        lignes.push(texte);
+        break;
+      }
+    }
+  } catch {
+    // passe facultative
+  } finally {
+    await worker
+      .setParameters({ tessedit_char_whitelist: '', preserve_interword_spaces: '1' })
+      .catch(() => {});
+  }
+  return lignes.join('\n');
+}
+
+async function extractTextFromImage(buffer, documentType) {
   const best = await recognizeBest(buffer);
+  let text = best.text;
+  if (documentType === 'cni' && !parseMrz(text)) {
+    const mrz = await recognizeMrz(buffer);
+    if (mrz) text = `${text}\n${mrz}`;
+  }
   return {
-    text: best.text,
+    text,
     method: 'image-ocr',
     confidence: Math.round(best.confidence || 0)
   };
 }
 
-export async function extractTextFromFile(buffer, mimetype) {
+export async function extractTextFromFile(buffer, mimetype, documentType) {
   if (mimetype === PDF_TYPE) {
     return extractTextFromPdf(buffer);
   }
   if (IMAGE_TYPES.has(mimetype)) {
-    return extractTextFromImage(buffer);
+    return extractTextFromImage(buffer, documentType);
   }
   throw new Error(`Type de fichier non supporté: ${mimetype}`);
 }
@@ -668,7 +734,9 @@ export function mergeExtractedData(results) {
       );
     }
 
-    if (method === 'pdf-ocr' || method === 'image-ocr') {
+    if (method === 'ia') {
+      merged.warnings.push(`${documentType}: lu automatiquement. Vérifiez chaque champ avant génération.`);
+    } else if (method === 'pdf-ocr' || method === 'image-ocr') {
       const c = confidence != null ? ` (~${confidence}%)` : '';
       merged.warnings.push(
         `${documentType}: lecture OCR${c}. Vérifiez chaque champ avant génération.`
@@ -682,7 +750,18 @@ export function mergeExtractedData(results) {
 }
 
 export async function processDocument(buffer, mimetype, documentType) {
-  const { text, method, confidence } = await extractTextFromFile(buffer, mimetype);
+  // 1) Lecture IA si une clé Anthropic est configurée
+  if (iaDisponible()) {
+    try {
+      const data = await lireDocumentIa(buffer, mimetype, documentType);
+      return { documentType, data, method: 'ia', confidence: null, textPreview: '' };
+    } catch (error) {
+      console.warn(`Lecture IA indisponible (${documentType}), bascule sur l'OCR :`, error.message);
+    }
+  }
+
+  // 2) Lecture classique (texte du PDF ou OCR Tesseract)
+  const { text, method, confidence } = await extractTextFromFile(buffer, mimetype, documentType);
   const data = parseDocumentText(documentType, text);
   return {
     documentType,

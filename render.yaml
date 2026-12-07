@@ -41,6 +41,14 @@ services:
         sync: false
       # Offre payante (dossiers gratuits limités + abonnement Pro) : désactivée
       # tant que la valeur n'est pas « true » (décision du 07/12/2026)
+      # Lecture des documents par IA (Claude Haiku). Sans clé, la lecture
+      # Tesseract gratuite est utilisée. Plafond d'appels par jour.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OCR_IA_MODELE
+        value: "claude-haiku-5-5"
+      - key: OCR_IA_MAX_PAR_JOUR
+        value: "500"
       - key: OFFRE_PAYANTE
         value: "false"
       - key: OFFRE_PRIX_PRO_HT
