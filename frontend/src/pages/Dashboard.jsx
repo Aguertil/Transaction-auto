@@ -47,6 +47,17 @@ export default function Dashboard() {
       .catch(() => {});
   }, []);
 
+  const supprimer = async (d) => {
+    const titre = [d.titre?.acheteur, d.titre?.vehicule].filter(Boolean).join(' · ') || 'ce dossier';
+    if (!window.confirm(`Supprimer définitivement le dossier « ${titre} » ?\n\nCette action est irréversible.`)) return;
+    try {
+      await dossiersApi.remove(d.id);
+      load(filtre);
+    } catch {
+      setError('Suppression impossible. Réessayez dans un instant.');
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/');
@@ -115,7 +126,7 @@ export default function Dashboard() {
         ) : (
           <ul className="dossiers-list">
             {dossiers.map((d) => (
-              <li key={d.id}>
+              <li key={d.id} className="dossier-item">
                 <Link to={`/generate?dossier=${d.id}`} className="dossier-row">
                   <span className="dossier-main">
                     <strong>{d.titre.acheteur}</strong>
@@ -125,6 +136,17 @@ export default function Dashboard() {
                   <span className="dossier-date">{formatDate(d.updatedAt)}</span>
                   <span className={`statut-badge statut-${statutTone(d.statut)}`}>{statutLabel(d.statut)}</span>
                 </Link>
+                <button
+                  type="button"
+                  className="dossier-supprimer"
+                  onClick={() => supprimer(d)}
+                  aria-label={`Supprimer le dossier ${d.titre?.acheteur || ''}`}
+                  title="Supprimer le dossier"
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                  </svg>
+                </button>
               </li>
             ))}
           </ul>

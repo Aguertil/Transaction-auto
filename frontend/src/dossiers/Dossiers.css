@@ -190,3 +190,11 @@
   .depot-item select { grid-column: 1 / -1; }
 }
 .depot-item--libre .depot-item-etat { color: var(--muted); }
+
+/* Suppression d'un dossier */
+.dossier-item { display: flex; align-items: center; }
+.dossier-item .dossier-row { flex: 1; min-width: 0; }
+.dossier-supprimer { flex-shrink: 0; margin-right: 0.5rem; padding: 0.45rem; border: none; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.dossier-supprimer:hover, .dossier-supprimer:focus-visible { background: var(--danger-bg); color: var(--danger); outline: none; }
+.btn-danger { color: var(--danger) !important; border-color: #f3c7c2 !important; }
+.btn-danger:hover { background: var(--danger-bg) !important; }

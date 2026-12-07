@@ -19,9 +19,11 @@ import { setClientIa } from '../../src/services/documentIa.js';
 
 // IA simulée (DEMO_IA_FAKE=1) : le type de pièce est codé dans la largeur de l'image
 if (process.env.DEMO_IA_FAKE === '1') {
-  const TYPES = { 401: 'carte-grise', 402: 'cni', 403: 'permis', 404: 'non-gage', 405: 'domicile', 406: 'autre' };
+  const TYPES = { 401: 'carte-grise', 402: 'cni', 403: 'permis', 404: 'non-gage', 405: 'domicile', 406: 'autre', 407: 'cni', 408: 'controle-technique' };
   const LECTURES = {
-    'carte-grise': { immatriculation: 'GH-456-JK', datePremiereImmat: '2018-05-02', titulaire: 'DURAND PAUL', marque: 'PEUGEOT', typeVarianteVersion: '', denominationCommerciale: '308', vin: 'VF3LBHNZ6JS123456', genreNational: 'VP', energie: 'GO', puissanceFiscale: '6', couleur: 'GRIS' },
+    'carte-grise': { immatriculation: 'GH-456-JK', datePremiereImmat: '2018-05-02', titulaire: 'DURAND PAUL', marque: 'PEUGEOT', typeVarianteVersion: '', denominationCommerciale: '308', vin: 'VF3LBHNZ6JS123456', genreNational: 'VP', energie: 'GO', puissanceFiscale: '6', couleur: 'GRIS', numeroFormule: '2021AB12345', dateCertificat: '2021-03-10', titulaireNom: 'DURAND', titulairePrenom: 'Paul', titulaireAdresse: '3 rue du Pont', titulaireCodePostal: '57050', titulaireVille: 'Metz' },
+    'controle-technique': { kilometrage: '84500', dateControle: '2026-11-02', immatriculation: 'GH-456-JK', resultat: 'favorable' },
+    cni2: { nom: 'DURAND', prenom: 'Paul', dateNaissance: '1975-02-03', lieuNaissance: 'Metz', adresse: '', codePostal: '', ville: '', mrz: '' },
     cni: { nom: 'MARTIN', prenom: 'Léa', dateNaissance: '1990-07-13', lieuNaissance: 'Metz', adresse: '', codePostal: '', ville: '', mrz: '' },
     domicile: { nom: 'MARTIN', prenom: 'Léa', adresse: '12 rue des Lilas', codePostal: '57000', ville: 'Metz' }
   };
@@ -33,7 +35,7 @@ if (process.env.DEMO_IA_FAKE === '1') {
         const type = TYPES[width] || 'autre';
         const classement = 'type' in params.output_config.format.schema.properties;
         await new Promise((r) => setTimeout(r, 600));
-        const texte = JSON.stringify(classement ? { type } : LECTURES[type]);
+        const texte = JSON.stringify(classement ? { type } : LECTURES[width === 407 ? 'cni2' : type]);
         return { stop_reason: 'end_turn', content: [{ type: 'text', text: texte }] };
       }
     }

@@ -53,3 +53,52 @@ test('le justificatif de domicile passe après la CNI pour l’adresse', () => {
   assert.equal(fd.client.adresse, '2 rue Neuve');
   assert.equal(fd.client.nom, 'MARTIN');
 });
+
+import { detecterTypeVente, basculerParties } from '../src/dossiers/pieces.js';
+
+const cg = (nom, prenom = '') => doc('carte-grise', { vehicule: { immatriculation: 'AB-123-CD' }, titulaire: { nom, prenom, adresse: '3 rue du Pont', codePostal: '57000', ville: 'Metz' } });
+
+test('détection : Kbis seul → vente garage à particulier', () => {
+  const d = detecterTypeVente([cg('GARAGE TEST'), doc('kbis', { societe: { raisonSociale: 'GARAGE TEST', siret: '73282932000074' } }), doc('cni', { client: { nom: 'MARTIN' } })]);
+  assert.equal(d.parcours, 'vente-pro-particulier');
+});
+
+test('détection : CNI au nom du titulaire, sans Kbis → vente entre particuliers', () => {
+  const docs = [cg('DURAND', 'Paul'), doc('cni', { client: { nom: 'DURAND' } }), doc('cni', { client: { nom: 'MARTIN' } })];
+  const d = detecterTypeVente(docs);
+  assert.equal(d.parcours, 'vente-particuliers');
+  const r = rangerPieces(docs, { wanted: ['carte-grise', 'cni-vendeur', 'cni-acheteur'], detection: d });
+  assert.equal(r[1].pieceId, 'cni-vendeur');
+  assert.equal(r[2].pieceId, 'cni-acheteur');
+  const fd = appliquerAuFormulaire({ societe: { type: 'pro' }, client: {}, vehicule: {} }, r, { detection: d });
+  assert.equal(fd.societe.type, 'particulier');
+  assert.equal(fd.societe.nom, 'DURAND');
+  assert.equal(fd.societe.adresse, '3 rue du Pont');
+});
+
+test('détection : CNI du titulaire + Kbis → reprise par le garage', () => {
+  const docs = [cg('DURAND', 'Paul'), doc('cni', { client: { nom: 'DURAND' } }), doc('kbis', { societe: { raisonSociale: 'GARAGE TEST', siret: '73282932000074' } })];
+  const d = detecterTypeVente(docs, { formData: { societe: { type: 'pro', siret: '73282932000074' } } });
+  assert.equal(d.parcours, 'reprise');
+  const avant = { societe: { type: 'pro', raisonSociale: 'GARAGE TEST', siret: '73282932000074', ville: 'Thionville' }, client: { type: 'particulier' }, vehicule: {} };
+  const fd = basculerParties(avant, d);
+  assert.equal(fd.client.raisonSociale, 'GARAGE TEST');
+  assert.equal(fd.societe.raisonSociale, '');
+});
+
+test('détection : deux Kbis → vente entre professionnels', () => {
+  const d = detecterTypeVente(
+    [doc('kbis', { societe: { raisonSociale: 'GARAGE TEST', siret: '73282932000074' } }), doc('kbis', { societe: { raisonSociale: 'AUTO SUD', siret: '55210055400013' } })],
+    { formData: { societe: { type: 'pro', siret: '73282932000074' } } }
+  );
+  assert.equal(d.parcours, 'vente-pro-pro');
+});
+
+test('détection : pièces insuffisantes → rien n’est changé', () => {
+  assert.equal(detecterTypeVente([cg('DURAND'), doc('permis')]), null);
+});
+
+test('contrôle technique : le kilométrage remplit le champ vide', () => {
+  const fd = appliquerAuFormulaire({ societe: {}, client: {}, vehicule: {} }, [{ type: 'controle-technique', champs: { vehicule: { kilometrage: '84500' } } }]);
+  assert.equal(fd.vehicule.kilometrage, '84500');
+});

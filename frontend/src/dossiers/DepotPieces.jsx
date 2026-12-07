@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import axios from 'axios';
 import { API_URL } from './api';
-import { TYPES_LABELS, TYPE_DE_PIECE, rangerPieces, sectionPour } from './pieces';
+import { TYPES_LABELS, TYPE_DE_PIECE, sectionPour } from './pieces';
 
 const ACCEPT = 'image/*,.pdf,application/pdf';
 const MAX_FICHIERS = 12;
@@ -10,10 +10,11 @@ const MAX_FICHIERS = 12;
  * Dépôt de plusieurs pièces d'un coup : chaque fichier est reconnu, lu,
  * rangé dans la bonne pièce du dossier, qui est cochée.
  *
- * onLu(documentsRanges) : à appliquer au formulaire et au dossier.
+ * onLu(documentsLus) : range les documents, les applique au formulaire et
+ *   au dossier, et renvoie les documents rangés (pièce et section).
  * onReclasse(doc, ancienPieceId) : un fichier a été rangé ailleurs à la main.
  */
-export default function DepotPieces({ pieces = [], piecesCatalogue = {}, formData, onLu, onReclasse }) {
+export default function DepotPieces({ pieces = [], piecesCatalogue = {}, onLu, onReclasse }) {
   const [items, setItems] = useState([]); // { id, file, etat, doc }
   const [survol, setSurvol] = useState(false);
   const [erreur, setErreur] = useState(null);
@@ -35,12 +36,14 @@ export default function DepotPieces({ pieces = [], piecesCatalogue = {}, formDat
     files.forEach((f) => form.append('pieces', f));
     try {
       const { data } = await axios.post(`${API_URL}/api/ocr/auto`, form, { timeout: 180000 });
-      const ranges = rangerPieces(data.documents || [], { wanted: pieces, formData });
+      const docs = data.documents || [];
+      const lus = docs.filter((d) => !d.erreur);
+      const ranges = (await onLu?.(lus)) || lus;
+      let k = 0;
       nouveaux.forEach((item, n) => {
-        const doc = ranges[n];
-        majItem(item.id, { etat: doc?.erreur ? 'erreur' : 'ok', doc });
+        const doc = docs[n]?.erreur ? docs[n] : ranges[k++];
+        majItem(item.id, { etat: docs[n]?.erreur || !doc ? 'erreur' : 'ok', doc });
       });
-      onLu?.(ranges.filter((d) => !d.erreur));
     } catch (err) {
       nouveaux.forEach((item) => majItem(item.id, { etat: 'erreur' }));
       setErreur(
