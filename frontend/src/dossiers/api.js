@@ -54,3 +54,21 @@ export function formatLongDate(d) {
   if (!d) return '';
   return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+export const billingApi = {
+  offre: () => axios.get(`${API_URL}/api/billing/offre`).then((r) => r.data),
+  checkout: () => axios.post(`${API_URL}/api/billing/create-checkout-session`).then((r) => r.data.url),
+  portal: () => axios.post(`${API_URL}/api/billing/create-portal-session`).then((r) => r.data.url)
+};
+
+/** Lit le message d'erreur JSON d'une réponse demandée en blob. */
+export async function blobErrorMessage(err, fallback) {
+  const data = err?.response?.data;
+  if (data instanceof Blob) {
+    try {
+      const json = JSON.parse(await data.text());
+      return { message: json.message || json.error || fallback, code: json.code };
+    } catch { /* pas du JSON */ }
+  }
+  return { message: data?.message || data?.error || fallback, code: data?.code };
+}

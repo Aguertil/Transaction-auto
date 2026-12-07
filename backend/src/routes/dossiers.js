@@ -8,6 +8,7 @@ import { generateAllDocuments } from '../services/documentGenerator.js';
 import { computeStatut, missingFields, dossierTitle } from '../services/dossierStatus.js';
 import { PARCOURS, PARCOURS_LIBRE, PIECES, initialDataForParcours } from '../services/parcours.js';
 import { hashToken, LIEN_CLIENT_JOURS } from '../services/lienClient.js';
+import { peutGenerer, offre } from '../services/offre.js';
 
 const router = express.Router();
 router.use(authenticateToken);
@@ -318,8 +319,19 @@ router.post('/:id/generate', async (req, res) => {
       options: { selectedDocuments: selected, editable: !!req.body?.editable }
     };
 
+    const droit = await peutGenerer(req.user, dossier);
+    if (!droit.ok) {
+      await dossier.save();
+      return res.status(402).json({
+        error: 'Dossiers gratuits du mois utilisés',
+        message: `Vous avez utilisé vos ${droit.gratuits} dossiers gratuits ce mois-ci. Passez à l’offre Pro (${offre().prixProHT} € HT/mois, dossiers illimités) pour générer celui-ci. Vos données sont enregistrées.`,
+        code: 'QUOTA'
+      });
+    }
+
     const zip = await generateAllDocuments(data);
 
+    if (!dossier.premiereGenerationAt) dossier.premiereGenerationAt = new Date();
     dossier.generations.push({ at: new Date(), documents: selected || [] });
     if (dossier.generations.length > 50) dossier.generations = dossier.generations.slice(-50);
     dossier.statut = computeStatut(dossier);

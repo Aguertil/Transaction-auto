@@ -21,6 +21,7 @@ import SeoDocPage from './pages/SeoDocPage';
 import NotFound from './pages/NotFound';
 import DepotClient from './pages/DepotClient';
 import SimulateurCarteGrisePage from './pages/SimulateurCarteGrisePage';
+import OffreProPage from './pages/OffreProPage';
 import { seoPages } from './content/seoPages';
 import { legalPages } from './content/legalPages';
 import './index.css';
@@ -38,6 +39,7 @@ function AppRoutes() {
       <Route path="/cerfa-15776" element={<Cerfa15776Page />} />
       <Route path="/documents-vente-vehicule" element={<DocumentsPage />} />
       <Route path="/simulateur-prix-carte-grise" element={<SimulateurCarteGrisePage />} />
+      <Route path="/offre-pro" element={<OffreProPage />} />
       <Route path="/blog" element={<BlogIndex />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />

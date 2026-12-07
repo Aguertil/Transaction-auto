@@ -28,6 +28,8 @@ const dossierSchema = new mongoose.Schema(
     vendeurUE: { type: mongoose.Schema.Types.Mixed, default: {} },
     selectedDocuments: [String],
     generations: [generationSchema],
+    // Date de la 1re génération : sert au décompte des dossiers gratuits du mois
+    premiereGenerationAt: { type: Date, default: null },
     note: { type: String, default: '', maxlength: 2000 },
     // Pièces du parcours : { [pieceId]: { recu: true, at, source: 'garage' | 'client' | 'lecture' } }
     // Les fichiers eux-mêmes ne sont pas conservés (lus puis oubliés).

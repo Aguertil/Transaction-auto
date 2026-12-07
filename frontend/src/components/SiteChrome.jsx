@@ -19,6 +19,7 @@ export default function SiteHeader({ variant = 'light' }) {
           <Link to="/cerfa-15776">CERFA 15776</Link>
           <Link to="/documents-vente-vehicule">Documents</Link>
           <Link to="/simulateur-prix-carte-grise">Prix carte grise</Link>
+          <Link to="/offre-pro">Offre pro</Link>
           <Link to="/blog">Blog</Link>
           {user ? (
             <Link to="/dashboard" className="site-nav-cta">Mon espace</Link>
@@ -67,6 +68,7 @@ export function SiteFooter() {
           <div>
             <h2 className="site-footer-title">Compte</h2>
             <ul>
+              <li><Link to="/offre-pro">Offre pro garages</Link></li>
               <li><Link to="/register">Créer un compte</Link></li>
               <li><Link to="/login">Connexion</Link></li>
             </ul>

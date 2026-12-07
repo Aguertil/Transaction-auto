@@ -5,6 +5,7 @@ import { BRAND_NAME } from '../brand';
 import { dossiersApi, STATUTS, statutLabel, statutTone, formatDate } from '../dossiers/api';
 import './Dashboard.css';
 import '../dossiers/Dossiers.css';
+import OffreBanner from '../dossiers/OffreBanner';
 
 const FILTRES = [
   { id: '', label: 'Tous' },
@@ -76,6 +77,8 @@ export default function Dashboard() {
           </div>
           <Link to="/generate" className="btn-generate-docs">+ Nouveau dossier</Link>
         </div>
+
+        <OffreBanner />
 
         <div className="dossiers-counters">
           <div><strong>{enCours}</strong><span>en cours</span></div>

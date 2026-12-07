@@ -7,7 +7,7 @@ import PartyTypeToggle from '../components/PartyTypeToggle';
 import ParcoursPicker from '../dossiers/ParcoursPicker';
 import DossierBar from '../dossiers/DossierBar';
 import DossierPieces from '../dossiers/DossierPieces';
-import { dossiersApi, downloadBlob } from '../dossiers/api';
+import { dossiersApi, downloadBlob, blobErrorMessage } from '../dossiers/api';
 import { CHAMPS_CARTE_GRISE, etatChamp, controlerDossier } from '../dossiers/checks';
 import ControlesDossier from '../dossiers/ControlesDossier';
 import { calculerPrixCarteGrise, regionDuCodePostal, euros } from '../content/tarifsCarteGrise';
@@ -508,7 +508,8 @@ export default function GenerateDocuments() {
       setDossier(await dossiersApi.get(dossierId));
       setSaveState('Documents générés et dossier enregistré');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur lors de la génération');
+      const { message, code } = await blobErrorMessage(err, 'Erreur lors de la génération');
+      setError(code === 'QUOTA' ? <>{message} <a href="/dashboard">Passer Pro depuis mon espace</a></> : message);
     } finally {
       setLoading(false);
     }

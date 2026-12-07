@@ -13,6 +13,7 @@ const matches = (doc, filter) => Object.entries(filter).every(([k, v]) => {
   if (v && typeof v === 'object' && !(v instanceof mongoose.Types.ObjectId)) {
     if (v.$in) return v.$in.includes(val);
     if (v.$ne) return val !== v.$ne;
+    if (v.$gte) return val != null && new Date(val) >= v.$gte;
   }
   return String(val) === String(v);
 });

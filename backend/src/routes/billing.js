@@ -3,8 +3,31 @@ import User from '../models/User.js';
 import { authenticateToken } from '../middleware/auth.js';
 import { getStripe } from '../services/stripeBilling.js';
 import { getFrontendBaseUrl } from '../config/frontend.js';
+import { offre, paiementActif, estPro, dossiersUtilisesCeMois } from '../services/offre.js';
 
 const router = express.Router();
+
+/**
+ * GET /api/billing/offre — état de l'offre pour le compte connecté
+ */
+router.get('/offre', authenticateToken, async (req, res) => {
+  try {
+    const o = offre();
+    res.json({
+      paiementActif: paiementActif(),
+      pro: estPro(req.user),
+      prixProHT: o.prixProHT,
+      dossiersGratuitsParMois: o.dossiersGratuitsParMois,
+      utilisesCeMois: await dossiersUtilisesCeMois(req.user._id),
+      abonnement: req.user.stripeSubscriptionStatus || null,
+      expireLe: req.user.subscriptionExpiresAt || null,
+      portail: Boolean(req.user.stripeCustomerId)
+    });
+  } catch (error) {
+    console.error('offre:', error);
+    res.status(500).json({ error: 'Erreur lors de la lecture de l’offre' });
+  }
+});
 
 /**
  * POST /api/billing/create-checkout-session
@@ -51,8 +74,10 @@ router.post('/create-checkout-session', authenticateToken, async (req, res) => {
         metadata: { userId: user._id.toString() }
       },
       allow_promotion_codes: true,
+      locale: 'fr',
+      tax_id_collection: { enabled: true },
       billing_address_collection: 'auto',
-      customer_update: { address: 'auto' }
+      customer_update: { address: 'auto', name: 'auto' }
     });
 
     if (!session.url) {

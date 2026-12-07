@@ -39,6 +39,14 @@ services:
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
+      # Offre payante (dossiers gratuits limités + abonnement Pro) : désactivée
+      # tant que la valeur n'est pas « true » (décision du 07/12/2026)
+      - key: OFFRE_PAYANTE
+        value: "false"
+      - key: OFFRE_PRIX_PRO_HT
+        value: "19"
+      - key: OFFRE_DOSSIERS_GRATUITS
+        value: "3"
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
@@ -93,6 +101,9 @@ services:
       - type: rewrite
         source: /simulateur-prix-carte-grise
         destination: /simulateur-prix-carte-grise/index.html
+      - type: rewrite
+        source: /offre-pro
+        destination: /offre-pro/index.html
       - type: rewrite
         source: /documents-vente-vehicule
         destination: /documents-vente-vehicule/index.html

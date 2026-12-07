@@ -120,3 +120,10 @@
 .controles-count { font-size: 0.85rem; font-weight: 500; color: var(--accent-deep); margin-left: 0.3rem; }
 .controles-count.warn { color: #8a4b00; }
 .controles-note { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 0; }
+
+/* Offre */
+.offre-banner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1.25rem; }
+.offre-banner .btn-generate-docs { width: auto; margin: 0; padding: 0.55rem 1.1rem; }
+.offre-epuise { border-left-color: #f5a524; background: #fff8ec; }
+.offre-pro { border-left-color: var(--ink); }
+.offre-banner .dossier-error { width: 100%; margin: 0; }

@@ -155,3 +155,40 @@ test('lien client : pièces, saisie par le client, expiration et désactivation'
   await call(userA, 'DELETE', `/${dossier.id}/lien-client`);
   assert.equal((await depot('')).status, 404);
 });
+
+test('offre désactivée par défaut', async () => {
+  process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+  process.env.STRIPE_PRICE_ID = 'price_x';
+  const { paiementActif } = await import('../src/services/offre.js');
+  assert.equal(paiementActif(), false);
+  delete process.env.STRIPE_SECRET_KEY;
+  delete process.env.STRIPE_PRICE_ID;
+});
+
+test('offre payante : 3 dossiers gratuits par mois quand le paiement est actif, régénération gratuite, Pro illimité', async () => {
+  process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+  process.env.STRIPE_PRICE_ID = 'price_x';
+  process.env.OFFRE_PAYANTE = 'true';
+  const userC = new User({ email: 'c@example.test', accountType: 'pro', societe: { raisonSociale: 'GARAGE C', adresse: 'x' }, isActive: true });
+  installMemoryModels([userA, userB, userC]);
+  try {
+    const ids = [];
+    for (let n = 0; n < 4; n += 1) {
+      const r = await call(userC, 'POST', '', { parcours: 'vente-pro-pro', selectedDocuments: ['cerfa-cession'] });
+      ids.push((await r.json()).dossier.id);
+    }
+    for (const id of ids.slice(0, 3)) assert.equal((await call(userC, 'POST', `/${id}/generate`, {})).status, 200);
+    const refus = await call(userC, 'POST', `/${ids[3]}/generate`, {});
+    assert.equal(refus.status, 402);
+    assert.equal((await refus.json()).code, 'QUOTA');
+    assert.equal((await call(userC, 'POST', `/${ids[0]}/generate`, {})).status, 200, 'régénérer un dossier déjà compté reste gratuit');
+
+    userC.role = 'premium';
+    userC.subscriptionExpiresAt = new Date(Date.now() + 86400000);
+    assert.equal((await call(userC, 'POST', `/${ids[3]}/generate`, {})).status, 200);
+  } finally {
+    delete process.env.STRIPE_SECRET_KEY;
+    delete process.env.STRIPE_PRICE_ID;
+    delete process.env.OFFRE_PAYANTE;
+  }
+});
