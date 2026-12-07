@@ -15,6 +15,7 @@ import BlogPost from './pages/BlogPost';
 import Cerfa15776Page from './pages/Cerfa15776Page';
 import DocumentsPage from './pages/DocumentsPage';
 import AnalyticsListener from './components/AnalyticsListener';
+import VersionWatcher from './components/VersionWatcher';
 import CookieBanner from './components/CookieBanner';
 import LegalPage from './pages/LegalPage';
 import SeoDocPage from './pages/SeoDocPage';
@@ -91,6 +92,7 @@ function App() {
   return (
     <>
       <AnalyticsListener />
+      <VersionWatcher />
       <AuthProvider>
         <AppRoutes />
       </AuthProvider>
