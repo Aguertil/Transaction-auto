@@ -130,6 +130,7 @@ export const legalPages = [
           'Hébergement : Render Services, Inc. (serveurs en Allemagne)',
           'Base de données : MongoDB',
           'Paiement : Stripe',
+          'Lecture automatique des pièces envoyées (carte grise, pièce d’identité, Kbis, justificatif de domicile) : Anthropic, PBC (États-Unis), via son API',
           'Connexion avec Google (facultative) : Google',
           'Statistiques de visite sans cookies : Umami Software, Inc. (données hébergées dans l’Union européenne)',
           'Mesure d’audience : Google Ireland Ltd — uniquement si vous l’acceptez',

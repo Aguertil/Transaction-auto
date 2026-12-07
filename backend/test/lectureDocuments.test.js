@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { parseMrz, checkDigit } from '../src/services/mrz.js';
+import { setClientIa, versDonnees } from '../src/services/documentIa.js';
+import { processDocument, parseDocumentText } from '../src/services/documentOcr.js';
+
+test('chiffre de contrôle OACI', () => {
+  assert.equal(checkDigit('651206'), '8');
+  assert.equal(checkDigit('050693202043'), '8');
+});
+
+test('MRZ ancienne CNI : nom, prénom, date vérifiée', () => {
+  const m = parseMrz('IDFRADOUEL<<<<<<<<<<<<<<<<<<<<932013\n0506932020438CORINNE<<<<<<<6512068F4');
+  assert.equal(m.format, 'cni-ancienne');
+  assert.equal(m.nom, 'DOUEL');
+  assert.deepEqual(m.prenoms, ['CORINNE']);
+  assert.equal(m.dateNaissance, '1965-12-06');
+  assert.equal(m.dateNaissanceValide, true);
+});
+
+test('MRZ ancienne CNI : corrige les confusions O/0 et I/1 de l’OCR', () => {
+  const m = parseMrz('IDFRA D0UEL «««««««««««««««« 932013\n05O6932O2O438CORINNE<<<<<<<65I2O68F4');
+  assert.equal(m.dateNaissance, '1965-12-06');
+  assert.equal(m.dateNaissanceValide, true);
+});
+
+test('MRZ nouvelle CNI (3 lignes)', () => {
+  const m = parseMrz(
+    'IDFRAX4RTBPFW46<<<<<<<<<<<<<<<\n9007138F3002119FRA<<<<<<<<<<<6\nMARTIN<<MAELYS<GAELLE<MARIE<<<'
+  );
+  assert.equal(m.format, 'cni-nouvelle');
+  assert.equal(m.nom, 'MARTIN');
+  assert.equal(m.prenoms[0], 'MAELYS');
+  assert.equal(m.dateNaissance, '1990-07-13');
+  assert.equal(m.dateNaissanceValide, true);
+});
+
+test('MRZ : une date au chiffre de contrôle faux n’est pas validée', () => {
+  const m = parseMrz('IDFRADOUEL<<<<<<<<<<<<<<<<<<<<932013\n0506932020438CORINNE<<<<<<<6512078F4');
+  assert.equal(m.dateNaissanceValide, false);
+});
+
+test('CNI Tesseract : la date vient de la MRZ, plus du n° de carte', () => {
+  const texte = [
+    'CARTE NATIONALE D’IDENTITÉ',
+    'Nom : DOUEL',
+    'Prénom(s) : Corinne',
+    'IDFRADOUEL<<<<<<<<<<<<<<<<<<<<932013',
+    '0506932020438CORINNE<<<<<<<6512068F4'
+  ].join('\n');
+  const { client, confidence } = parseDocumentText('cni', texte);
+  assert.equal(client.dateNaissance, '1965-12-06');
+  assert.equal(confidence.mrz, true);
+});
+
+test('IA : normalise plaque, VIN et dates de la carte grise', () => {
+  const { vehicule } = versDonnees('carte-grise', {
+    immatriculation: 'ab 123 cd',
+    datePremiereImmat: '2019-03-14',
+    titulaire: 'Dupont Jean',
+    marque: 'peugeot',
+    typeVarianteVersion: 'M1ABC',
+    denominationCommerciale: '208',
+    vin: 'VF3 CCHMZ6HW O12345',
+    genreNational: 'vp',
+    energie: 'es',
+    puissanceFiscale: '5 CV',
+    couleur: ''
+  });
+  assert.equal(vehicule.immatriculation, 'AB-123-CD');
+  assert.equal(vehicule.vin, 'VF3CCHMZ6HW012345');
+  assert.equal(vehicule.marque, 'PEUGEOT');
+  assert.equal(vehicule.modele, '208');
+  assert.equal(vehicule.puissanceFiscale, '5');
+});
+
+test('IA : la date MRZ vérifiée l’emporte sur une date visuelle mal lue', () => {
+  const { client, confidence } = versDonnees('cni', {
+    nom: 'Douël',
+    prenom: 'Corinne Marie',
+    dateNaissance: '1965-12-08',
+    lieuNaissance: 'Paris',
+    adresse: '',
+    codePostal: '',
+    ville: '',
+    mrz: 'IDFRADOUEL<<<<<<<<<<<<<<<<<<<<932013\n0506932020438CORINNE<<<<<<<6512068F4'
+  });
+  assert.equal(client.nom, 'DOUËL');
+  assert.equal(client.prenom, 'Corinne');
+  assert.equal(client.dateNaissance, '1965-12-06');
+  assert.equal(confidence.mrz, true);
+});
+
+async function petiteImage() {
+  return sharp({ create: { width: 40, height: 30, channels: 3, background: '#fff' } }).png().toBuffer();
+}
+
+test('processDocument utilise l’IA quand elle est configurée', async () => {
+  let requete = null;
+  setClientIa({
+    messages: {
+      create: async (params) => {
+        requete = params;
+        return {
+          stop_reason: 'end_turn',
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                raisonSociale: 'GARAGE TEST SAS',
+                siret: '732 829 320 00074',
+                adresse: '1 rue de la Paix',
+                codePostal: '75002',
+                ville: 'Paris'
+              })
+            }
+          ]
+        };
+      }
+    }
+  });
+  try {
+    const r = await processDocument(await petiteImage(), 'image/png', 'kbis');
+    assert.equal(r.method, 'ia');
+    assert.equal(r.data.societe.siret, '73282932000074');
+    assert.equal(requete.model, 'claude-haiku-5-5');
+    assert.equal(requete.output_config.format.type, 'json_schema');
+    assert.equal(requete.messages[0].content[0].type, 'image');
+    assert.equal(requete.messages[0].content[0].source.media_type, 'image/jpeg');
+  } finally {
+    setClientIa(null);
+  }
+});
+
+test('processDocument bascule sur la lecture classique si l’IA échoue', async () => {
+  setClientIa({
+    messages: {
+      create: async () => {
+        throw new Error('panne simulée');
+      }
+    }
+  });
+  const pdf = Buffer.from('%PDF-1.4 pas un vrai pdf');
+  try {
+    // Le PDF est invalide : l'important est que l'erreur ne vienne pas de l'IA.
+    await processDocument(pdf, 'application/pdf', 'kbis').catch((e) => {
+      assert.doesNotMatch(String(e.message), /panne simulée/);
+    });
+  } finally {
+    setClientIa(null);
+  }
+});
