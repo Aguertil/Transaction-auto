@@ -167,6 +167,9 @@ services:
         source: /blog/controle-technique-voiture-sans-permis
         destination: /blog/controle-technique-voiture-sans-permis/index.html
       - type: rewrite
+        source: /blog/vendre-voiture-airbag-takata
+        destination: /blog/vendre-voiture-airbag-takata/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite

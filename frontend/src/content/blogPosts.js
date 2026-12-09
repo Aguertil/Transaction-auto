@@ -4,6 +4,124 @@
  */
 export const blogPosts = [
   {
+    slug: 'vendre-voiture-airbag-takata',
+    title: 'Vendre une voiture avec airbag Takata : les règles',
+    description:
+      'Vendre une voiture avec airbag Takata : vérifier le rappel, faire réparer gratuitement, passer le contrôle technique et rassurer l’acheteur. Le guide 2026.',
+    date: '2026-12-09',
+    keywords: ['vendre voiture airbag takata', 'airbag takata stop drive', 'rappel takata contrôle technique', 'vérifier airbag takata vin', 'takata contre-visite'],
+    content: [
+      {
+        type: 'p',
+        text: 'Vendre une voiture avec un airbag Takata n’est pas interdit, mais un véhicule en rappel « stop drive » non réparé ne peut plus obtenir un contrôle technique valable. Or ce contrôle, de moins de 6 mois, est exigé pour vendre une voiture de plus de 4 ans à un particulier. En pratique, la bonne démarche est donc simple : vérifier le rappel, faire remplacer l’airbag gratuitement, puis vendre avec les justificatifs.'
+      },
+      {
+        type: 'p',
+        text: 'Voici comment savoir si votre voiture est concernée, comment obtenir la réparation et quoi remettre à l’acheteur.'
+      },
+      { type: 'h2', text: 'Qu’est-ce qu’un rappel « stop drive » Takata ?' },
+      {
+        type: 'p',
+        text: 'Certains airbags fabriqués par Takata peuvent se rompre lors de leur déclenchement et projeter des fragments. Les constructeurs rappellent les véhicules équipés pour remplacer ces airbags. Le « stop drive » est la forme la plus urgente de rappel : le constructeur demande au conducteur de ne plus utiliser la voiture jusqu’à la réparation.'
+      },
+      {
+        type: 'p',
+        text: 'Fin 2025, le ministère chargé des transports comptait encore 1,3 million de véhicules concernés par un « stop drive » en circulation, et 2,8 millions de véhicules déjà réparés depuis le début des rappels.'
+      },
+      { type: 'h2', text: 'Comment savoir si ma voiture a un airbag Takata ?' },
+      {
+        type: 'ol',
+        items: [
+          'Relevez le numéro d’identification du véhicule (VIN), qui compte 17 caractères. Il figure dans la case E de la carte grise, mais aussi sur le tableau de bord côté conducteur ou sur la plaque du constructeur.',
+          'Rendez-vous sur le site internet de la marque, dans la rubrique dédiée au rappel des airbags, et saisissez le VIN.',
+          'Si votre marque n’apparaît pas dans la liste publiée par le ministère, vous pouvez écrire au service du ministère chargé de ce rappel (adresse indiquée sur la page « Rappel airbag Takata » d’ecologie.gouv.fr), en mettant le VIN dans l’objet du message.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Faites cette vérification avant de mettre l’annonce en ligne. Un acheteur averti la fera de toute façon avec le VIN.'
+      },
+      { type: 'h2', text: 'Peut-on vendre une voiture avec airbag Takata non réparé ?' },
+      {
+        type: 'p',
+        text: 'Aucun texte ne prévoit d’interdiction de vente. Mais deux règles rendent la vente à un particulier très difficile sans réparation :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Une voiture de plus de 4 ans doit être vendue avec un procès-verbal de contrôle technique de moins de 6 mois.',
+          'Depuis le 1er janvier 2026, un airbag Takata classé « stop drive » et non remplacé entraîne une contre-visite. Elle ne peut être validée qu’après la réparation par un réparateur de la marque, et le véhicule n’a plus le droit de circuler entre-temps.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour les autres rappels Takata (sans « stop drive »), le contrôle technique mentionne l’airbag défectueux sur le procès-verbal depuis le 15 février 2025, sans empêcher sa délivrance. L’acheteur verra donc l’information et pourra vous demander la preuve de la réparation.'
+      },
+      { type: 'h2', text: 'La réparation est-elle vraiment gratuite ?' },
+      {
+        type: 'p',
+        text: 'Oui. Le remplacement des airbags est pris en charge à 100 % par le constructeur, main-d’œuvre comprise. Seule exception signalée par le ministère : les Saab, dont le constructeur a disparu ; le remplacement reste alors à la charge du propriétaire.'
+      },
+      {
+        type: 'p',
+        text: 'La réglementation encadre aussi les délais. Quand le remplacement ne peut pas être fait tout de suite, le professionnel enregistre le véhicule le jour même. Le constructeur doit ensuite proposer, sous 3 jours, un rendez-vous gratuit dans un délai de 2 mois au plus. Si le rendez-vous est fixé à plus de 15 jours pour un « stop drive », il doit fournir gratuitement un véhicule de courtoisie ou un autre moyen de transport. La réparation peut aussi se faire à domicile, ou le véhicule être transporté gratuitement.'
+      },
+      {
+        type: 'p',
+        text: 'Attention : un airbag Takata d’occasion ne peut pas être utilisé comme pièce de rechange.'
+      },
+      { type: 'h2', text: 'Vendre une voiture Takata réparée : les étapes' },
+      {
+        type: 'ol',
+        items: [
+          'Faites remplacer l’airbag et demandez l’attestation de remplacement. Elle porte le cachet et le numéro Siret du réparateur, le VIN et la liste des airbags remplacés.',
+          'Passez le contrôle technique si la voiture a plus de 4 ans : le procès-verbal doit dater de moins de 6 mois le jour de la vente.',
+          'Téléchargez le certificat de situation administrative, daté de moins de 15 jours.',
+          'Remplissez avec l’acheteur le certificat de cession (CERFA 15776) et barrez la carte grise avec la mention « Vendu le », la date et l’heure.',
+          'Déclarez la cession sur le site de l’ANTS dans les 15 jours et remettez le code de cession à l’acheteur.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Joignez l’attestation de remplacement au dossier de vente : c’est la meilleure preuve pour rassurer l’acheteur. ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli et les autres documents de vente.'
+      },
+      { type: 'h2', text: 'Et si je vends à un garage ?' },
+      {
+        type: 'p',
+        text: 'Le contrôle technique n’est pas exigé pour une vente à un professionnel de l’automobile. Un garage peut donc reprendre une voiture non réparée. Attendez-vous toutefois à ce qu’il en tienne compte dans son offre, puisqu’il devra organiser le remplacement avant de la revendre.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Est-il interdit de vendre une voiture avec airbag Takata ?' },
+      {
+        type: 'p',
+        text: 'Non. Mais sans réparation, une voiture en « stop drive » ne peut pas obtenir de contrôle technique favorable, exigé pour la vendre à un particulier si elle a plus de 4 ans.'
+      },
+      { type: 'h3', text: 'Qui paie le remplacement de l’airbag Takata ?' },
+      {
+        type: 'p',
+        text: 'Le constructeur, à 100 %. Seuls les propriétaires de Saab doivent payer eux-mêmes le remplacement.'
+      },
+      { type: 'h3', text: 'Risque-t-on une amende en roulant en « stop drive » ?' },
+      {
+        type: 'p',
+        text: 'Le ministère indique qu’aucune sanction n’est prévue pour le propriétaire au titre du rappel. En revanche, depuis 2026, la voiture n’a plus le droit de circuler après un contrôle technique soldé par une contre-visite pour cet airbag.'
+      },
+      { type: 'h3', text: 'Comment prouver à l’acheteur que l’airbag a été changé ?' },
+      {
+        type: 'p',
+        text: 'Avec l’attestation de remplacement remise par le réparateur, et un procès-verbal de contrôle technique récent sans mention d’airbag défectueux.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 9 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : ecologie.gouv.fr, page « Rappel airbag Takata » (mise à jour le 27 octobre 2026) et actualité « Contrôle technique : ce qui change pour mieux protéger les automobilistes » (8 décembre 2025) ; décret n° 2025-1180 et arrêté du 8 décembre 2025 (contre-visite) ; service-public.fr, actualité du 16 septembre 2025 sur l’arrêté du 5 septembre 2025 (délais de réparation) ; Banque des Territoires, « Airbags Takata : la contre-visite rendue obligatoire pour les véhicules non réparés » (9 décembre 2025).'
+      }
+    ]
+  },
+  {
     slug: 'controle-technique-voiture-sans-permis',
     title: 'Contrôle technique voiture sans permis : la date limite',
     description:
