@@ -78,6 +78,17 @@ const userSchema = new mongoose.Schema({
   stripeSubscriptionStatus: {
     type: String,
     trim: true
+  },
+  // Séquence d'e-mails d'accueil (services/sequenceEmails.js)
+  emails: {
+    sequence: [{
+      _id: false,
+      etape: String,
+      variante: String,
+      at: Date
+    }],
+    desabonne: { type: Boolean, default: false },
+    desabonneAt: Date
   }
 });
 
