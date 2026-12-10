@@ -55,6 +55,14 @@ services:
         value: "19"
       - key: OFFRE_DOSSIERS_GRATUITS
         value: "3"
+      # E-mails (Resend, même compte que ScreenAPI) : domaine actedevente.fr à
+      # vérifier dans Resend. Sans clé, aucun e-mail ne part (rien ne casse).
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        value: "ActeDeVente.fr <bonjour@actedevente.fr>"
+      - key: EMAILS_REPONSE
+        value: mbauto057@gmail.com
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

@@ -94,6 +94,12 @@ export const legalPages = [
             'Comme le dossier ; le lien expire au bout de 7 jours'
           ],
           [
+            'E-mails d’accueil et de conseils',
+            'E-mail, prénom, type de compte, date d’inscription, e-mails déjà reçus',
+            'Intérêt légitime (accompagnement des utilisateurs du service) ; désabonnement en un clic dans chaque e-mail',
+            'Pendant les 17 jours qui suivent l’inscription, puis plus aucun envoi'
+          ],
+          [
             'Paiement',
             'Données de facturation ; les données bancaires sont traitées uniquement par Stripe',
             'Exécution du contrat, obligations comptables',
@@ -130,6 +136,7 @@ export const legalPages = [
           'Hébergement : Render Services, Inc. (serveurs en Allemagne)',
           'Base de données : MongoDB',
           'Paiement : Stripe',
+          'Envoi des e-mails : Resend (États-Unis)',
           'Lecture automatique des pièces envoyées (carte grise, pièce d’identité, Kbis, justificatif de domicile) : Anthropic, PBC (États-Unis), via son API',
           'Connexion avec Google (facultative) : Google',
           'Statistiques de visite sans cookies : Umami Software, Inc. (données hébergées dans l’Union européenne)',
