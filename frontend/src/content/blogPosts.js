@@ -4,6 +4,143 @@
  */
 export const blogPosts = [
   {
+    slug: 'vice-cache-voiture-occasion',
+    title: 'Vice caché voiture d’occasion : droits et délais',
+    description:
+      'Vice caché sur une voiture d’occasion achetée à un particulier : les 3 conditions, le délai de 2 ans, les recours et comment se protéger quand on vend.',
+    date: '2026-12-13',
+    keywords: ['vice caché voiture occasion', 'vice caché voiture particulier', 'garantie vice caché délai', 'recours vice caché véhicule', 'vendre voiture sans garantie'],
+    content: [
+      {
+        type: 'p',
+        text: 'Un vice caché sur une voiture d’occasion permet à l’acheteur d’agir contre le vendeur, même quand la vente a eu lieu entre particuliers. Il faut que le défaut soit caché, grave et antérieur à la vente, et l’acheteur a 2 ans à partir de sa découverte pour agir. Il peut alors obtenir une baisse du prix ou l’annulation de la vente.'
+      },
+      {
+        type: 'p',
+        text: 'Voici les conditions exactes, les démarches pour l’acheteur, et les bons réflexes pour le vendeur qui veut éviter un litige.'
+      },
+      { type: 'h2', text: 'Qu’est-ce qu’un vice caché sur une voiture d’occasion ?' },
+      {
+        type: 'p',
+        text: 'La garantie des vices cachés est prévue par les articles 1641 à 1649 du Code civil. Selon service-public.fr, trois conditions doivent être réunies en même temps :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Le défaut est caché : il n’était pas visible au moment de l’achat, même en examinant normalement la voiture.',
+          'Le défaut est grave : il rend la voiture inutilisable ou réduit très fortement son usage.',
+          'Le défaut est antérieur à la vente : il existait déjà le jour de l’achat, même s’il ne s’est manifesté qu’après.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'C’est à l’acheteur de prouver ces trois points, par exemple avec des devis, des attestations ou une expertise.'
+      },
+      { type: 'h2', text: 'La garantie des vices cachés s’applique-t-elle entre particuliers ?' },
+      {
+        type: 'p',
+        text: 'Oui. La garantie couvre les biens achetés à un professionnel comme à un particulier. Un vendeur particulier n’est tenu qu’à cette garantie. Un vendeur professionnel doit en plus la garantie légale de conformité, qui protège davantage l’acheteur.'
+      },
+      {
+        type: 'p',
+        text: 'Elle ne s’applique pas aux ventes aux enchères ni aux biens vendus par un commissaire de justice.'
+      },
+      { type: 'h2', text: 'Quel est le délai pour agir contre un vice caché ?' },
+      {
+        type: 'p',
+        text: 'L’acheteur dispose de 2 ans à partir de la découverte du défaut. Ce délai joue dans la limite de 20 ans après la vente. Concrètement, si vous découvrez en mars 2027 un défaut grave sur une voiture achetée en 2026, vous avez jusqu’en mars 2029 pour agir.'
+      },
+      {
+        type: 'p',
+        text: 'Ne tardez pas pour autant : plus le temps passe, plus il est difficile de prouver que le défaut existait au moment de la vente.'
+      },
+      { type: 'h2', text: 'Que peut obtenir l’acheteur ?' },
+      {
+        type: 'p',
+        text: 'L’acheteur choisit entre deux solutions :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Garder la voiture et obtenir une réduction du prix.',
+          'Rendre la voiture et se faire rembourser le prix ainsi que les frais liés à la vente.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Des dommages et intérêts peuvent aussi être demandés devant le tribunal. Service-public.fr les mentionne notamment quand le vendeur professionnel connaissait le défaut.'
+      },
+      { type: 'h2', text: 'Comment agir en cas de vice caché : les étapes' },
+      {
+        type: 'ol',
+        items: [
+          'Rassemblez les preuves : annonce, certificat de cession, procès-verbal de contrôle technique, factures, devis de réparation.',
+          'Faites constater le défaut, si possible par une expertise amiable. Un expert agréé auprès des tribunaux peut être choisi.',
+          'Envoyez au vendeur une lettre recommandée avec accusé de réception. Indiquez si vous demandez le remboursement ou une réduction du prix, et joignez les justificatifs.',
+          'Sans accord, tentez une conciliation de justice, indépendante des deux parties, ou une médiation.',
+          'En dernier recours, saisissez le tribunal. Jusqu’à 10 000 €, c’est le tribunal de proximité ou le tribunal judiciaire ; au-delà, le tribunal judiciaire.'
+        ]
+      },
+      { type: 'h2', text: 'Voiture achetée à un garage : quelles garanties en plus ?' },
+      {
+        type: 'p',
+        text: 'Quand le vendeur est un professionnel de l’automobile, l’acheteur cumule deux protections. Il peut invoquer la garantie des vices cachés, dans les mêmes conditions qu’entre particuliers. Il bénéficie aussi de la garantie légale de conformité, prévue par le Code de la consommation. En cas de litige avec un professionnel, l’acheteur peut en plus faire un signalement sur le site Signal Conso, puis solliciter le médiateur de la consommation dont dépend le vendeur.'
+      },
+      {
+        type: 'p',
+        text: 'Côté garage, cela impose de bien informer le client sur l’état du véhicule et de conserver une trace écrite de cette information dans la facture ou le contrat de vente.'
+      },
+      { type: 'h2', text: 'Vendeur : comment se protéger d’un recours pour vice caché ?' },
+      {
+        type: 'p',
+        text: 'Le meilleur moyen d’éviter un litige est d’être transparent et de garder des traces écrites. Quelques réflexes simples :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Remettez un procès-verbal de contrôle technique récent : il est obligatoire pour une voiture de plus de 4 ans (moins de 6 mois) et il informe l’acheteur des défauts constatés.',
+          'Signalez par écrit les défauts que vous connaissez, dans l’annonce et dans le contrat ou l’attestation de vente. L’acheteur ne pourra pas dire qu’il ignorait un défaut annoncé par écrit.',
+          'Conservez les factures d’entretien et de réparation, et remettez-en une copie à l’acheteur.',
+          'Proposez à l’acheteur un essai et une inspection, par lui-même ou par un garagiste.',
+          'Rédigez un certificat de cession complet (CERFA 15776) avec la date, l’heure et le kilométrage.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli, ainsi qu’un contrat de vente ou une attestation de vente où vous pouvez indiquer l’état du véhicule.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Que faire si le vendeur ne répond pas à ma lettre ?' },
+      {
+        type: 'p',
+        text: 'Tentez une conciliation de justice ou une médiation. Si rien n’aboutit, vous pouvez saisir le tribunal, avec vos preuves et, si possible, un rapport d’expertise.'
+      },
+      { type: 'h3', text: 'Une panne survenue après l’achat est-elle un vice caché ?' },
+      {
+        type: 'p',
+        text: 'Pas forcément. Il faut prouver que le défaut existait déjà avant la vente et qu’il est grave.'
+      },
+      { type: 'h3', text: 'Combien de temps pour agir après l’achat d’une voiture ?' },
+      {
+        type: 'p',
+        text: '2 ans à partir du jour où le défaut est découvert, dans la limite de 20 ans après la vente.'
+      },
+      { type: 'h3', text: 'Le contrôle technique protège-t-il le vendeur ?' },
+      {
+        type: 'p',
+        text: 'Il aide, car les défauts qu’il mentionne sont portés à la connaissance de l’acheteur. Mais il ne couvre pas tout : un défaut non contrôlé ou non visible peut rester un vice caché.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 13 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : service-public.fr, fiche « Garantie légale des vices cachés » (vérifiée le 25 novembre 2025) ; Code civil, articles 1641 à 1649 ; service-public.fr, fiches sur la vente d’un véhicule d’occasion et le contrôle technique.'
+      }
+    ]
+  },
+  {
     slug: 'vendre-voiture-airbag-takata',
     title: 'Vendre une voiture avec airbag Takata : les règles',
     description:
