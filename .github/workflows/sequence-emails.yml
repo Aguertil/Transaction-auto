@@ -1,0 +1,49 @@
+# Séquence d'e-mails d'accueil d'ActeDeVente.fr : un passage par jour à 10 h (heure de Paris en hiver).
+# Gratuit : GitHub Actions appelle l'API, qui choisit et envoie les e-mails du jour (Resend).
+# Aucun secret à créer : l'API vérifie le jeton OIDC signé par GitHub
+# (ce dépôt, branche main, déclenché par le planning ou à la main).
+name: Séquence d'e-mails
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Simulation (rien n''est envoyé)'
+        type: boolean
+        default: false
+      test:
+        description: 'Adresse admin qui reçoit toute la séquence en test (laisser vide sinon)'
+        type: string
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Envoyer les e-mails du jour
+        env:
+          DRY: ${{ inputs.dry && '1' || '' }}
+          TEST: ${{ inputs.test }}
+        run: |
+          QUERY=""
+          if [ -n "$TEST" ]; then QUERY="?test=$(jq -rn --arg v "$TEST" '$v|@uri')";
+          elif [ -n "$DRY" ]; then QUERY="?dry=1"; fi
+          # L'API gratuite de Render peut dormir : plusieurs essais, avec un jeton neuf à chaque fois
+          for attempt in 1 2 3 4; do
+            TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=actedevente-sequence-emails" | jq -r .value)
+            if curl --fail-with-body -sS --max-time 240 -X POST \
+                 "https://api.actedevente.fr/api/cron/sequence-emails${QUERY}" \
+                 -H "Authorization: Bearer ${TOKEN}"; then
+              echo; exit 0
+            fi
+            echo "Essai ${attempt} raté, nouvel essai dans 30 s"; sleep 30
+          done
+          exit 1

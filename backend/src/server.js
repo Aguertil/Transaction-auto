@@ -16,6 +16,7 @@ import billingRoutes from './routes/billing.js';
 import ocrRoutes from './routes/ocr.js';
 import dossierRoutes from './routes/dossiers.js';
 import depotRoutes from './routes/depot.js';
+import { cronRouter, emailsRouter } from './routes/emails.js';
 import { handleStripeWebhook } from './services/stripeBilling.js';
 
 // Import de la base de données
@@ -118,6 +119,10 @@ app.use('/api/ocr', ocrLimiter, ocrRoutes);
 
 // Routes d'administration
 app.use('/api/admin', adminRoutes);
+
+// Séquence d'e-mails d'accueil (passage quotidien) et désabonnement
+app.use('/api/cron', cronRouter);
+app.use('/api/emails', depotLimiter, emailsRouter);
 
 // Gestion des erreurs
 app.use((err, req, res, next) => {

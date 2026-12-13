@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../config/jwt.js';
 import { getFrontendBaseUrl } from '../config/frontend.js';
 import '../config/passport.js'; // Configuration Passport
+import { envoyerBienvenue } from '../services/sequenceEmails.js';
 
 const router = express.Router();
 
@@ -57,6 +58,7 @@ function setupGoogleOAuth() {
           lastLogin: new Date()
         });
         await user.save();
+        envoyerBienvenue(user); // sans attendre : l'e-mail ne doit pas ralentir la connexion
         return done(null, user);
       } catch (error) {
         console.error('Erreur stratégie Google:', error);
@@ -126,6 +128,7 @@ router.post('/register', async (req, res) => {
     });
 
     await user.save();
+    envoyerBienvenue(user); // sans attendre : l'e-mail ne doit pas ralentir l'inscription
 
     const token = generateToken(user._id);
 
