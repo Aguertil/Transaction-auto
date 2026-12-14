@@ -4,6 +4,127 @@
  */
 export const blogPosts = [
   {
+    slug: 'controle-technique-annuel-10-ans',
+    title: 'Contrôle technique annuel des +10 ans : l’UE renonce',
+    description:
+      'Contrôle technique annuel pour les voitures de plus de 10 ans : abandonné par l’UE le 2 décembre 2026. Ce qui change vraiment : kilométrage, carte grise.',
+    date: '2026-12-14',
+    keywords: ['contrôle technique annuel 10 ans', 'réforme contrôle technique europe', 'contrôle technique 2027', 'fraude compteur kilométrique', 'carte grise numérique europe'],
+    content: [
+      {
+        type: 'p',
+        text: 'Le contrôle technique annuel pour les voitures de plus de 10 ans n’aura pas lieu. Le 2 décembre 2026, le Parlement européen et les États membres se sont accordés sur une révision des règles européennes du contrôle technique qui maintient le rythme actuel : un contrôle tous les deux ans pour les voitures et camionnettes de plus de quatre ans. L’accord renforce en revanche la lutte contre la fraude au compteur et prépare la carte grise numérique.'
+      },
+      {
+        type: 'p',
+        text: 'Voici ce qui a été décidé, ce qui ne change pas en France pour l’instant, et ce que cela signifie pour ceux qui achètent ou vendent une voiture d’occasion.'
+      },
+      { type: 'h2', text: 'Le contrôle technique devient-il annuel pour les voitures de plus de 10 ans ?' },
+      {
+        type: 'p',
+        text: 'Non. La Commission européenne avait proposé en avril 2025 de rendre le contrôle annuel pour les voitures et camionnettes de plus de 10 ans. Les ministres des États membres avaient écarté cette idée dans leur position de décembre 2025, et l’accord final ne la reprend pas.'
+      },
+      {
+        type: 'p',
+        text: 'Selon le communiqué du Parlement européen, la fréquence actuelle est conservée : une fois tous les deux ans pour les voitures et camionnettes de plus de quatre ans. Chaque pays garde la possibilité d’imposer des contrôles plus fréquents pour des raisons de sécurité routière. Les autorités pourront aussi exiger un contrôle hors calendrier après un accident grave.'
+      },
+      { type: 'h2', text: 'Qu’est-ce qui change contre la fraude au compteur ?' },
+      {
+        type: 'p',
+        text: 'C’est le volet le plus utile pour le marché de l’occasion. L’accord prévoit que :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'le kilométrage relevé lors des contrôles techniques des voitures et camionnettes soit enregistré dans des bases ou registres nationaux ;',
+          'les États multiplient les occasions d’enregistrer le kilométrage entre deux contrôles, pour réduire les intervalles sans relevé ;',
+          'l’acheteur d’une voiture d’occasion puisse demander l’historique du kilométrage par une procédure simple et à un coût raisonnable.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour un acheteur, ce sera un moyen supplémentaire de repérer un compteur trafiqué. Pour un vendeur honnête, un historique propre deviendra un argument de vente.'
+      },
+      { type: 'h2', text: 'Peut-on faire son contrôle technique dans un autre pays ?' },
+      {
+        type: 'p',
+        text: 'L’accord crée un certificat européen temporaire de contrôle technique pour les voitures et camionnettes immatriculées dans un autre État membre. Il sera valable six mois. Pendant ce délai, le propriétaire devra quand même faire le contrôle dans le pays où la voiture est immatriculée. Ce certificat dépanne, par exemple, un conducteur qui vit temporairement à l’étranger, mais il ne remplace pas le contrôle national.'
+      },
+      { type: 'h2', text: 'La carte grise devient-elle numérique dans toute l’Europe ?' },
+      {
+        type: 'p',
+        text: 'L’accord prévoit qu’un certificat d’immatriculation sur téléphone devienne le format par défaut dans les quatre ans suivant l’entrée en vigueur des nouvelles règles. Un format papier ou carte restera possible, sans frais disproportionnés. Les États échangeront aussi par voie électronique les données d’identification et de statut des véhicules, ce qui facilitera les vérifications avant de réimmatriculer une voiture venue d’un autre pays.'
+      },
+      { type: 'h2', text: 'Que vérifiera le contrôle technique de demain ?' },
+      {
+        type: 'p',
+        text: 'Le contenu du contrôle s’adapte aux voitures récentes. Le communiqué du Parlement européen cite :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'les aides à la conduite, comme le régulateur de vitesse adaptatif ou le freinage d’urgence ;',
+          'les systèmes et composants des voitures électriques et hybrides rechargeables ;',
+          'de nouvelles méthodes de mesure des émissions (oxydes d’azote et nombre de particules), avec des délais de mise en place plus longs.'
+        ]
+      },
+      { type: 'h2', text: 'Et pour les motos, camions et bus ?' },
+      {
+        type: 'p',
+        text: 'Pour les motos, chaque État pourra choisir entre un contrôle technique périodique et des contrôles sur la route. En France, les deux-roues motorisés sont déjà soumis à un contrôle technique périodique. Pour les poids lourds et les autocars, 5 % de ces véhicules devront être contrôlés sur la route chaque année dans chaque pays, avec notamment une vérification visuelle de l’arrimage du chargement.'
+      },
+      {
+        type: 'p',
+        text: 'Le Parlement européen avait adopté sa position de négociation en mai 2026, par 369 voix pour, 126 contre et 84 abstentions.'
+      },
+      { type: 'h2', text: 'Quand ces règles s’appliqueront-elles en France ?' },
+      {
+        type: 'p',
+        text: 'Pas tout de suite. Les étapes restantes sont les suivantes :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Adoption formelle du texte par le Parlement européen et par le Conseil.',
+          'Entrée en vigueur au niveau européen.',
+          'Transposition dans le droit français, pour laquelle les États disposeront de trois ans.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'En attendant, les règles françaises actuelles restent valables : premier contrôle dans les six mois avant le quatrième anniversaire de la voiture, puis tous les deux ans. Pour vendre une voiture de plus de quatre ans à un particulier, le procès-verbal doit dater de moins de six mois.'
+      },
+      {
+        type: 'p',
+        text: 'Lors de la vente, notez toujours le kilométrage exact sur le certificat de cession. ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli et les autres documents de vente.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Ma voiture de 12 ans devra-t-elle passer le contrôle tous les ans ?' },
+      {
+        type: 'p',
+        text: 'Non. L’accord européen conserve le contrôle tous les deux ans. La France pourrait en théorie imposer un rythme plus fréquent, mais aucune mesure en ce sens n’est annoncée.'
+      },
+      { type: 'h3', text: 'Quand pourra-t-on consulter l’historique du kilométrage ?' },
+      {
+        type: 'p',
+        text: 'Après l’adoption formelle des textes puis leur transposition dans chaque pays, qui peut prendre jusqu’à trois ans. Aucune date d’application n’est encore fixée.'
+      },
+      { type: 'h3', text: 'La carte grise papier va-t-elle disparaître ?' },
+      {
+        type: 'p',
+        text: 'Non. Le format numérique deviendra la norme à terme, mais un format papier ou carte restera disponible.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 14 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : Parlement européen, communiqué « Road safety: deal to revise the technical inspections rules for vehicles » (2 décembre 2026), procédure 2025/0097(COD) ; Conseil de l’Union européenne, communiqué du 2 décembre 2026 sur le « paquet contrôle technique » (relayé par Lovguiden) ; Connexion France, « EU set to adopt new vehicle inspection rules » (6 décembre 2026) ; service-public.fr, fiches sur le contrôle technique et la vente d’un véhicule d’occasion.'
+      }
+    ]
+  },
+  {
     slug: 'vice-cache-voiture-occasion',
     title: 'Vice caché voiture d’occasion : droits et délais',
     description:
