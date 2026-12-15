@@ -178,6 +178,12 @@ services:
         source: /blog/vendre-voiture-airbag-takata
         destination: /blog/vendre-voiture-airbag-takata/index.html
       - type: rewrite
+        source: /blog/vice-cache-voiture-occasion
+        destination: /blog/vice-cache-voiture-occasion/index.html
+      - type: rewrite
+        source: /blog/controle-technique-annuel-10-ans
+        destination: /blog/controle-technique-annuel-10-ans/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite

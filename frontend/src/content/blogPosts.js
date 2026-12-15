@@ -4,6 +4,264 @@
  */
 export const blogPosts = [
   {
+    slug: 'controle-technique-annuel-10-ans',
+    title: 'Contrôle technique annuel des +10 ans : l’UE renonce',
+    description:
+      'Contrôle technique annuel pour les voitures de plus de 10 ans : abandonné par l’UE le 2 décembre 2026. Ce qui change vraiment : kilométrage, carte grise.',
+    date: '2026-12-14',
+    keywords: ['contrôle technique annuel 10 ans', 'réforme contrôle technique europe', 'contrôle technique 2027', 'fraude compteur kilométrique', 'carte grise numérique europe'],
+    content: [
+      {
+        type: 'p',
+        text: 'Le contrôle technique annuel pour les voitures de plus de 10 ans n’aura pas lieu. Le 2 décembre 2026, le Parlement européen et les États membres se sont accordés sur une révision des règles européennes du contrôle technique qui maintient le rythme actuel : un contrôle tous les deux ans pour les voitures et camionnettes de plus de quatre ans. L’accord renforce en revanche la lutte contre la fraude au compteur et prépare la carte grise numérique.'
+      },
+      {
+        type: 'p',
+        text: 'Voici ce qui a été décidé, ce qui ne change pas en France pour l’instant, et ce que cela signifie pour ceux qui achètent ou vendent une voiture d’occasion.'
+      },
+      { type: 'h2', text: 'Le contrôle technique devient-il annuel pour les voitures de plus de 10 ans ?' },
+      {
+        type: 'p',
+        text: 'Non. La Commission européenne avait proposé en avril 2025 de rendre le contrôle annuel pour les voitures et camionnettes de plus de 10 ans. Les ministres des États membres avaient écarté cette idée dans leur position de décembre 2025, et l’accord final ne la reprend pas.'
+      },
+      {
+        type: 'p',
+        text: 'Selon le communiqué du Parlement européen, la fréquence actuelle est conservée : une fois tous les deux ans pour les voitures et camionnettes de plus de quatre ans. Chaque pays garde la possibilité d’imposer des contrôles plus fréquents pour des raisons de sécurité routière. Les autorités pourront aussi exiger un contrôle hors calendrier après un accident grave.'
+      },
+      { type: 'h2', text: 'Qu’est-ce qui change contre la fraude au compteur ?' },
+      {
+        type: 'p',
+        text: 'C’est le volet le plus utile pour le marché de l’occasion. L’accord prévoit que :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'le kilométrage relevé lors des contrôles techniques des voitures et camionnettes soit enregistré dans des bases ou registres nationaux ;',
+          'les États multiplient les occasions d’enregistrer le kilométrage entre deux contrôles, pour réduire les intervalles sans relevé ;',
+          'l’acheteur d’une voiture d’occasion puisse demander l’historique du kilométrage par une procédure simple et à un coût raisonnable.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour un acheteur, ce sera un moyen supplémentaire de repérer un compteur trafiqué. Pour un vendeur honnête, un historique propre deviendra un argument de vente.'
+      },
+      { type: 'h2', text: 'Peut-on faire son contrôle technique dans un autre pays ?' },
+      {
+        type: 'p',
+        text: 'L’accord crée un certificat européen temporaire de contrôle technique pour les voitures et camionnettes immatriculées dans un autre État membre. Il sera valable six mois. Pendant ce délai, le propriétaire devra quand même faire le contrôle dans le pays où la voiture est immatriculée. Ce certificat dépanne, par exemple, un conducteur qui vit temporairement à l’étranger, mais il ne remplace pas le contrôle national.'
+      },
+      { type: 'h2', text: 'La carte grise devient-elle numérique dans toute l’Europe ?' },
+      {
+        type: 'p',
+        text: 'L’accord prévoit qu’un certificat d’immatriculation sur téléphone devienne le format par défaut dans les quatre ans suivant l’entrée en vigueur des nouvelles règles. Un format papier ou carte restera possible, sans frais disproportionnés. Les États échangeront aussi par voie électronique les données d’identification et de statut des véhicules, ce qui facilitera les vérifications avant de réimmatriculer une voiture venue d’un autre pays.'
+      },
+      { type: 'h2', text: 'Que vérifiera le contrôle technique de demain ?' },
+      {
+        type: 'p',
+        text: 'Le contenu du contrôle s’adapte aux voitures récentes. Le communiqué du Parlement européen cite :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'les aides à la conduite, comme le régulateur de vitesse adaptatif ou le freinage d’urgence ;',
+          'les systèmes et composants des voitures électriques et hybrides rechargeables ;',
+          'de nouvelles méthodes de mesure des émissions (oxydes d’azote et nombre de particules), avec des délais de mise en place plus longs.'
+        ]
+      },
+      { type: 'h2', text: 'Et pour les motos, camions et bus ?' },
+      {
+        type: 'p',
+        text: 'Pour les motos, chaque État pourra choisir entre un contrôle technique périodique et des contrôles sur la route. En France, les deux-roues motorisés sont déjà soumis à un contrôle technique périodique. Pour les poids lourds et les autocars, 5 % de ces véhicules devront être contrôlés sur la route chaque année dans chaque pays, avec notamment une vérification visuelle de l’arrimage du chargement.'
+      },
+      {
+        type: 'p',
+        text: 'Le Parlement européen avait adopté sa position de négociation en mai 2026, par 369 voix pour, 126 contre et 84 abstentions.'
+      },
+      { type: 'h2', text: 'Quand ces règles s’appliqueront-elles en France ?' },
+      {
+        type: 'p',
+        text: 'Pas tout de suite. Les étapes restantes sont les suivantes :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Adoption formelle du texte par le Parlement européen et par le Conseil.',
+          'Entrée en vigueur au niveau européen.',
+          'Transposition dans le droit français, pour laquelle les États disposeront de trois ans.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'En attendant, les règles françaises actuelles restent valables : premier contrôle dans les six mois avant le quatrième anniversaire de la voiture, puis tous les deux ans. Pour vendre une voiture de plus de quatre ans à un particulier, le procès-verbal doit dater de moins de six mois.'
+      },
+      {
+        type: 'p',
+        text: 'Lors de la vente, notez toujours le kilométrage exact sur le certificat de cession. ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli et les autres documents de vente.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Ma voiture de 12 ans devra-t-elle passer le contrôle tous les ans ?' },
+      {
+        type: 'p',
+        text: 'Non. L’accord européen conserve le contrôle tous les deux ans. La France pourrait en théorie imposer un rythme plus fréquent, mais aucune mesure en ce sens n’est annoncée.'
+      },
+      { type: 'h3', text: 'Quand pourra-t-on consulter l’historique du kilométrage ?' },
+      {
+        type: 'p',
+        text: 'Après l’adoption formelle des textes puis leur transposition dans chaque pays, qui peut prendre jusqu’à trois ans. Aucune date d’application n’est encore fixée.'
+      },
+      { type: 'h3', text: 'La carte grise papier va-t-elle disparaître ?' },
+      {
+        type: 'p',
+        text: 'Non. Le format numérique deviendra la norme à terme, mais un format papier ou carte restera disponible.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 14 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : Parlement européen, communiqué « Road safety: deal to revise the technical inspections rules for vehicles » (2 décembre 2026), procédure 2025/0097(COD) ; Conseil de l’Union européenne, communiqué du 2 décembre 2026 sur le « paquet contrôle technique » (relayé par Lovguiden) ; Connexion France, « EU set to adopt new vehicle inspection rules » (6 décembre 2026) ; service-public.fr, fiches sur le contrôle technique et la vente d’un véhicule d’occasion.'
+      }
+    ]
+  },
+  {
+    slug: 'vice-cache-voiture-occasion',
+    title: 'Vice caché voiture d’occasion : droits et délais',
+    description:
+      'Vice caché sur une voiture d’occasion achetée à un particulier : les 3 conditions, le délai de 2 ans, les recours et comment se protéger quand on vend.',
+    date: '2026-12-13',
+    keywords: ['vice caché voiture occasion', 'vice caché voiture particulier', 'garantie vice caché délai', 'recours vice caché véhicule', 'vendre voiture sans garantie'],
+    content: [
+      {
+        type: 'p',
+        text: 'Un vice caché sur une voiture d’occasion permet à l’acheteur d’agir contre le vendeur, même quand la vente a eu lieu entre particuliers. Il faut que le défaut soit caché, grave et antérieur à la vente, et l’acheteur a 2 ans à partir de sa découverte pour agir. Il peut alors obtenir une baisse du prix ou l’annulation de la vente.'
+      },
+      {
+        type: 'p',
+        text: 'Voici les conditions exactes, les démarches pour l’acheteur, et les bons réflexes pour le vendeur qui veut éviter un litige.'
+      },
+      { type: 'h2', text: 'Qu’est-ce qu’un vice caché sur une voiture d’occasion ?' },
+      {
+        type: 'p',
+        text: 'La garantie des vices cachés est prévue par les articles 1641 à 1649 du Code civil. Selon service-public.fr, trois conditions doivent être réunies en même temps :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Le défaut est caché : il n’était pas visible au moment de l’achat, même en examinant normalement la voiture.',
+          'Le défaut est grave : il rend la voiture inutilisable ou réduit très fortement son usage.',
+          'Le défaut est antérieur à la vente : il existait déjà le jour de l’achat, même s’il ne s’est manifesté qu’après.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'C’est à l’acheteur de prouver ces trois points, par exemple avec des devis, des attestations ou une expertise.'
+      },
+      { type: 'h2', text: 'La garantie des vices cachés s’applique-t-elle entre particuliers ?' },
+      {
+        type: 'p',
+        text: 'Oui. La garantie couvre les biens achetés à un professionnel comme à un particulier. Un vendeur particulier n’est tenu qu’à cette garantie. Un vendeur professionnel doit en plus la garantie légale de conformité, qui protège davantage l’acheteur.'
+      },
+      {
+        type: 'p',
+        text: 'Elle ne s’applique pas aux ventes aux enchères ni aux biens vendus par un commissaire de justice.'
+      },
+      { type: 'h2', text: 'Quel est le délai pour agir contre un vice caché ?' },
+      {
+        type: 'p',
+        text: 'L’acheteur dispose de 2 ans à partir de la découverte du défaut. Ce délai joue dans la limite de 20 ans après la vente. Concrètement, si vous découvrez en mars 2027 un défaut grave sur une voiture achetée en 2026, vous avez jusqu’en mars 2029 pour agir.'
+      },
+      {
+        type: 'p',
+        text: 'Ne tardez pas pour autant : plus le temps passe, plus il est difficile de prouver que le défaut existait au moment de la vente.'
+      },
+      { type: 'h2', text: 'Que peut obtenir l’acheteur ?' },
+      {
+        type: 'p',
+        text: 'L’acheteur choisit entre deux solutions :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Garder la voiture et obtenir une réduction du prix.',
+          'Rendre la voiture et se faire rembourser le prix ainsi que les frais liés à la vente.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Des dommages et intérêts peuvent aussi être demandés devant le tribunal. Service-public.fr les mentionne notamment quand le vendeur professionnel connaissait le défaut.'
+      },
+      { type: 'h2', text: 'Comment agir en cas de vice caché : les étapes' },
+      {
+        type: 'ol',
+        items: [
+          'Rassemblez les preuves : annonce, certificat de cession, procès-verbal de contrôle technique, factures, devis de réparation.',
+          'Faites constater le défaut, si possible par une expertise amiable. Un expert agréé auprès des tribunaux peut être choisi.',
+          'Envoyez au vendeur une lettre recommandée avec accusé de réception. Indiquez si vous demandez le remboursement ou une réduction du prix, et joignez les justificatifs.',
+          'Sans accord, tentez une conciliation de justice, indépendante des deux parties, ou une médiation.',
+          'En dernier recours, saisissez le tribunal. Jusqu’à 10 000 €, c’est le tribunal de proximité ou le tribunal judiciaire ; au-delà, le tribunal judiciaire.'
+        ]
+      },
+      { type: 'h2', text: 'Voiture achetée à un garage : quelles garanties en plus ?' },
+      {
+        type: 'p',
+        text: 'Quand le vendeur est un professionnel de l’automobile, l’acheteur cumule deux protections. Il peut invoquer la garantie des vices cachés, dans les mêmes conditions qu’entre particuliers. Il bénéficie aussi de la garantie légale de conformité, prévue par le Code de la consommation. En cas de litige avec un professionnel, l’acheteur peut en plus faire un signalement sur le site Signal Conso, puis solliciter le médiateur de la consommation dont dépend le vendeur.'
+      },
+      {
+        type: 'p',
+        text: 'Côté garage, cela impose de bien informer le client sur l’état du véhicule et de conserver une trace écrite de cette information dans la facture ou le contrat de vente.'
+      },
+      { type: 'h2', text: 'Vendeur : comment se protéger d’un recours pour vice caché ?' },
+      {
+        type: 'p',
+        text: 'Le meilleur moyen d’éviter un litige est d’être transparent et de garder des traces écrites. Quelques réflexes simples :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Remettez un procès-verbal de contrôle technique récent : il est obligatoire pour une voiture de plus de 4 ans (moins de 6 mois) et il informe l’acheteur des défauts constatés.',
+          'Signalez par écrit les défauts que vous connaissez, dans l’annonce et dans le contrat ou l’attestation de vente. L’acheteur ne pourra pas dire qu’il ignorait un défaut annoncé par écrit.',
+          'Conservez les factures d’entretien et de réparation, et remettez-en une copie à l’acheteur.',
+          'Proposez à l’acheteur un essai et une inspection, par lui-même ou par un garagiste.',
+          'Rédigez un certificat de cession complet (CERFA 15776) avec la date, l’heure et le kilométrage.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli, ainsi qu’un contrat de vente ou une attestation de vente où vous pouvez indiquer l’état du véhicule.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Que faire si le vendeur ne répond pas à ma lettre ?' },
+      {
+        type: 'p',
+        text: 'Tentez une conciliation de justice ou une médiation. Si rien n’aboutit, vous pouvez saisir le tribunal, avec vos preuves et, si possible, un rapport d’expertise.'
+      },
+      { type: 'h3', text: 'Une panne survenue après l’achat est-elle un vice caché ?' },
+      {
+        type: 'p',
+        text: 'Pas forcément. Il faut prouver que le défaut existait déjà avant la vente et qu’il est grave.'
+      },
+      { type: 'h3', text: 'Combien de temps pour agir après l’achat d’une voiture ?' },
+      {
+        type: 'p',
+        text: '2 ans à partir du jour où le défaut est découvert, dans la limite de 20 ans après la vente.'
+      },
+      { type: 'h3', text: 'Le contrôle technique protège-t-il le vendeur ?' },
+      {
+        type: 'p',
+        text: 'Il aide, car les défauts qu’il mentionne sont portés à la connaissance de l’acheteur. Mais il ne couvre pas tout : un défaut non contrôlé ou non visible peut rester un vice caché.'
+      },
+      {
+        type: 'p',
+        text: 'Article mis à jour le 13 décembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Sources : service-public.fr, fiche « Garantie légale des vices cachés » (vérifiée le 25 novembre 2025) ; Code civil, articles 1641 à 1649 ; service-public.fr, fiches sur la vente d’un véhicule d’occasion et le contrôle technique.'
+      }
+    ]
+  },
+  {
     slug: 'vendre-voiture-airbag-takata',
     title: 'Vendre une voiture avec airbag Takata : les règles',
     description:
