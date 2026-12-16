@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#071820" />
     <meta name="google-site-verification" content="0SnJiZdubze2KVDIT5Icg4xBSqm_0lUutarPTugehpw" />
     <!--app-head-->
+    <!-- Exclure ses propres visites des statistiques : ouvrir le site une fois avec ?moi=1 sur chaque navigateur (?moi=0 pour annuler) -->
+    <script>(function(){try{var m=new URLSearchParams(location.search).get('moi');if(m==='1')localStorage.setItem('umami.disabled','1');if(m==='0')localStorage.removeItem('umami.disabled');}catch(e){}})();</script>
     <!-- Statistiques de visite sans cookies (Umami, hébergé dans l’UE) -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="f6601ce2-a337-41fd-a5dc-d750e0adbc3b" data-domains="www.actedevente.fr,actedevente.fr"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

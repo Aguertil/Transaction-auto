@@ -41,6 +41,12 @@ export function setConsent(value) {
 export function initAnalytics() {
   if (typeof window === 'undefined') return;
   if (getConsent() !== 'granted') return;
+  // Visites du gérant exclues (voir ?moi=1 dans index.html)
+  try {
+    if (window.localStorage.getItem('umami.disabled')) return;
+  } catch {
+    /* stockage indisponible */
+  }
   const GA_ID = getGaId();
   if (!GA_ID) {
     if (import.meta.env.DEV) {

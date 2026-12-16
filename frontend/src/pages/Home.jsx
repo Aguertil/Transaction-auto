@@ -26,9 +26,9 @@ export default function Home() {
   const { user } = useAuth();
 
   usePageMeta({
-    title: 'ActeDeVente.fr — CERFA 15776 & actes de vente auto en ligne',
+    title: 'Acte de vente voiture en ligne : CERFA 15776 gratuit | ActeDeVente.fr',
     description:
-      'Générez en ligne votre certificat de cession CERFA 15776, mandat, facture et contrat de vente véhicule. Gratuit pour démarrer — pro ou particulier.',
+      'Remplissez votre acte de vente de véhicule en quelques minutes : certificat de cession CERFA 15776 gratuit et sans inscription, facture, contrat et mandat en PDF. Pro ou particulier.',
     path: '/'
   });
 
