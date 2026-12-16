@@ -4,6 +4,147 @@
  */
 export const blogPosts = [
   {
+    slug: 'prix-carte-grise-2027',
+    title: 'Prix carte grise 2027 : ce qui change au 1er janvier',
+    description:
+      'Prix carte grise 2027 : 71,95 € le cheval fiscal en Île-de-France au 1er janvier, tarifs des autres régions, calcul et conseils pour vendre ou acheter.',
+    date: '2026-12-16',
+    keywords: ['prix carte grise 2027', 'cheval fiscal 2027', 'carte grise île-de-france 2027', 'tarif carte grise par région', 'calcul prix carte grise'],
+    content: [
+      {
+        type: 'p',
+        text: 'Le prix de la carte grise en 2027 augmente surtout en Île-de-France : à partir du 1er janvier 2027, le cheval fiscal y coûtera 71,95 € contre 68,95 € en 2026. Dans les autres régions, aucun nouveau tarif n’entre en vigueur au 1er janvier à ce stade, et une hausse votée en décembre ne pourrait pas s’appliquer avant le 1er février.'
+      },
+      {
+        type: 'p',
+        text: 'Voici comment se calcule le prix d’une carte grise, ce qui change en 2027, et ce que cela implique si vous vendez ou achetez une voiture d’occasion en fin d’année.'
+      },
+      { type: 'h2', text: 'Quel est le prix de la carte grise en 2027 en Île-de-France ?' },
+      {
+        type: 'p',
+        text: 'En Île-de-France, le tarif du cheval fiscal réunit deux montants : la taxe régionale, fixée par le conseil régional, et une majoration propre à la région, créée par la loi de finances pour 2026 pour financer les transports franciliens.'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Taxe régionale : 54,95 € par cheval fiscal en 2026, puis 59,95 € à partir du 1er janvier 2027. Ce nouveau tarif a été voté par le conseil régional le 12 novembre 2026 (délibération CR 2026-075).',
+          'Majoration francilienne : 14 € par cheval fiscal depuis le 1er mars 2026, ramenée à 12 € en 2027.',
+          'Total : 68,95 € par cheval fiscal en 2026, 71,95 € en 2027, soit 3 € de plus par cheval.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour une voiture de 5 chevaux fiscaux, la hausse représente 15 € sur la carte grise. Pour une voiture de 7 chevaux, elle atteint 21 €.'
+      },
+      { type: 'h2', text: 'Comment est calculé le prix d’une carte grise ?' },
+      {
+        type: 'p',
+        text: 'Pour une voiture particulière d’occasion, le prix de la carte grise se compose principalement de trois éléments :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'La taxe régionale : le tarif du cheval fiscal de votre région multiplié par la puissance fiscale du véhicule (case P.6 de la carte grise).',
+          'La taxe fixe de 11 €.',
+          'La redevance d’acheminement du titre à domicile de 2,76 €.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'S’y ajoute, pour les véhicules les plus polluants, la taxe sur les émissions de CO2 (le malus), qui peut aussi concerner certaines voitures d’occasion importées. La région retenue est celle du domicile habituel du titulaire de la nouvelle carte grise, et non celle du vendeur.'
+      },
+      {
+        type: 'p',
+        text: 'Exemple en Île-de-France pour une voiture de 5 chevaux de moins de 10 ans, hors malus : 5 × 68,95 + 11 + 2,76 = 358,51 € en 2026, et 5 × 71,95 + 11 + 2,76 = 373,51 € en 2027.'
+      },
+      {
+        type: 'p',
+        text: 'Bon à savoir : pour une voiture dont la première immatriculation date d’au moins dix ans, le tarif régional est réduit de moitié.'
+      },
+      { type: 'h2', text: 'Quels sont les tarifs du cheval fiscal par région ?' },
+      {
+        type: 'p',
+        text: 'La loi plafonne le tarif régional à 60 € par cheval fiscal. La majoration francilienne s’ajoute en dehors de ce plafond. Voici les tarifs 2026 publiés par Service-Public, qui restent ceux en vigueur au 1er janvier 2027 hors Île-de-France :'
+      },
+      {
+        type: 'ul',
+        items: [
+          '60 € : Bourgogne-Franche-Comté, Bretagne, Centre-Val de Loire, Grand Est, Normandie, Provence-Alpes-Côte d’Azur, La Réunion.',
+          '59,50 € : Occitanie.',
+          '58 € : Nouvelle-Aquitaine.',
+          '53 € : Corse, Martinique.',
+          '51 € : Pays de la Loire.',
+          '43 € : Auvergne-Rhône-Alpes, Hauts-de-France.',
+          '42,50 € : Guyane.',
+          '41 € : Guadeloupe.',
+          '30 € : Mayotte.',
+          '68,95 € en 2026 puis 71,95 € en 2027 : Île-de-France (majoration comprise).'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Une région qui change son tarif par délibération ne peut pas l’appliquer immédiatement : le nouveau tarif prend effet au plus tôt le premier jour du deuxième mois qui suit le moment où la délibération devient exécutoire. Une hausse votée en décembre 2026 ne s’appliquerait donc pas avant le 1er février 2027.'
+      },
+      { type: 'h2', text: 'Faut-il faire sa carte grise avant le 1er janvier 2027 ?' },
+      {
+        type: 'p',
+        text: 'Si vous habitez en Île-de-France et venez d’acheter une voiture, faire la démarche rapidement peut vous faire économiser quelques euros. La taxe régionale devient due à la délivrance du certificat d’immatriculation. Mieux vaut donc que la demande soit complète et validée avant le 1er janvier, sans attendre les derniers jours de décembre.'
+      },
+      {
+        type: 'p',
+        text: 'Dans tous les cas, l’acheteur dispose d’un mois après la vente pour mettre la carte grise à son nom. Le gain lié au tarif 2026 ne justifie pas de bâcler le dossier : une demande incomplète risque d’être retardée au-delà du 1er janvier.'
+      },
+      { type: 'h2', text: 'Vendeur : que faire pour que l’acheteur paie sa carte grise au bon prix ?' },
+      {
+        type: 'p',
+        text: 'C’est l’acheteur qui paie la carte grise, mais il ne peut faire sa demande que si le vendeur lui remet tous les documents. Pour une vente en fin d’année, quelques réflexes évitent les retards :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Préparez le certificat de cession (CERFA 15776) en deux exemplaires, signés par vous et par l’acheteur, avec la date et l’heure de la vente.',
+          'Remettez la carte grise barrée avec la mention « vendu le » suivie de la date et de votre signature.',
+          'Fournissez le procès-verbal de contrôle technique de moins de six mois pour une voiture de plus de quatre ans.',
+          'Déclarez la cession en ligne dans les 15 jours et transmettez le code de cession à l’acheteur : il en a besoin pour faire sa carte grise.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli ainsi que les autres documents de la vente, pour que l’acheteur puisse lancer sa démarche sans attendre.'
+      },
+      { type: 'h2', text: 'Les voitures électriques paient-elles la carte grise en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Les voitures électriques ne bénéficient plus d’une exonération automatique de la taxe régionale. Depuis la loi de finances pour 2025, chaque conseil régional décide s’il accorde une exonération totale ou partielle aux véhicules très peu polluants. En 2026, Service-Public cite les Hauts-de-France, qui appliquent une exonération de 50 % depuis le 1er avril. Vérifiez la décision de votre région avant d’acheter.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Quel est le prix du cheval fiscal en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Il dépend de la région : 71,95 € en Île-de-France à partir du 1er janvier 2027, majoration de 12 € comprise. Ailleurs, les tarifs 2026 restent en vigueur au 1er janvier, entre 30 € à Mayotte et 60 € dans sept régions.'
+      },
+      { type: 'h3', text: 'Qui paie la carte grise lors de la vente d’une voiture d’occasion ?' },
+      {
+        type: 'p',
+        text: 'L’acheteur. Le vendeur, lui, doit fournir le certificat de cession, la carte grise barrée, le contrôle technique si besoin, et déclarer la cession pour obtenir le code de cession.'
+      },
+      { type: 'h3', text: 'Les autres régions vont-elles augmenter le prix de la carte grise en 2027 ?' },
+      {
+        type: 'p',
+        text: 'Certaines peuvent encore voter un nouveau tarif, dans la limite de 60 € par cheval fiscal. Une délibération adoptée en décembre ne s’appliquerait qu’à partir du 1er février 2027 au plus tôt.'
+      },
+      { type: 'h3', text: 'Une voiture de plus de 10 ans paie-t-elle moins cher ?' },
+      {
+        type: 'p',
+        text: 'Oui : le tarif régional est réduit de moitié lorsque la première immatriculation date d’au moins dix ans. La taxe fixe de 11 € et la redevance de 2,76 € restent dues.'
+      },
+      {
+        type: 'p',
+        text: 'Mis à jour le 16 décembre 2026. Sources : délibération du conseil régional d’Île-de-France n° CR 2026-075 du 12 novembre 2026 (iledefrance.fr) ; Service-Public, actualité « Quel est le coût de votre carte grise en 2026 ? » du 26 février 2026 et fiche « Quel est le coût du certificat d’immatriculation ? » (vérifiée le 8 septembre 2026) ; loi n° 2026-103 du 19 février 2026 de finances pour 2026, article 60 (Legifrance) ; Bulletin officiel des finances publiques, BOI-AIS-MOB-10-20-30.'
+      }
+    ]
+  },
+  {
     slug: 'controle-technique-annuel-10-ans',
     title: 'Contrôle technique annuel des +10 ans : l’UE renonce',
     description:
