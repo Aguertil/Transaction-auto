@@ -184,6 +184,9 @@ services:
         source: /blog/controle-technique-annuel-10-ans
         destination: /blog/controle-technique-annuel-10-ans/index.html
       - type: rewrite
+        source: /blog/prix-carte-grise-2027
+        destination: /blog/prix-carte-grise-2027/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite
