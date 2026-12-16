@@ -244,7 +244,7 @@ export default function Register() {
             />
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary">
+          <button type="submit" disabled={loading} className="btn-primary" data-umami-event="inscription-envoyee">
             {loading ? 'Inscription...' : 'S\'inscrire'}
           </button>
         </form>

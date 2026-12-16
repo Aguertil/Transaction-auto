@@ -1018,7 +1018,7 @@ export default function GenerateDocuments() {
 
           {error && <div className="error-message">{error}</div>}
 
-          <button type="submit" disabled={loading || effectiveDocCount === 0} className="btn-generate">
+          <button type="submit" disabled={loading || effectiveDocCount === 0} className="btn-generate" data-umami-event="generer-documents">
             {loading ? 'Génération...' : `Générer ${effectiveDocCount} document(s)`}
           </button>
         </form>

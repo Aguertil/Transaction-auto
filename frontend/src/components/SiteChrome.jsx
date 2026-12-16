@@ -26,7 +26,7 @@ export default function SiteHeader({ variant = 'light' }) {
           ) : (
             <>
               <Link to="/login">Connexion</Link>
-              <Link to="/register" className="site-nav-cta">Inscription</Link>
+              <Link to="/register" className="site-nav-cta" data-umami-event="inscription-menu">Inscription</Link>
             </>
           )}
         </nav>

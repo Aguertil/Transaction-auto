@@ -3,7 +3,7 @@ export const BRAND_NAME = 'ActeDeVente.fr';
 export const BRAND_DOMAIN = 'actedevente.fr';
 export const SITE_URL = 'https://www.actedevente.fr';
 export const BRAND_TAGLINE = 'Documents automobiles & CERFA en quelques clics';
-export const BRAND_HEADLINE = 'Générateur de CERFA et actes de vente automobiles';
+export const BRAND_HEADLINE = 'Acte de vente voiture en ligne : CERFA 15776 et documents de vente';
 export const BRAND_SUPPORT =
   'Certificat de cession (CERFA 15776) gratuit sans compte — pack complet dès l’inscription.';
 
