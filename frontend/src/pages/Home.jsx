@@ -172,7 +172,7 @@ export default function Home() {
           ) : (
             <>
               <Link to="/login" className="ac-btn ac-btn-ghost">Connexion</Link>
-              <Link to="/register" className="ac-btn ac-btn-solid">Inscription</Link>
+              <Link to="/register" className="ac-btn ac-btn-solid" data-umami-event="inscription-accueil">Inscription</Link>
             </>
           )}
         </div>
@@ -196,9 +196,9 @@ export default function Home() {
           <div className="ac-hero-ctas">
             <a href="#cerfa" className="ac-btn ac-btn-accent">Générer le CERFA 15776</a>
             {user ? (
-              <Link to="/generate" className="ac-btn ac-btn-outline">Tous les documents</Link>
+              <Link to="/generate" className="ac-btn ac-btn-outline" data-umami-event="tous-les-documents">Tous les documents</Link>
             ) : (
-              <Link to="/register" className="ac-btn ac-btn-outline">Créer un compte</Link>
+              <Link to="/register" className="ac-btn ac-btn-outline" data-umami-event="inscription-accueil">Créer un compte</Link>
             )}
           </div>
         </div>
@@ -479,7 +479,7 @@ export default function Home() {
 
               {error && <div className="ac-error" role="alert">{error}</div>}
 
-              <button type="submit" disabled={loading} className="ac-btn ac-btn-accent ac-btn-block">
+              <button type="submit" disabled={loading} className="ac-btn ac-btn-accent ac-btn-block" data-umami-event="cerfa-15776-accueil">
                 {loading ? 'Génération en cours…' : 'Générer le CERFA 15776'}
               </button>
             </form>

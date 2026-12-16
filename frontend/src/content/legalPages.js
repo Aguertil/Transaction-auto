@@ -107,7 +107,7 @@ export const legalPages = [
           ],
           [
             'Statistiques de visite (sans cookies)',
-            'Pages consultées, provenance, type d’appareil, pays ; aucun cookie, aucune donnée permettant de vous identifier (Umami)',
+            'Pages consultées, provenance, type d’appareil, pays, clics sur quelques boutons ; aucun cookie, aucune adresse IP conservée, aucune donnée permettant de vous identifier (Umami et compteur interne de MB Auto)',
             'Intérêt légitime (mesure d’audience exemptée de consentement)',
             '6 mois'
           ],
@@ -139,7 +139,7 @@ export const legalPages = [
           'Envoi des e-mails : Resend (États-Unis)',
           'Lecture automatique des pièces envoyées (carte grise, pièce d’identité, Kbis, justificatif de domicile) : Anthropic, PBC (États-Unis), via son API',
           'Connexion avec Google (facultative) : Google',
-          'Statistiques de visite sans cookies : Umami Software, Inc. (données hébergées dans l’Union européenne)',
+          'Statistiques de visite sans cookies : Umami Software, Inc. (données hébergées dans l’Union européenne) et compteur interne de MB Auto, hébergé chez Render (Francfort) et Neon',
           'Mesure d’audience : Google Ireland Ltd — uniquement si vous l’acceptez',
           'Localisation de la ville (facultative) : OpenStreetMap / Nominatim'
         ]
@@ -153,7 +153,7 @@ export const legalPages = [
         type: 'ul',
         items: [
           '**Stockage nécessaire** : session de connexion et préférences de formulaire — sans consentement',
-          '**Statistiques de visite** (Umami) — sans cookie et sans donnée permettant de vous identifier, donc sans consentement',
+          '**Statistiques de visite** (Umami et compteur interne) — sans cookie et sans donnée permettant de vous identifier, donc sans consentement',
           '**Mesure d’audience** (Google Analytics 4) — **uniquement après votre accord** via le bandeau'
         ]
       },
