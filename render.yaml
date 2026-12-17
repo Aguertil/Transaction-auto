@@ -118,6 +118,9 @@ services:
         source: /simulateur-prix-carte-grise
         destination: /simulateur-prix-carte-grise/index.html
       - type: rewrite
+        source: /flouter-plaque-photo-annonce
+        destination: /flouter-plaque-photo-annonce/index.html
+      - type: rewrite
         source: /offre-pro
         destination: /offre-pro/index.html
       - type: rewrite
