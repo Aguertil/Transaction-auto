@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
         }
       }
     ],
+    worker: { format: 'es' },
     server: {
       port: 5174,
       proxy: {

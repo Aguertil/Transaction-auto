@@ -1,0 +1,6 @@
+plaques-640.onnx
+  YOLOv9-t 640, détection de plaques d'immatriculation, projet open-image-models (ankandrew), licence MIT.
+  https://github.com/ankandrew/open-image-models
+
+Détourage (chargé depuis Hugging Face à la demande, version figée dans src/photos/worker.js)
+  ISNet general, version int8, licence MIT. https://huggingface.co/xrds/isnet-general-onnx-int8
