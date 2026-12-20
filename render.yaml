@@ -190,6 +190,9 @@ services:
         source: /blog/prix-carte-grise-2027
         destination: /blog/prix-carte-grise-2027/index.html
       - type: rewrite
+        source: /blog/arnaque-voiture-occasion
+        destination: /blog/arnaque-voiture-occasion/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite

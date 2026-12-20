@@ -4,6 +4,146 @@
  */
 export const blogPosts = [
   {
+    slug: 'arnaque-voiture-occasion',
+    title: 'Arnaque voiture d’occasion : 7 pièges à éviter',
+    description:
+      'Arnaque voiture d’occasion : garage fantôme, faux chèque de banque, compteur trafiqué, faux acheteur. Les 7 pièges et comment vendre ou acheter serein.',
+    date: '2026-12-20',
+    keywords: ['arnaque voiture occasion', 'garage fantôme arnaque', 'faux chèque de banque voiture', 'fraude compteur kilométrique', 'arnaque faux acheteur', 'histovec'],
+    content: [
+      {
+        type: 'p',
+        text: 'Une arnaque à la voiture d’occasion peut toucher l’acheteur comme le vendeur. Début décembre 2026, plusieurs médias ont relayé l’affaire d’un « garage fantôme » dans le Pas-de-Calais : des acheteurs ont versé un acompte pour une voiture qui ne leur a jamais été livrée. La plupart des arnaques reposent sur les mêmes ressorts : un prix trop beau, de l’argent versé trop tôt, ou un paiement qui n’est pas réellement encaissé.'
+      },
+      {
+        type: 'p',
+        text: 'Voici les sept pièges les plus courants, et les vérifications simples qui permettent de les éviter.'
+      },
+      { type: 'h2', text: 'Quelles sont les arnaques à la voiture d’occasion les plus courantes ?' },
+      {
+        type: 'ol',
+        items: [
+          'Le garage fantôme : un faux garage encaisse des acomptes puis disparaît.',
+          'Le faux chèque de banque : l’acheteur paie avec un chèque falsifié et repart avec la voiture.',
+          'Le faux virement : une capture d’écran ou un SMS remplace un paiement réel.',
+          'Le compteur trafiqué : le kilométrage affiché a été réduit.',
+          'Le véhicule gagé ou volé : la voiture ne peut pas être immatriculée au nom de l’acheteur.',
+          'Le faux acheteur qui demande des frais : il réclame au vendeur une avance pour un transport ou un service.',
+          'Le faux particulier : un professionnel se fait passer pour un particulier pour échapper à ses obligations.'
+        ]
+      },
+      { type: 'h2', text: 'Comment fonctionne l’arnaque au garage fantôme ?' },
+      {
+        type: 'p',
+        text: 'Selon Presse-citron, qui a relayé l’affaire le 8 décembre 2026, un garage ouvert au public proposait de nombreux véhicules à prix bas. Les acheteurs se rendaient sur place, choisissaient une voiture et versaient un premier acompte. Le jour prévu pour la livraison, le garage était fermé. Une victime aurait perdu 12 000 €, et 25 victimes ont été recensées pour un seul garage à Noyelles-sous-Lens. Le parquet de Béthune a ouvert une enquête.'
+      },
+      {
+        type: 'p',
+        text: 'Le piège est efficace parce que la victime a vu le garage et les voitures de ses propres yeux. Pour s’en protéger :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Méfiez-vous d’un prix nettement inférieur au marché.',
+          'Limitez l’acompte au strict minimum et exigez un bon de commande écrit, avec l’identité du vendeur et la description du véhicule.',
+          'Vérifiez l’existence de l’entreprise et son numéro d’immatriculation avant de verser quoi que ce soit.',
+          'Ne payez le solde qu’au moment où vous recevez la voiture et ses papiers.'
+        ]
+      },
+      { type: 'h2', text: 'Vendeur : comment éviter une arnaque au paiement ?' },
+      {
+        type: 'p',
+        text: 'Pour le vendeur particulier, le risque principal est de remettre la voiture et ses papiers contre un paiement qui n’arrivera jamais. La Fédération bancaire française et l’Institut national de la consommation recommandent plusieurs réflexes :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Chèque de banque : appelez la banque émettrice avec un numéro que vous avez trouvé vous-même, jamais celui inscrit sur le chèque, qui peut mener à un complice. L’idéal est de conclure la vente à la banque de l’acheteur.',
+          'Choisissez un rendez-vous aux heures d’ouverture des banques : refusez une vente un dimanche, un jour férié ou une veille de week-end si vous ne pouvez pas joindre l’agence.',
+          'Contrôlez le chèque lui-même : filigrane, nom du bénéficiaire, absence de rature, et pièce d’identité de l’acheteur correspondant au titulaire du compte.',
+          'Virement instantané : ne vous fiez ni à une capture d’écran ni à un SMS. Seule la consultation de votre propre compte prouve que l’argent est arrivé.',
+          'Ne remettez les clés, la carte grise barrée et le certificat de cession qu’une fois le paiement vérifié.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Les paiements en espèces entre particuliers ne sont pas plafonnés, mais l’INC recommande un écrit valant facture au-delà de 1 500 € et une vigilance sur les faux billets.'
+      },
+      { type: 'h2', text: 'Que faire face à un faux acheteur qui demande des frais ?' },
+      {
+        type: 'p',
+        text: 'Autre scénario fréquent : un acheteur ne se déplace pas, promet de payer par un service de livraison ou de transport, et demande au vendeur d’avancer des frais, avec de faux documents à l’appui. Un vendeur n’a jamais à payer quoi que ce soit pour recevoir son argent.'
+      },
+      {
+        type: 'p',
+        text: 'Ce type d’escroquerie peut être signalé en ligne sur la plateforme THESEE, accessible depuis service-public.fr. Un signalement n’est pas une plainte, mais une personne majeure peut aussi déposer plainte sur la même plateforme.'
+      },
+      { type: 'h2', text: 'Acheteur : comment repérer un compteur trafiqué ou une voiture gagée ?' },
+      {
+        type: 'p',
+        text: 'La DGCCRF qualifie la baisse du kilométrage de fraude la plus répandue lors de ses contrôles chez les vendeurs de voitures d’occasion. Avant d’acheter, quelques vérifications s’imposent :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Consultez l’historique du véhicule sur HistoVec, le service public gratuit de l’État : date de première immatriculation, changements de propriétaire, caractéristiques techniques.',
+          'Comparez le kilométrage affiché avec les factures d’entretien et les procès-verbaux de contrôle technique.',
+          'Vérifiez que le numéro de châssis gravé sur la voiture correspond à celui de la carte grise et qu’il n’a pas été limé.',
+          'Demandez le certificat de situation administrative, qui prouve que la voiture n’est ni gagée ni frappée d’opposition. Pour une vente entre particuliers, il doit dater de moins de 15 jours.',
+          'Essayez la voiture sur différents types de routes avant de vous engager.'
+        ]
+      },
+      { type: 'h2', text: 'Quels documents exiger pour une vente sans arnaque ?' },
+      {
+        type: 'p',
+        text: 'Une vente en règle entre particuliers repose sur un dossier complet. D’après le ministère de l’Économie, le vendeur doit remettre :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'la carte grise barrée avec la mention « vendu le » suivie de la date et de sa signature ;',
+          'le certificat de cession (CERFA 15776) rempli et signé par les deux parties ;',
+          'le certificat de situation administrative de moins de 15 jours ;',
+          'le procès-verbal de contrôle technique pour une voiture de plus de quatre ans ;',
+          'le carnet d’entretien et les factures, s’il les a.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Le vendeur déclare ensuite la cession en ligne dans les 15 jours et transmet le code de cession à l’acheteur, qui a un mois pour faire immatriculer la voiture à son nom.'
+      },
+      {
+        type: 'p',
+        text: 'ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 et les autres documents de la vente, avec l’identité des deux parties et l’heure de la transaction : une trace écrite utile en cas de litige.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Comment vérifier un chèque de banque avant de vendre sa voiture ?' },
+      {
+        type: 'p',
+        text: 'Appelez la banque émettrice avec un numéro trouvé par vous-même, pendant ses heures d’ouverture, et attendez que la somme apparaisse sur votre compte avant de remettre la voiture.'
+      },
+      { type: 'h3', text: 'Comment savoir si le kilométrage d’une voiture d’occasion est vrai ?' },
+      {
+        type: 'p',
+        text: 'Comparez le compteur avec l’historique HistoVec, les factures d’entretien et les procès-verbaux de contrôle technique. Une incohérence doit vous alerter.'
+      },
+      { type: 'h3', text: 'Où signaler une arnaque à la voiture d’occasion ?' },
+      {
+        type: 'p',
+        text: 'Une escroquerie à la petite annonce peut être signalée sur THESEE, via service-public.fr. Un problème avec un professionnel peut être signalé sur SignalConso, le service de la DGCCRF.'
+      },
+      { type: 'h3', text: 'Faut-il verser un acompte pour une voiture d’occasion ?' },
+      {
+        type: 'p',
+        text: 'Ce n’est pas obligatoire. Si vous en versez un, gardez-le modeste, exigez un écrit et vérifiez l’identité du vendeur ou l’existence du garage.'
+      },
+      {
+        type: 'p',
+        text: 'Mis à jour le 20 décembre 2026. Sources : ministère de l’Économie, « Véhicules d’occasion : cinq conseils pour acheter sereinement » ; DGCCRF, « Vente de voitures d’occasion, gare aux tromperies ! » ; service-public.fr, « Signaler une escroquerie à la petite annonce (faux acheteur) – THESEE » ; Les clés de la banque (Fédération bancaire française), « Recevoir un chèque de banque en paiement » ; Institut national de la consommation, fiche « Vendre ou acheter un véhicule d’occasion » ; Presse-citron, article du 8 décembre 2026 sur l’arnaque au garage fantôme.'
+      }
+    ]
+  },
+  {
     slug: 'prix-carte-grise-2027',
     title: 'Prix carte grise 2027 : ce qui change au 1er janvier',
     description:
