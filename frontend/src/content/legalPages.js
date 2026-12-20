@@ -97,7 +97,7 @@ export const legalPages = [
             'E-mails d’accueil et de conseils',
             'E-mail, prénom, type de compte, date d’inscription, e-mails déjà reçus',
             'Intérêt légitime (accompagnement des utilisateurs du service) ; désabonnement en un clic dans chaque e-mail',
-            'Pendant les 17 jours qui suivent l’inscription, puis plus aucun envoi'
+            'Pendant les 17 jours qui suivent l’inscription (ou le lancement de ces e-mails, le 21 décembre 2026, pour les comptes déjà créés), puis plus aucun envoi'
           ],
           [
             'Paiement',

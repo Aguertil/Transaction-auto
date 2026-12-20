@@ -49,7 +49,7 @@ cronRouter.post('/sequence-emails', async (req, res) => {
       return res.json({ test: masquer(String(req.query.test)), resultats });
     }
     const rapport = await lancerSequence({ dryRun: req.query.dry === '1' });
-    console.log(`[sequence] ${rapport.dryRun ? 'simulation : ' : ''}${rapport.envoyes.length} envoyé(s), ${rapport.echecs.length} échec(s), ${rapport.candidats} compte(s) récent(s)`);
+    console.log(`[sequence] ${rapport.dryRun ? 'simulation : ' : ''}${rapport.envoyes.length} envoyé(s), ${rapport.echecs.length} échec(s), ${rapport.reportes} reporté(s), ${rapport.candidats} compte(s)`);
     // Pas d'adresses complètes dans la réponse (journaux de GitHub Actions)
     res.json({
       ...rapport,

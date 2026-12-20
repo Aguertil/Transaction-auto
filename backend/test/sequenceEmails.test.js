@@ -12,6 +12,8 @@ import {
 } from '../src/services/sequenceEmails.js';
 import { emailsRouter, cronRouter } from '../src/routes/emails.js';
 
+// Rattrapage désactivé pour les tests généraux (date ancienne), testé à part plus bas
+process.env.SEQUENCE_RATTRAPAGE_DEPUIS = '2020-01-01T00:00:00Z';
 const JOUR = 24 * 3600 * 1000;
 const NOW = new Date('2026-12-10T09:00:00Z');
 const inscrit = (jours, extra = {}) => new User({
@@ -160,4 +162,37 @@ test('passage quotidien refusé sans jeton GitHub', async () => {
   assert.equal(r.status, 401);
   r = await fetch(`${base}/api/cron/sequence-emails`, { method: 'POST', headers: { Authorization: 'Bearer eyJ.faux.jeton' } });
   assert.equal(r.status, 401);
+});
+
+test('rattrapage : les comptes existants démarrent la séquence à la date de rattrapage', async () => {
+  process.env.SEQUENCE_RATTRAPAGE_DEPUIS = '2026-12-21T00:00:00Z';
+  try {
+    const jour0 = new Date('2026-12-21T09:00:00Z');
+    const ancien = new User({ email: 'ancien@example.test', createdAt: new Date('2025-03-01T10:00:00Z') });
+    const recent = new User({ email: 'recent@example.test', createdAt: new Date('2026-12-15T10:00:00Z') });
+    assert.equal(etapeDue(ancien, new Date('2026-12-20T09:00:00Z')), null, 'rien avant la date');
+    assert.equal(etapeDue(ancien, jour0)?.etape, 'bienvenue');
+    assert.equal(etapeDue(recent, jour0)?.etape, 'bienvenue', 'inscrit avant la date : rattrapé aussi');
+    // Passages quotidiens : toute la séquence, une étape à la fois
+    const vus = [];
+    for (let j = 0; j <= 16; j += 1) {
+      const r = await lancerSequence({ now: new Date(jour0.getTime() + j * JOUR), findUsers: async () => [ancien], dejaGenere: async () => false, send: async () => true });
+      vus.push(...r.envoyes.map((l) => l.etape));
+    }
+    assert.deepEqual(vus, ['bienvenue', 'remplissage-auto', 'premier-dossier', 'apres-vente', 'avis']);
+  } finally {
+    process.env.SEQUENCE_RATTRAPAGE_DEPUIS = '2020-01-01T00:00:00Z';
+  }
+});
+
+test('plafond par passage : le surplus est reporté', async () => {
+  process.env.SEQUENCE_MAX_PAR_PASSAGE = '2';
+  try {
+    const users = [inscrit(0), inscrit(0), inscrit(0)];
+    const r = await lancerSequence({ now: NOW, findUsers: async () => users, send: async () => true });
+    assert.equal(r.envoyes.length, 2);
+    assert.equal(r.reportes, 1);
+  } finally {
+    delete process.env.SEQUENCE_MAX_PAR_PASSAGE;
+  }
 });

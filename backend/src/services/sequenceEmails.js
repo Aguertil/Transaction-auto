@@ -36,6 +36,25 @@ export const ETAPES = [
 ];
 const DUREE_SEQUENCE = ETAPES.at(-1).jour + FENETRE_JOURS;
 
+/**
+ * Rattrapage des comptes créés avant la mise en service : pour eux, la séquence
+ * démarre à cette date (J0 = bienvenue au passage de ce jour-là), comme s'ils
+ * venaient de s'inscrire. Les comptes plus récents gardent leur propre date.
+ */
+export const RATTRAPAGE_DEPUIS = () => new Date(process.env.SEQUENCE_RATTRAPAGE_DEPUIS || '2026-12-21T00:00:00Z');
+
+/** Plafond d'e-mails par passage (offre gratuite de Resend : 100 par jour). */
+const MAX_PAR_PASSAGE = () => parseInt(process.env.SEQUENCE_MAX_PAR_PASSAGE || '90', 10);
+/** Pause entre deux envois (Resend accepte 2 requêtes par seconde). */
+const PAUSE_MS = () => parseInt(process.env.SEQUENCE_PAUSE_MS || '600', 10);
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Date de départ de la séquence pour ce compte. */
+export function debutSequence(user) {
+  const inscription = new Date(user.createdAt || 0).getTime();
+  return Math.max(inscription, RATTRAPAGE_DEPUIS().getTime());
+}
+
 const utm = (campagne) => `utm_source=email&utm_medium=sequence&utm_campaign=${campagne}`;
 const lien = (chemin, campagne) => `${SITE_URL}${chemin}${chemin.includes('?') ? '&' : '?'}${utm(campagne)}`;
 
@@ -166,7 +185,7 @@ export const CONTENUS = {
     preheader: 'Votre avis nous aide à améliorer le site.',
     paragraphs: [
       bonjour(user),
-      'Vous utilisez ActeDeVente.fr depuis deux semaines. Nous aimerions savoir ce que vous en pensez.',
+      'Nous aimerions savoir ce que vous pensez d’ActeDeVente.fr.',
       '<strong>Qu’est-ce qui vous a fait gagner du temps, et qu’est-ce qui vous a manqué ?</strong>',
       'Répondez directement à cet e-mail, même en une ligne : chaque réponse est lue, et c’est ce qui décide des prochaines améliorations.'
     ],
@@ -216,7 +235,7 @@ export async function aDejaGenere(userId) {
 export function etapeDue(user, now = new Date()) {
   if (!user?.email || user.isActive === false || user.role === 'admin') return null;
   if (user.emails?.desabonne) return null;
-  const debut = new Date(user.createdAt || 0).getTime();
+  const debut = debutSequence(user);
   const jours = Math.floor((now.getTime() - debut) / JOUR);
   if (jours < 0 || jours >= DUREE_SEQUENCE) return null;
 
@@ -262,18 +281,25 @@ export async function envoyerBienvenue(user, { send = sendEmail, now = new Date(
  */
 export async function lancerSequence({ dryRun = false, now = new Date(), send = sendEmail, dejaGenere = aDejaGenere, findUsers } = {}) {
   const depuis = new Date(now.getTime() - DUREE_SEQUENCE * JOUR);
+  // Pendant le rattrapage, tous les comptes sont concernés
+  const enRattrapage = now.getTime() < RATTRAPAGE_DEPUIS().getTime() + DUREE_SEQUENCE * JOUR;
+  const filtre = { isActive: { $ne: false }, role: { $ne: 'admin' }, 'emails.desabonne': { $ne: true } };
+  if (!enRattrapage) filtre.createdAt = { $gte: depuis };
   const users = findUsers
     ? await findUsers(depuis)
-    : await User.find({ createdAt: { $gte: depuis }, isActive: { $ne: false }, role: { $ne: 'admin' }, 'emails.desabonne': { $ne: true } })
+    : await User.find(filtre)
       .select('email prenom nom accountType role isActive createdAt emails');
 
-  const rapport = { dryRun, candidats: users.length, envoyes: [], echecs: [] };
+  const rapport = { dryRun, candidats: users.length, envoyes: [], echecs: [], reportes: 0 };
+  const max = MAX_PAR_PASSAGE();
   for (const user of users) {
     const due = etapeDue(user, now);
     if (!due) continue;
+    if (rapport.envoyes.length + rapport.echecs.length >= max) { rapport.reportes += 1; continue; }
     const variante = await choisirVariante(user, due.etape, dejaGenere);
     const ligne = { etape: variante, email: user.email };
     if (dryRun) { rapport.envoyes.push(ligne); continue; }
+    if (send === sendEmail && rapport.envoyes.length + rapport.echecs.length > 0) await pause(PAUSE_MS());
     const ok = await send(construireEmail(user, variante));
     if (ok) {
       await marquerEnvoye(user, due.etape, variante, now);
