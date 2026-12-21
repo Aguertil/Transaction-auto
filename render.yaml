@@ -193,6 +193,9 @@ services:
         source: /blog/arnaque-voiture-occasion
         destination: /blog/arnaque-voiture-occasion/index.html
       - type: rewrite
+        source: /blog/prime-voiture-electrique-occasion
+        destination: /blog/prime-voiture-electrique-occasion/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite

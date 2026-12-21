@@ -4,6 +4,131 @@
  */
 export const blogPosts = [
   {
+    slug: 'prime-voiture-electrique-occasion',
+    title: 'Prime voiture électrique d’occasion : qui y a droit ?',
+    description:
+      'Prime voiture électrique d’occasion : conditions, montant, achat chez un pro uniquement, batterie à 80 %. Et pourquoi elle pourrait disparaître en 2027.',
+    date: '2026-12-21',
+    keywords: ['prime voiture électrique occasion', 'aide achat voiture électrique occasion', 'prime CEE occasion', 'TRA-EQ-133', 'voiture électrique occasion 2027'],
+    content: [
+      {
+        type: 'p',
+        text: 'La prime pour une voiture électrique d’occasion existe depuis le 1er septembre 2026 : elle est financée par les certificats d’économies d’énergie (CEE) et réservée aux achats ou locations auprès d’un professionnel de l’automobile. Mais son avenir est incertain : selon l’AFP, relayée par iTransports le 20 décembre 2026, un projet d’arrêté visant à la supprimer a été transmis au Conseil supérieur de l’énergie.'
+      },
+      {
+        type: 'p',
+        text: 'Voici qui peut en bénéficier, ce qu’elle rapporte, et ce que cela change si vous vendez ou achetez une voiture électrique d’occasion entre particuliers.'
+      },
+      { type: 'h2', text: 'Qu’est-ce que la prime voiture électrique d’occasion ?' },
+      {
+        type: 'p',
+        text: 'Il ne s’agit pas d’un bonus versé par l’État. Cette aide repose sur une fiche d’opération standardisée, la fiche TRA-EQ-133, créée par un arrêté du 10 août 2026 publié au Journal officiel du 12 août. Elle s’applique aux opérations engagées à partir du 1er septembre 2026.'
+      },
+      {
+        type: 'p',
+        text: 'Le principe : les fournisseurs d’énergie et de carburant doivent financer des économies d’énergie. Ils peuvent le faire en aidant l’achat ou la location d’une voiture électrique d’occasion. La prime est donc versée par un acteur privé, appelé obligé ou délégataire CEE, et non par l’administration.'
+      },
+      { type: 'h2', text: 'Quelles sont les conditions pour toucher la prime ?' },
+      {
+        type: 'p',
+        text: 'D’après la fiche officielle TRA-EQ-133, toutes les conditions suivantes doivent être réunies :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Le véhicule est une voiture particulière 100 % électrique : les hybrides, même rechargeables, sont exclues.',
+          'Sa première immatriculation en France date du 1er janvier 2017 au 31 décembre 2023.',
+          'Il est vendu ou loué par un professionnel de l’automobile habilité.',
+          'La batterie conserve au moins 80 % de sa capacité d’origine. À défaut, l’autonomie restante doit atteindre 80 % de l’autonomie d’homologation, ou au moins 200 km. Le professionnel fournit un document qui l’atteste.',
+          'En cas d’achat, vous gardez la voiture au moins 36 mois. En cas de location longue durée, le contrat dure au moins 36 mois, hors reconduction tacite.',
+          'Une même personne ne peut pas en bénéficier pour plus de cinq véhicules.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'La fiche ne prévoit aucune condition de revenus : tous les ménages peuvent y prétendre.'
+      },
+      { type: 'h2', text: 'Quel est le montant de la prime voiture électrique d’occasion ?' },
+      {
+        type: 'p',
+        text: 'La fiche officielle ne fixe pas un montant en euros. Elle attribue 42 200 kWh cumac par voiture, une unité propre au dispositif des CEE. La somme versée dépend ensuite de l’entreprise qui finance l’opération et du prix auquel elle valorise ces certificats.'
+      },
+      {
+        type: 'p',
+        text: 'L’AFP estime ce montant à environ 340 € pour un particulier, selon iTransports. Des professionnels cités par la presse spécialisée évoquent plutôt 300 €. Comparez les offres avant de signer : le montant peut varier d’un vendeur à l’autre.'
+      },
+      {
+        type: 'p',
+        text: 'Une bonification plus importante existe pour les aides à domicile et les professionnels des services à la personne, pour une voiture de 25 000 € TTC au maximum, batterie comprise, et de moins de 1 800 kg. Elle ne vaut que pour les opérations engagées avant le 1er janvier 2027 et achevées avant le 1er juillet 2027.'
+      },
+      { type: 'h2', text: 'Comment obtenir la prime, étape par étape ?' },
+      {
+        type: 'ol',
+        items: [
+          'Choisissez un professionnel qui propose une offre CEE pour les voitures électriques d’occasion.',
+          'Vérifiez l’offre de prime et son montant avant de signer le bon de commande ou le contrat de location.',
+          'Demandez le document qui atteste l’état de santé de la batterie.',
+          'Conservez la carte grise et les justificatifs : ils servent au dossier.',
+          'Gardez la voiture au moins 36 mois.'
+        ]
+      },
+      { type: 'h2', text: 'La prime marche-t-elle pour une vente entre particuliers ?' },
+      {
+        type: 'p',
+        text: 'Non. La fiche impose que la voiture soit achetée ou louée auprès d’un professionnel de l’automobile habilité. Un particulier qui vend sa voiture électrique à un autre particulier ne permet donc pas à l’acheteur de toucher cette prime.'
+      },
+      {
+        type: 'p',
+        text: 'Pour un vendeur particulier, cela a deux conséquences pratiques :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Votre acheteur compare votre prix à celui d’un professionnel, prime déduite. Un écart de quelques centaines d’euros peut peser dans la négociation.',
+          'Un bon état de batterie est un argument de vente. Si vous disposez d’un diagnostic récent, joignez-le à l’annonce.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Pour la vente elle-même, les règles habituelles s’appliquent : certificat de cession, carte grise barrée, certificat de situation administrative et déclaration de cession en ligne. ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 et les autres documents de la vente.'
+      },
+      { type: 'h2', text: 'La prime va-t-elle disparaître en 2027 ?' },
+      {
+        type: 'p',
+        text: 'C’est possible, mais rien n’est encore officiel. Selon iTransports, le Conseil supérieur de l’énergie a confirmé à l’AFP le 18 décembre 2026 avoir été saisi d’un projet d’arrêté supprimant l’aide. Au 20 décembre, aucun texte d’abrogation n’avait été publié au Journal officiel : la fiche TRA-EQ-133 reste donc en vigueur à ce stade.'
+      },
+      {
+        type: 'p',
+        text: 'En pratique, si vous comptez acheter une voiture électrique d’occasion chez un professionnel, vérifiez que l’offre de prime figure par écrit avant la signature. Les règles applicables dépendent de la date d’engagement de l’opération.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Peut-on avoir une prime pour une voiture électrique d’occasion en 2026 ?' },
+      {
+        type: 'p',
+        text: 'Oui, depuis le 1er septembre 2026, pour une voiture 100 % électrique immatriculée entre 2017 et 2023, achetée ou louée chez un professionnel, avec une batterie à au moins 80 %.'
+      },
+      { type: 'h3', text: 'Combien rapporte la prime pour une voiture électrique d’occasion ?' },
+      {
+        type: 'p',
+        text: 'Le montant dépend de l’entreprise qui finance l’aide. L’AFP l’estime à environ 340 € pour un particulier.'
+      },
+      { type: 'h3', text: 'Faut-il des conditions de revenus ?' },
+      {
+        type: 'p',
+        text: 'Non, la fiche officielle ne prévoit aucune condition de revenus.'
+      },
+      { type: 'h3', text: 'Une voiture hybride rechargeable d’occasion est-elle éligible ?' },
+      {
+        type: 'p',
+        text: 'Non, seules les voitures particulières 100 % électriques sont concernées.'
+      },
+      {
+        type: 'p',
+        text: 'Mis à jour le 21 décembre 2026. Sources : arrêté du 10 août 2026 créant la fiche d’opération standardisée TRA-EQ-133, publié au Journal officiel du 12 août 2026 (base AIDA de l’Ineris) ; ministère de la Transition écologique, fiche TRA-EQ-133 « Achat ou location d’une voiture particulière électrique d’occasion » ; iTransports, article du 20 décembre 2026 sur le projet de suppression de la prime (citant l’AFP).'
+      }
+    ]
+  },
+  {
     slug: 'arnaque-voiture-occasion',
     title: 'Arnaque voiture d’occasion : 7 pièges à éviter',
     description:
