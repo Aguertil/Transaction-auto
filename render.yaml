@@ -196,6 +196,9 @@ services:
         source: /blog/prime-voiture-electrique-occasion
         destination: /blog/prime-voiture-electrique-occasion/index.html
       - type: rewrite
+        source: /blog/assurance-voiture-vendue
+        destination: /blog/assurance-voiture-vendue/index.html
+      - type: rewrite
         source: /mentions-legales
         destination: /mentions-legales/index.html
       - type: rewrite
