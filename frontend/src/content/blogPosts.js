@@ -4,6 +4,167 @@
  */
 export const blogPosts = [
   {
+    "slug": "kilometrage-carte-grise-2027",
+    "title": "Kilométrage carte grise 2027 : ce qui change à la vente",
+    "description": "Kilométrage carte grise 2027 : dès le 1er janvier, sa saisie devient obligatoire et bloquante dans le SIV. Démarches concernées et étapes pour bien vendre.",
+    "date": "2026-12-27",
+    "keywords": [
+      "kilométrage carte grise 2027",
+      "kilométrage obligatoire SIV",
+      "déclaration de cession kilométrage",
+      "vendre voiture 2027",
+      "changement de titulaire kilométrage"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "Kilométrage et carte grise : à partir du 1er janvier 2027, le kilométrage du véhicule devra obligatoirement être saisi dans le système d’immatriculation des véhicules (SIV) lors d’une vente. Sans ce chiffre, la démarche sera bloquée. Vendeurs et acheteurs ont donc tout intérêt à relever le compteur avec soin le jour de la transaction."
+      },
+      {
+        "type": "p",
+        "text": "Cette règle a été annoncée aux professionnels de l’automobile par la Fédération nationale de l’automobile (FNA) dans une note publiée le 18 novembre 2026 et mise à jour le 21 décembre. Voici ce qui change concrètement, et comment vendre sereinement en 2027."
+      },
+      {
+        "type": "h2",
+        "text": "Qu’est-ce qui change pour le kilométrage de la carte grise en 2027 ?"
+      },
+      {
+        "type": "p",
+        "text": "Jusqu’ici, le kilométrage était déjà demandé lors de la déclaration de cession en ligne. À partir du 1er janvier 2027, il devient une donnée obligatoire dans le SIV pour plusieurs opérations. Selon la FNA, l’absence de kilométrage « sera bloquant dans le SIV » : la démarche ne pourra tout simplement pas être validée."
+      },
+      {
+        "type": "p",
+        "text": "La règle vaut pour les démarches faites en ligne par les particuliers comme pour celles réalisées par les garages habilités."
+      },
+      {
+        "type": "h2",
+        "text": "Quelles démarches sont concernées ?"
+      },
+      {
+        "type": "p",
+        "text": "D’après la note de la FNA, six opérations d’immatriculation exigeront le kilométrage à partir de 2027 :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "le changement de titulaire de la carte grise, c’est-à-dire la carte grise de l’acheteur d’un véhicule d’occasion ;",
+          "la première immatriculation en France d’un véhicule d’occasion, par exemple un véhicule importé ;",
+          "le changement de locataire d’un véhicule en location ;",
+          "la modification des caractéristiques techniques du véhicule ;",
+          "la déclaration de cession, faite par le vendeur ;",
+          "la déclaration d’achat, faite par un professionnel qui rachète un véhicule."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Pour un particulier, les deux démarches clés sont donc la déclaration de cession, côté vendeur, et la demande de carte grise, côté acheteur."
+      },
+      {
+        "type": "h2",
+        "text": "Pourquoi le kilométrage devient-il obligatoire ?"
+      },
+      {
+        "type": "p",
+        "text": "La FNA relie cette obligation au calcul du malus des véhicules d’occasion immatriculés pour la première fois en France. Depuis le 1er mars 2025, ce malus est réduit par un coefficient lié à l’âge du véhicule. Selon la FNA, une réduction supplémentaire s’ajoutera à partir du 1er janvier 2027 pour les véhicules qui ont beaucoup roulé : de 1 % à 3,5 %, lorsque la distance annuelle moyenne dépasse 20 000 km."
+      },
+      {
+        "type": "p",
+        "text": "Pour calculer cette distance moyenne, le kilométrage total doit être connu. D’où son enregistrement systématique dans le SIV. Pour la grande majorité des ventes entre particuliers d’un véhicule déjà immatriculé en France, aucun malus n’est dû : l’obligation sert alors surtout à fiabiliser l’historique du véhicule."
+      },
+      {
+        "type": "h2",
+        "text": "Comment vendre sa voiture en 2027 sans blocage ?"
+      },
+      {
+        "type": "p",
+        "text": "La démarche de vente reste la même qu’aujourd’hui. Il faut simplement être rigoureux sur le chiffre du compteur. Voici les étapes, telles que décrites par service-public.fr :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Relevez le kilométrage exact au moment de la vente, idéalement avec une photo datée du compteur.",
+          "Remplissez et signez le certificat de cession (CERFA 15776) en deux exemplaires, le jour de la vente : un pour l’acheteur, un pour le vendeur.",
+          "Barrez la carte grise et inscrivez « vendu le », avec la date, l’heure et votre signature, puis remettez-la à l’acheteur avec son coupon détachable rempli.",
+          "Remettez un certificat de situation administrative (HistoVec) de moins de 15 jours, et le procès-verbal de contrôle technique de moins de 6 mois si le véhicule y est soumis.",
+          "Déclarez la cession sur le site de l’ANTS dans les 15 jours suivant la signature, en indiquant la date et l’heure de la vente, l’adresse de l’acheteur et le kilométrage.",
+          "Transmettez à l’acheteur le code de cession, valable 15 jours, qui lui permet de demander sa carte grise."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "ActeDeVente.fr génère gratuitement le certificat de cession (CERFA 15776) et les documents de vente, avec un champ prévu pour noter le kilométrage. Vous gardez ainsi une trace écrite du chiffre convenu avec l’acheteur."
+      },
+      {
+        "type": "h2",
+        "text": "Que faire si le compteur est en panne ou le kilométrage incertain ?"
+      },
+      {
+        "type": "p",
+        "text": "Ne saisissez jamais un chiffre inventé. Un kilométrage faux peut se retourner contre le vendeur, et l’acheteur pourrait contester la vente. Quelques réflexes simples :"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "signalez la panne par écrit à l’acheteur, sur le certificat de cession ou dans un document de vente signé ;",
+          "conservez les factures d’entretien et les procès-verbaux de contrôle technique ;",
+          "en cas de doute, faites contrôler le véhicule par un garage avant la vente."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Acheteur : à quoi faut-il faire attention ?"
+      },
+      {
+        "type": "p",
+        "text": "Côté acheteur, le kilométrage saisi par le vendeur suivra le véhicule dans le SIV. Avant de payer, vérifiez que le chiffre du compteur correspond à celui inscrit sur le certificat de cession. Un écart, même faible, doit être corrigé tout de suite, devant le vendeur."
+      },
+      {
+        "type": "p",
+        "text": "Le coupon détachable de la carte grise vous permet ensuite de rouler en France pendant un mois, le temps d’obtenir votre nouvelle carte grise."
+      },
+      {
+        "type": "h2",
+        "text": "Questions fréquentes"
+      },
+      {
+        "type": "h3",
+        "text": "Le kilométrage est-il obligatoire pour une vente entre particuliers ?"
+      },
+      {
+        "type": "p",
+        "text": "Oui. Selon la FNA, l’obligation concerne notamment la déclaration de cession et le changement de titulaire, que la démarche soit faite par un particulier ou par un professionnel."
+      },
+      {
+        "type": "h3",
+        "text": "À partir de quand la saisie du kilométrage est-elle bloquante ?"
+      },
+      {
+        "type": "p",
+        "text": "À partir du 1er janvier 2027. Une vente signée fin décembre et déclarée en janvier devra donc comporter le kilométrage."
+      },
+      {
+        "type": "h3",
+        "text": "Le kilométrage change-t-il le prix de la carte grise ?"
+      },
+      {
+        "type": "p",
+        "text": "La note de la FNA relie le kilométrage au malus, pas aux autres taxes de la carte grise. Selon elle, un kilométrage annuel élevé pourra réduire le malus d’un véhicule d’occasion immatriculé pour la première fois en France."
+      },
+      {
+        "type": "h3",
+        "text": "Où noter le kilométrage le jour de la vente ?"
+      },
+      {
+        "type": "p",
+        "text": "Sur le certificat de cession et dans la déclaration en ligne sur le site de l’ANTS. Une photo datée du compteur complète utilement le dossier."
+      },
+      {
+        "type": "p",
+        "text": "Mis à jour le 27 décembre 2026. Sources : Fédération nationale de l’automobile, note « Réfaction du malus pour une 1re immatriculation : obligation de renseigner le kilométrage du véhicule dans le SIV » (18 novembre 2026, mise à jour le 21 décembre 2026) ; service-public.fr, fiche « Vendre ou donner son véhicule » (vérifiée le 13 octobre 2026) ; service-public.fr, fiche « Taxe sur les émissions de CO2 des véhicules de tourisme (malus CO2) »."
+      }
+    ]
+  },
+  {
     slug: 'prime-voiture-electrique-occasion',
     title: 'Prime voiture électrique d’occasion : qui y a droit ?',
     description:
