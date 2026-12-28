@@ -4,6 +4,173 @@
  */
 export const blogPosts = [
   {
+    "slug": "carte-grise-bloquee-ants",
+    "title": "Carte grise bloquée sur l’ANTS : que faire ?",
+    "description": "Carte grise bloquée sur l’ANTS : code de cession expiré, vente non déclarée, kilométrage manquant en 2027. Les solutions, l’aide gratuite et les recours.",
+    "date": "2026-12-28",
+    "keywords": [
+      "carte grise bloquée",
+      "carte grise bloquée ANTS",
+      "code de cession expiré",
+      "recours carte grise refusée",
+      "aide démarche carte grise"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "Carte grise bloquée sur l’ANTS : dans la plupart des cas, la solution existe sans repartir de zéro. Vous pouvez vous faire aider gratuitement dans un point numérique, passer par un garage habilité, ou contester un refus en ligne. Voici comment identifier la cause du blocage et la débloquer, étape par étape."
+      },
+      {
+        "type": "p",
+        "text": "Le sujet est d’actualité : à partir du 1er janvier 2027, selon une note de la Fédération nationale de l’automobile (FNA), une démarche de vente ou de changement de titulaire sans kilométrage sera bloquée dans le système d’immatriculation des véhicules (SIV). Mieux vaut donc connaître les bons réflexes."
+      },
+      {
+        "type": "h2",
+        "text": "Pourquoi une carte grise peut-elle être bloquée sur l’ANTS ?"
+      },
+      {
+        "type": "p",
+        "text": "Les démarches d’immatriculation se font en ligne, sur le site de l’Agence nationale des titres sécurisés (ANTS). Un blocage vient le plus souvent d’une information manquante ou incohérente. Les causes les plus courantes sont les suivantes :"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "le vendeur n’a pas encore déclaré la cession, ou l’a déclarée avec une erreur ;",
+          "le code de cession a expiré : il n’est valable que 15 jours ;",
+          "une donnée obligatoire manque, comme le kilométrage, qui deviendra bloquant dans le SIV au 1er janvier 2027 selon la FNA ;",
+          "un justificatif est illisible ou ne correspond pas aux informations saisies ;",
+          "la demande a été refusée par l’administration après examen."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Que faire si la carte grise est bloquée après un achat ?"
+      },
+      {
+        "type": "p",
+        "text": "Côté acheteur, commencez par vérifier ce que le vendeur a fait. Selon service-public.fr, le vendeur doit déclarer la vente sur le site de l’ANTS dans les 15 jours suivant la signature du certificat de cession. Il vous remet ensuite un code de cession, valable 15 jours, qui permet de demander votre carte grise."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Contactez le vendeur et demandez-lui s’il a bien déclaré la cession, et à quelle date.",
+          "Vérifiez que le code de cession est encore valable. S’il a expiré, voyez avec le vendeur ou avec un professionnel habilité comment reprendre la démarche.",
+          "Comparez les informations du certificat de cession (CERFA 15776) avec celles saisies en ligne : immatriculation, date et heure de la vente, identité, adresse et, à partir de 2027, kilométrage.",
+          "Si tout est correct mais que la démarche reste bloquée, passez par l’assistance ou par un professionnel habilité (voir plus bas)."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Pendant ce temps, le coupon détachable de l’ancienne carte grise, rempli et signé par le vendeur, vous permet de circuler en France pendant un mois."
+      },
+      {
+        "type": "h2",
+        "text": "Vendeur : comment éviter de bloquer l’acheteur ?"
+      },
+      {
+        "type": "p",
+        "text": "La majorité des blocages se prévient le jour de la vente. Un dossier complet et cohérent évite les allers-retours :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Remplissez le certificat de cession (CERFA 15776) en deux exemplaires, signés par les deux parties le jour de la vente.",
+          "Notez le kilométrage exact du compteur et gardez-en une photo datée.",
+          "Remettez un certificat de situation administrative de moins de 15 jours et, si le véhicule y est soumis, un contrôle technique de moins de 6 mois.",
+          "Déclarez la cession sur le site de l’ANTS sans attendre, avec les mêmes informations que sur le CERFA.",
+          "Transmettez le code de cession à l’acheteur dès sa réception."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "ActeDeVente.fr génère gratuitement le certificat de cession (CERFA 15776) et les documents de vente. Toutes les informations utiles, kilométrage compris, sont réunies au même endroit, ce qui limite les erreurs de saisie."
+      },
+      {
+        "type": "h2",
+        "text": "Qui peut faire la démarche à votre place ?"
+      },
+      {
+        "type": "p",
+        "text": "Si vous n’arrivez pas à faire la demande vous-même, deux solutions sont prévues, selon la fiche officielle relayée par justice.fr :"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Un proche, ou un médiateur d’un point numérique ou d’un espace France Services. Il utilise son propre compte ANTS et déclare agir en votre nom ; aucune procuration n’est nécessaire.",
+          "Un point numérique en préfecture ou en sous-préfecture, avec ordinateurs, imprimantes et scanners, et des médiateurs pour vous guider.",
+          "Un professionnel de l’automobile habilité par le ministère de l’Intérieur, par exemple un garage. Il peut faire un changement de titulaire, une déclaration d’achat ou de cession, un duplicata ou un certificat de situation administrative. Des frais de service sont facturés."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Comment contester un refus de carte grise ?"
+      },
+      {
+        "type": "p",
+        "text": "Si votre demande a été refusée, vous pouvez la contester. La fiche officielle prévoit deux niveaux :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Un recours gracieux auprès de l’ANTS, via son service en ligne, en vous connectant avec FranceConnect ou l’application France Identité.",
+          "Si la réponse ne vous satisfait pas, un courrier postal au ministère de l’Intérieur, à la Délégation à la sécurité routière."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Conservez toutes les pièces utiles pour appuyer votre recours : certificat de cession, ancienne carte grise barrée, justificatifs d’identité et de domicile, et toute capture d’écran du message de blocage."
+      },
+      {
+        "type": "h2",
+        "text": "Et si la carte grise n’arrive pas ?"
+      },
+      {
+        "type": "p",
+        "text": "Une fois la demande validée, la carte grise est envoyée par La Poste en lettre suivie. Vous pouvez suivre son avancement sur le site de l’ANTS. Si le suivi ne donne aucune information, utilisez le formulaire de contact en ligne de l’ANTS. Une fabrication lancée ne peut être ni accélérée ni arrêtée."
+      },
+      {
+        "type": "h2",
+        "text": "Questions fréquentes"
+      },
+      {
+        "type": "h3",
+        "text": "Combien de temps le code de cession est-il valable ?"
+      },
+      {
+        "type": "p",
+        "text": "15 jours, selon service-public.fr. Transmettez-le et utilisez-le sans attendre."
+      },
+      {
+        "type": "h3",
+        "text": "Faut-il une procuration pour qu’un proche fasse ma carte grise ?"
+      },
+      {
+        "type": "p",
+        "text": "Non. Le proche utilise son propre compte ANTS et déclare agir en votre nom."
+      },
+      {
+        "type": "h3",
+        "text": "Un garage peut-il débloquer ma carte grise ?"
+      },
+      {
+        "type": "p",
+        "text": "Un professionnel habilité par le ministère de l’Intérieur peut réaliser la démarche à votre place, moyennant des frais de service."
+      },
+      {
+        "type": "h3",
+        "text": "Le kilométrage peut-il bloquer ma carte grise ?"
+      },
+      {
+        "type": "p",
+        "text": "Oui à partir du 1er janvier 2027 : selon la FNA, l’absence de kilométrage bloquera notamment la déclaration de cession et le changement de titulaire."
+      },
+      {
+        "type": "p",
+        "text": "Mis à jour le 28 décembre 2026. Sources : service-public.fr, fiche « Vendre ou donner son véhicule » (vérifiée le 13 octobre 2026) ; justice.fr, fiches « Que faire lorsqu’on n’arrive pas à faire soi-même sa demande de carte grise ? » (mise à jour le 15 septembre 2025) et « Quels recours si une demande de carte grise n’aboutit pas ? » (mise à jour le 13 janvier 2025) ; Fédération nationale de l’automobile, note sur l’obligation de renseigner le kilométrage dans le SIV (mise à jour le 21 décembre 2026)."
+      }
+    ]
+  },
+  {
     "slug": "kilometrage-carte-grise-2027",
     "title": "Kilométrage carte grise 2027 : ce qui change à la vente",
     "description": "Kilométrage carte grise 2027 : dès le 1er janvier, sa saisie devient obligatoire et bloquante dans le SIV. Démarches concernées et étapes pour bien vendre.",
@@ -1261,7 +1428,7 @@ export const blogPosts = [
       { type: 'h2', text: 'Qu’est-ce qui change pour les Crit’Air 3 au 1er janvier 2027 ?' },
       {
         type: 'p',
-        text: 'Le point clé concerne le Grand Paris. La Ville de Paris indique que la période dite « pédagogique », pendant laquelle aucune sanction n’est appliquée, court jusqu’au 31 décembre 2026. Après cette date, la Métropole peut passer aux contrôles et aux amendes. Surveillez ses annonces officielles avant de vous déplacer.'
+        text: 'Le point clé concerne le Grand Paris. Le 18 décembre 2026, la Métropole du Grand Paris a annoncé reconduire la période dite « pédagogique » du 1er janvier au 31 décembre 2027 : aucune sanction ne sera appliquée au titre de la ZFE pendant toute l’année 2027. Les règles de circulation restent en vigueur, et le pass ZFE 24 heures reste disponible.'
       },
       {
         type: 'p',
@@ -1269,7 +1436,7 @@ export const blogPosts = [
       },
       {
         type: 'p',
-        text: 'Conséquence pour les vendeurs : en Île-de-France, la fin de la tolérance peut pousser davantage de propriétaires à vendre en même temps, ce qui augmente l’offre de Crit’Air 3 sur le marché. Vendre tôt, ou viser des acheteurs hors ZFE, est souvent plus efficace.'
+        text: 'Conséquence pour les vendeurs : en Île-de-France, la tolérance est prolongée d’un an, mais l’interdiction des Crit’Air 3 reste la règle. Viser des acheteurs hors ZFE reste souvent la stratégie la plus efficace.'
       },
       { type: 'h2', text: 'Comment vendre une voiture Crit’Air 3 : les étapes' },
       {
@@ -1333,7 +1500,7 @@ export const blogPosts = [
       },
       {
         type: 'p',
-        text: 'Sources : service-public.fr, fiche « Certificat qualité de l’air (vignette Crit’Air) » (vérifiée le 4 décembre 2026) ; entreprendre.service-public.fr, fiche « Zones à faibles émissions mobilité (ZFE-m) » ; service-public.fr, fiche « Carte grise : hériter d’un véhicule » (formalités de cession) ; Ville de Paris, page « Zone à faibles émissions métropolitaine : comment ça marche ? » ; Métropole de Lyon, zfe.grandlyon.com ; mieuxrespirerenville.gouv.fr, liste des ZFE françaises ; Eurométropole de Strasbourg, « ZFE : vers un report de l’interdiction des Crit’Air 3 » (8 octobre 2026).'
+        text: 'Sources : service-public.fr, fiche « Certificat qualité de l’air (vignette Crit’Air) » (vérifiée le 4 décembre 2026) ; entreprendre.service-public.fr, fiche « Zones à faibles émissions mobilité (ZFE-m) » ; service-public.fr, fiche « Carte grise : hériter d’un véhicule » (formalités de cession) ; Ville de Paris, page « Zone à faibles émissions métropolitaine : comment ça marche ? » ; Métropole de Lyon, zfe.grandlyon.com ; mieuxrespirerenville.gouv.fr, liste des ZFE françaises ; Eurométropole de Strasbourg, « ZFE : vers un report de l’interdiction des Crit’Air 3 » (8 octobre 2026) ; Métropole du Grand Paris, « ZFE : la Métropole du Grand Paris reconduit en 2027 la période pédagogique » (18 décembre 2026).'
       }
     ]
   },

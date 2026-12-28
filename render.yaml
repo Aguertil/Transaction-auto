@@ -196,6 +196,9 @@ services:
         source: /blog/prime-voiture-electrique-occasion
         destination: /blog/prime-voiture-electrique-occasion/index.html
       - type: rewrite
+        source: /blog/carte-grise-bloquee-ants
+        destination: /blog/carte-grise-bloquee-ants/index.html
+      - type: rewrite
         source: /blog/kilometrage-carte-grise-2027
         destination: /blog/kilometrage-carte-grise-2027/index.html
       - type: rewrite
