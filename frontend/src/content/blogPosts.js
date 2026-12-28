@@ -4,6 +4,132 @@
  */
 export const blogPosts = [
   {
+    slug: 'assurance-voiture-vendue',
+    title: 'Assurance voiture vendue : comment la résilier ?',
+    description:
+      'Assurance voiture vendue : contrat suspendu à minuit, résiliation sous 10 jours, remboursement, bonus conservé. Les démarches et le courrier à envoyer.',
+    date: '2026-12-23',
+    keywords: ['assurance voiture vendue', 'résilier assurance auto après vente', 'suspension assurance vente voiture', 'remboursement assurance voiture vendue', 'bonus malus après vente'],
+    content: [
+      {
+        type: 'p',
+        text: 'Quand vous vendez votre voiture, l’assurance auto n’est pas résiliée d’office : le contrat est suspendu à minuit le soir de la vente, puis vous pouvez le résilier avec un préavis de 10 jours. Sans démarche de votre part ni de l’assureur, il prend fin automatiquement six mois après la vente.'
+      },
+      {
+        type: 'p',
+        text: 'Les ventes entre particuliers sont nombreuses en fin d’année. Voici ce qu’il faut faire pour ne pas payer une assurance pour une voiture qui n’est plus à vous, et ce qu’il advient de votre bonus.'
+      },
+      { type: 'h2', text: 'Que devient l’assurance d’une voiture vendue ?' },
+      {
+        type: 'p',
+        text: 'L’article L121-11 du Code des assurances prévoit un régime spécial en cas de vente d’un véhicule. Le contrat est suspendu de plein droit à minuit, le soir du jour de la vente. Il n’est pas encore résilié : il est mis en pause.'
+      },
+      {
+        type: 'p',
+        text: 'Concrètement, à partir de 0 h le lendemain de la vente, votre ancienne voiture n’est plus couverte par votre contrat. L’acheteur doit donc avoir souscrit sa propre assurance avant de prendre la route à son nom. Conduire sans assurance est une infraction au Code de la route.'
+      },
+      {
+        type: 'p',
+        text: 'C’est pourquoi la date et l’heure de la vente inscrites sur le certificat de cession sont importantes : elles fixent le moment où la responsabilité passe du vendeur à l’acheteur.'
+      },
+      { type: 'h2', text: 'Comment résilier l’assurance de sa voiture vendue ?' },
+      {
+        type: 'p',
+        text: 'Pendant la suspension, vous pouvez résilier le contrat à tout moment. Selon la fiche de service-public.fr, voici les étapes :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Prévenez votre assureur de la vente par lettre recommandée ou par envoi recommandé électronique.',
+          'Indiquez vos coordonnées, le numéro de contrat, la date de la vente, la marque et l’immatriculation du véhicule.',
+          'Joignez une photocopie du certificat de cession (CERFA 15776) et gardez l’original.',
+          'Demandez la résiliation du contrat et le remboursement de la part de prime non utilisée.',
+          'La résiliation prend effet 10 jours après que l’assureur a reçu votre courrier.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Si vous avez souscrit votre contrat par internet, vous pouvez aussi le résilier en ligne, depuis le site ou l’application de l’assureur, grâce à la fonction de résiliation en trois clics.'
+      },
+      { type: 'h2', text: 'Que se passe-t-il si vous ne faites rien ?' },
+      {
+        type: 'p',
+        text: 'Si ni vous ni l’assureur ne résiliez le contrat, et s’il n’est pas remis en vigueur pour un autre véhicule, il prend fin automatiquement six mois après la date de la vente. Mieux vaut toutefois prévenir l’assureur rapidement : vous récupérez plus tôt la part de prime non consommée et vous évitez toute confusion en cas de sinistre causé par l’acheteur.'
+      },
+      { type: 'h2', text: 'Êtes-vous remboursé de l’assurance après la vente ?' },
+      {
+        type: 'p',
+        text: 'Oui, si vous avez payé votre prime au-delà de la date de résiliation. Selon service-public.fr, l’assureur vous rembourse la part de cotisation qui correspond à la période postérieure à la résiliation.'
+      },
+      {
+        type: 'p',
+        text: 'La loi interdit par ailleurs à l’assureur de vous réclamer une indemnité de résiliation dans ce cas.'
+      },
+      { type: 'h2', text: 'Résilier, suspendre ou transférer : quelle option choisir ?' },
+      {
+        type: 'p',
+        text: 'Vous n’êtes pas obligé de résilier. Trois options existent :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Résilier : vous n’avez pas de nouvelle voiture en vue. Le contrat s’arrête 10 jours après réception de votre courrier.',
+          'Suspendre : vous comptez racheter une voiture bientôt. Demandez expressément à reporter la prime non utilisée sur le futur véhicule. La garantie reprend à la signature d’un avenant.',
+          'Transférer : vous achetez une autre voiture tout de suite. L’assureur recalcule la prime. Il peut refuser si le nouveau véhicule augmente le risque.'
+        ]
+      },
+      { type: 'h2', text: 'Que devient votre bonus après la vente ?' },
+      {
+        type: 'p',
+        text: 'Votre coefficient bonus-malus vous appartient : il n’est pas lié à la voiture. Pendant une période sans assurance, il ne baisse plus, mais il n’est pas remis à zéro. Aucun texte ne fixe une durée de conservation précise : c’est le prochain assureur qui apprécie votre historique.'
+      },
+      { type: 'h2', text: 'Quelles démarches faire le jour de la vente ?' },
+      {
+        type: 'p',
+        text: 'L’assurance n’est qu’une étape. Pour une vente sereine, pensez aussi à :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Remplir et signer le certificat de cession en deux exemplaires, en notant l’heure de la vente.',
+          'Barrer la carte grise avec la mention « vendu le » suivie de la date et de votre signature.',
+          'Remettre le procès-verbal de contrôle technique de moins de six mois si la voiture a plus de quatre ans.',
+          'Déclarer la cession en ligne dans les 15 jours et transmettre le code de cession à l’acheteur.',
+          'Envoyer le courrier de résiliation à votre assureur.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli et les autres documents de la vente. Gardez-en une copie : elle servira de justificatif auprès de votre assureur.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Quand l’assurance d’une voiture vendue s’arrête-t-elle ?' },
+      {
+        type: 'p',
+        text: 'Le contrat est suspendu à minuit le soir de la vente. Il est résilié 10 jours après la réception de votre courrier par l’assureur, ou automatiquement six mois après la vente.'
+      },
+      { type: 'h3', text: 'Faut-il envoyer une lettre recommandée pour résilier ?' },
+      {
+        type: 'p',
+        text: 'Service-public.fr indique une lettre recommandée ou un envoi recommandé électronique. Un contrat souscrit en ligne peut aussi être résilié depuis l’espace client de l’assureur.'
+      },
+      { type: 'h3', text: 'L’acheteur peut-il rouler avec l’assurance du vendeur ?' },
+      {
+        type: 'p',
+        text: 'Non au-delà du jour de la vente : le contrat du vendeur est suspendu à minuit. L’acheteur doit être assuré à son nom avant de circuler.'
+      },
+      { type: 'h3', text: 'Perd-on son bonus si l’on vend sa voiture sans en racheter ?' },
+      {
+        type: 'p',
+        text: 'Non, le coefficient est conservé, mais il cesse de baisser pendant la période sans assurance. C’est le prochain assureur qui apprécie votre historique.'
+      },
+      {
+        type: 'p',
+        text: 'Mis à jour le 23 décembre 2026. Sources : Code des assurances, article L121-11 ; service-public.fr, fiche « Comment résilier l’assurance après avoir vendu son véhicule ? » (mise à jour le 27 février 2025) ; Institut national de la consommation, fiche « Vous résiliez votre contrat à la suite de la vente de votre véhicule » ; JeChange, article du 16 novembre 2026 sur le bonus après une vente.'
+      }
+    ]
+  },
+  {
     slug: 'prime-voiture-electrique-occasion',
     title: 'Prime voiture électrique d’occasion : qui y a droit ?',
     description:
