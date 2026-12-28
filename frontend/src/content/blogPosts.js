@@ -171,6 +171,293 @@ export const blogPosts = [
     ]
   },
   {
+    "slug": "kilometrage-carte-grise-2027",
+    "title": "Kilométrage carte grise 2027 : ce qui change à la vente",
+    "description": "Kilométrage carte grise 2027 : dès le 1er janvier, sa saisie devient obligatoire et bloquante dans le SIV. Démarches concernées et étapes pour bien vendre.",
+    "date": "2026-12-27",
+    "keywords": [
+      "kilométrage carte grise 2027",
+      "kilométrage obligatoire SIV",
+      "déclaration de cession kilométrage",
+      "vendre voiture 2027",
+      "changement de titulaire kilométrage"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "Kilométrage et carte grise : à partir du 1er janvier 2027, le kilométrage du véhicule devra obligatoirement être saisi dans le système d’immatriculation des véhicules (SIV) lors d’une vente. Sans ce chiffre, la démarche sera bloquée. Vendeurs et acheteurs ont donc tout intérêt à relever le compteur avec soin le jour de la transaction."
+      },
+      {
+        "type": "p",
+        "text": "Cette règle a été annoncée aux professionnels de l’automobile par la Fédération nationale de l’automobile (FNA) dans une note publiée le 18 novembre 2026 et mise à jour le 21 décembre. Voici ce qui change concrètement, et comment vendre sereinement en 2027."
+      },
+      {
+        "type": "h2",
+        "text": "Qu’est-ce qui change pour le kilométrage de la carte grise en 2027 ?"
+      },
+      {
+        "type": "p",
+        "text": "Jusqu’ici, le kilométrage était déjà demandé lors de la déclaration de cession en ligne. À partir du 1er janvier 2027, il devient une donnée obligatoire dans le SIV pour plusieurs opérations. Selon la FNA, l’absence de kilométrage « sera bloquant dans le SIV » : la démarche ne pourra tout simplement pas être validée."
+      },
+      {
+        "type": "p",
+        "text": "La règle vaut pour les démarches faites en ligne par les particuliers comme pour celles réalisées par les garages habilités."
+      },
+      {
+        "type": "h2",
+        "text": "Quelles démarches sont concernées ?"
+      },
+      {
+        "type": "p",
+        "text": "D’après la note de la FNA, six opérations d’immatriculation exigeront le kilométrage à partir de 2027 :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "le changement de titulaire de la carte grise, c’est-à-dire la carte grise de l’acheteur d’un véhicule d’occasion ;",
+          "la première immatriculation en France d’un véhicule d’occasion, par exemple un véhicule importé ;",
+          "le changement de locataire d’un véhicule en location ;",
+          "la modification des caractéristiques techniques du véhicule ;",
+          "la déclaration de cession, faite par le vendeur ;",
+          "la déclaration d’achat, faite par un professionnel qui rachète un véhicule."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "Pour un particulier, les deux démarches clés sont donc la déclaration de cession, côté vendeur, et la demande de carte grise, côté acheteur."
+      },
+      {
+        "type": "h2",
+        "text": "Pourquoi le kilométrage devient-il obligatoire ?"
+      },
+      {
+        "type": "p",
+        "text": "La FNA relie cette obligation au calcul du malus des véhicules d’occasion immatriculés pour la première fois en France. Depuis le 1er mars 2025, ce malus est réduit par un coefficient lié à l’âge du véhicule. Selon la FNA, une réduction supplémentaire s’ajoutera à partir du 1er janvier 2027 pour les véhicules qui ont beaucoup roulé : de 1 % à 3,5 %, lorsque la distance annuelle moyenne dépasse 20 000 km."
+      },
+      {
+        "type": "p",
+        "text": "Pour calculer cette distance moyenne, le kilométrage total doit être connu. D’où son enregistrement systématique dans le SIV. Pour la grande majorité des ventes entre particuliers d’un véhicule déjà immatriculé en France, aucun malus n’est dû : l’obligation sert alors surtout à fiabiliser l’historique du véhicule."
+      },
+      {
+        "type": "h2",
+        "text": "Comment vendre sa voiture en 2027 sans blocage ?"
+      },
+      {
+        "type": "p",
+        "text": "La démarche de vente reste la même qu’aujourd’hui. Il faut simplement être rigoureux sur le chiffre du compteur. Voici les étapes, telles que décrites par service-public.fr :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Relevez le kilométrage exact au moment de la vente, idéalement avec une photo datée du compteur.",
+          "Remplissez et signez le certificat de cession (CERFA 15776) en deux exemplaires, le jour de la vente : un pour l’acheteur, un pour le vendeur.",
+          "Barrez la carte grise et inscrivez « vendu le », avec la date, l’heure et votre signature, puis remettez-la à l’acheteur avec son coupon détachable rempli.",
+          "Remettez un certificat de situation administrative (HistoVec) de moins de 15 jours, et le procès-verbal de contrôle technique de moins de 6 mois si le véhicule y est soumis.",
+          "Déclarez la cession sur le site de l’ANTS dans les 15 jours suivant la signature, en indiquant la date et l’heure de la vente, l’adresse de l’acheteur et le kilométrage.",
+          "Transmettez à l’acheteur le code de cession, valable 15 jours, qui lui permet de demander sa carte grise."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "ActeDeVente.fr génère gratuitement le certificat de cession (CERFA 15776) et les documents de vente, avec un champ prévu pour noter le kilométrage. Vous gardez ainsi une trace écrite du chiffre convenu avec l’acheteur."
+      },
+      {
+        "type": "h2",
+        "text": "Que faire si le compteur est en panne ou le kilométrage incertain ?"
+      },
+      {
+        "type": "p",
+        "text": "Ne saisissez jamais un chiffre inventé. Un kilométrage faux peut se retourner contre le vendeur, et l’acheteur pourrait contester la vente. Quelques réflexes simples :"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "signalez la panne par écrit à l’acheteur, sur le certificat de cession ou dans un document de vente signé ;",
+          "conservez les factures d’entretien et les procès-verbaux de contrôle technique ;",
+          "en cas de doute, faites contrôler le véhicule par un garage avant la vente."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Acheteur : à quoi faut-il faire attention ?"
+      },
+      {
+        "type": "p",
+        "text": "Côté acheteur, le kilométrage saisi par le vendeur suivra le véhicule dans le SIV. Avant de payer, vérifiez que le chiffre du compteur correspond à celui inscrit sur le certificat de cession. Un écart, même faible, doit être corrigé tout de suite, devant le vendeur."
+      },
+      {
+        "type": "p",
+        "text": "Le coupon détachable de la carte grise vous permet ensuite de rouler en France pendant un mois, le temps d’obtenir votre nouvelle carte grise."
+      },
+      {
+        "type": "h2",
+        "text": "Questions fréquentes"
+      },
+      {
+        "type": "h3",
+        "text": "Le kilométrage est-il obligatoire pour une vente entre particuliers ?"
+      },
+      {
+        "type": "p",
+        "text": "Oui. Selon la FNA, l’obligation concerne notamment la déclaration de cession et le changement de titulaire, que la démarche soit faite par un particulier ou par un professionnel."
+      },
+      {
+        "type": "h3",
+        "text": "À partir de quand la saisie du kilométrage est-elle bloquante ?"
+      },
+      {
+        "type": "p",
+        "text": "À partir du 1er janvier 2027. Une vente signée fin décembre et déclarée en janvier devra donc comporter le kilométrage."
+      },
+      {
+        "type": "h3",
+        "text": "Le kilométrage change-t-il le prix de la carte grise ?"
+      },
+      {
+        "type": "p",
+        "text": "La note de la FNA relie le kilométrage au malus, pas aux autres taxes de la carte grise. Selon elle, un kilométrage annuel élevé pourra réduire le malus d’un véhicule d’occasion immatriculé pour la première fois en France."
+      },
+      {
+        "type": "h3",
+        "text": "Où noter le kilométrage le jour de la vente ?"
+      },
+      {
+        "type": "p",
+        "text": "Sur le certificat de cession et dans la déclaration en ligne sur le site de l’ANTS. Une photo datée du compteur complète utilement le dossier."
+      },
+      {
+        "type": "p",
+        "text": "Mis à jour le 27 décembre 2026. Sources : Fédération nationale de l’automobile, note « Réfaction du malus pour une 1re immatriculation : obligation de renseigner le kilométrage du véhicule dans le SIV » (18 novembre 2026, mise à jour le 21 décembre 2026) ; service-public.fr, fiche « Vendre ou donner son véhicule » (vérifiée le 13 octobre 2026) ; service-public.fr, fiche « Taxe sur les émissions de CO2 des véhicules de tourisme (malus CO2) »."
+      }
+    ]
+  },
+  {
+    slug: 'assurance-voiture-vendue',
+    title: 'Assurance voiture vendue : comment la résilier ?',
+    description:
+      'Assurance voiture vendue : contrat suspendu à minuit, résiliation sous 10 jours, remboursement, bonus conservé. Les démarches et le courrier à envoyer.',
+    date: '2026-12-23',
+    keywords: ['assurance voiture vendue', 'résilier assurance auto après vente', 'suspension assurance vente voiture', 'remboursement assurance voiture vendue', 'bonus malus après vente'],
+    content: [
+      {
+        type: 'p',
+        text: 'Quand vous vendez votre voiture, l’assurance auto n’est pas résiliée d’office : le contrat est suspendu à minuit le soir de la vente, puis vous pouvez le résilier avec un préavis de 10 jours. Sans démarche de votre part ni de l’assureur, il prend fin automatiquement six mois après la vente.'
+      },
+      {
+        type: 'p',
+        text: 'Les ventes entre particuliers sont nombreuses en fin d’année. Voici ce qu’il faut faire pour ne pas payer une assurance pour une voiture qui n’est plus à vous, et ce qu’il advient de votre bonus.'
+      },
+      { type: 'h2', text: 'Que devient l’assurance d’une voiture vendue ?' },
+      {
+        type: 'p',
+        text: 'L’article L121-11 du Code des assurances prévoit un régime spécial en cas de vente d’un véhicule. Le contrat est suspendu de plein droit à minuit, le soir du jour de la vente. Il n’est pas encore résilié : il est mis en pause.'
+      },
+      {
+        type: 'p',
+        text: 'Concrètement, à partir de 0 h le lendemain de la vente, votre ancienne voiture n’est plus couverte par votre contrat. L’acheteur doit donc avoir souscrit sa propre assurance avant de prendre la route à son nom. Conduire sans assurance est une infraction au Code de la route.'
+      },
+      {
+        type: 'p',
+        text: 'C’est pourquoi la date et l’heure de la vente inscrites sur le certificat de cession sont importantes : elles fixent le moment où la responsabilité passe du vendeur à l’acheteur.'
+      },
+      { type: 'h2', text: 'Comment résilier l’assurance de sa voiture vendue ?' },
+      {
+        type: 'p',
+        text: 'Pendant la suspension, vous pouvez résilier le contrat à tout moment. Selon la fiche de service-public.fr, voici les étapes :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Prévenez votre assureur de la vente par lettre recommandée ou par envoi recommandé électronique.',
+          'Indiquez vos coordonnées, le numéro de contrat, la date de la vente, la marque et l’immatriculation du véhicule.',
+          'Joignez une photocopie du certificat de cession (CERFA 15776) et gardez l’original.',
+          'Demandez la résiliation du contrat et le remboursement de la part de prime non utilisée.',
+          'La résiliation prend effet 10 jours après que l’assureur a reçu votre courrier.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'Si vous avez souscrit votre contrat par internet, vous pouvez aussi le résilier en ligne, depuis le site ou l’application de l’assureur, grâce à la fonction de résiliation en trois clics.'
+      },
+      { type: 'h2', text: 'Que se passe-t-il si vous ne faites rien ?' },
+      {
+        type: 'p',
+        text: 'Si ni vous ni l’assureur ne résiliez le contrat, et s’il n’est pas remis en vigueur pour un autre véhicule, il prend fin automatiquement six mois après la date de la vente. Mieux vaut toutefois prévenir l’assureur rapidement : vous récupérez plus tôt la part de prime non consommée et vous évitez toute confusion en cas de sinistre causé par l’acheteur.'
+      },
+      { type: 'h2', text: 'Êtes-vous remboursé de l’assurance après la vente ?' },
+      {
+        type: 'p',
+        text: 'Oui, si vous avez payé votre prime au-delà de la date de résiliation. Selon service-public.fr, l’assureur vous rembourse la part de cotisation qui correspond à la période postérieure à la résiliation.'
+      },
+      {
+        type: 'p',
+        text: 'La loi interdit par ailleurs à l’assureur de vous réclamer une indemnité de résiliation dans ce cas.'
+      },
+      { type: 'h2', text: 'Résilier, suspendre ou transférer : quelle option choisir ?' },
+      {
+        type: 'p',
+        text: 'Vous n’êtes pas obligé de résilier. Trois options existent :'
+      },
+      {
+        type: 'ul',
+        items: [
+          'Résilier : vous n’avez pas de nouvelle voiture en vue. Le contrat s’arrête 10 jours après réception de votre courrier.',
+          'Suspendre : vous comptez racheter une voiture bientôt. Demandez expressément à reporter la prime non utilisée sur le futur véhicule. La garantie reprend à la signature d’un avenant.',
+          'Transférer : vous achetez une autre voiture tout de suite. L’assureur recalcule la prime. Il peut refuser si le nouveau véhicule augmente le risque.'
+        ]
+      },
+      { type: 'h2', text: 'Que devient votre bonus après la vente ?' },
+      {
+        type: 'p',
+        text: 'Votre coefficient bonus-malus vous appartient : il n’est pas lié à la voiture. Pendant une période sans assurance, il ne baisse plus, mais il n’est pas remis à zéro. Aucun texte ne fixe une durée de conservation précise : c’est le prochain assureur qui apprécie votre historique.'
+      },
+      { type: 'h2', text: 'Quelles démarches faire le jour de la vente ?' },
+      {
+        type: 'p',
+        text: 'L’assurance n’est qu’une étape. Pour une vente sereine, pensez aussi à :'
+      },
+      {
+        type: 'ol',
+        items: [
+          'Remplir et signer le certificat de cession en deux exemplaires, en notant l’heure de la vente.',
+          'Barrer la carte grise avec la mention « vendu le » suivie de la date et de votre signature.',
+          'Remettre le procès-verbal de contrôle technique de moins de six mois si la voiture a plus de quatre ans.',
+          'Déclarer la cession en ligne dans les 15 jours et transmettre le code de cession à l’acheteur.',
+          'Envoyer le courrier de résiliation à votre assureur.'
+        ]
+      },
+      {
+        type: 'p',
+        text: 'ActeDeVente.fr génère gratuitement le certificat de cession CERFA 15776 pré-rempli et les autres documents de la vente. Gardez-en une copie : elle servira de justificatif auprès de votre assureur.'
+      },
+      { type: 'h2', text: 'Questions fréquentes' },
+      { type: 'h3', text: 'Quand l’assurance d’une voiture vendue s’arrête-t-elle ?' },
+      {
+        type: 'p',
+        text: 'Le contrat est suspendu à minuit le soir de la vente. Il est résilié 10 jours après la réception de votre courrier par l’assureur, ou automatiquement six mois après la vente.'
+      },
+      { type: 'h3', text: 'Faut-il envoyer une lettre recommandée pour résilier ?' },
+      {
+        type: 'p',
+        text: 'Service-public.fr indique une lettre recommandée ou un envoi recommandé électronique. Un contrat souscrit en ligne peut aussi être résilié depuis l’espace client de l’assureur.'
+      },
+      { type: 'h3', text: 'L’acheteur peut-il rouler avec l’assurance du vendeur ?' },
+      {
+        type: 'p',
+        text: 'Non au-delà du jour de la vente : le contrat du vendeur est suspendu à minuit. L’acheteur doit être assuré à son nom avant de circuler.'
+      },
+      { type: 'h3', text: 'Perd-on son bonus si l’on vend sa voiture sans en racheter ?' },
+      {
+        type: 'p',
+        text: 'Non, le coefficient est conservé, mais il cesse de baisser pendant la période sans assurance. C’est le prochain assureur qui apprécie votre historique.'
+      },
+      {
+        type: 'p',
+        text: 'Mis à jour le 23 décembre 2026. Sources : Code des assurances, article L121-11 ; service-public.fr, fiche « Comment résilier l’assurance après avoir vendu son véhicule ? » (mise à jour le 27 février 2025) ; Institut national de la consommation, fiche « Vous résiliez votre contrat à la suite de la vente de votre véhicule » ; JeChange, article du 16 novembre 2026 sur le bonus après une vente.'
+      }
+    ]
+  },
+  {
     slug: 'prime-voiture-electrique-occasion',
     title: 'Prime voiture électrique d’occasion : qui y a droit ?',
     description:
