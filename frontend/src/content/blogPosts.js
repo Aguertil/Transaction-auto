@@ -4,6 +4,179 @@
  */
 export const blogPosts = [
   {
+    "slug": "fraude-compteur-kilometrique",
+    "title": "Fraude au compteur kilométrique : comment la repérer ?",
+    "description": "Fraude au compteur kilométrique : les signes qui doivent alerter, les vérifications à faire avant d’acheter, ce qui change en 2027 et vos recours.",
+    "date": "2026-12-30",
+    "keywords": [
+      "fraude compteur kilométrique",
+      "compteur trafiqué",
+      "kilométrage voiture occasion",
+      "kilométrage non garanti",
+      "tromperie voiture occasion"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "La fraude au compteur kilométrique reste le piège numéro un de l’occasion : la DGCCRF la décrit comme la fraude la plus répandue dans la vente de voitures d’occasion. Pour s’en protéger, il faut croiser le chiffre du compteur avec les documents du véhicule, exiger un kilométrage écrit sur le certificat de cession et vérifier l’historique officiel avant de payer."
+      },
+      {
+        "type": "p",
+        "text": "Le sujet prend un relief particulier au 1er janvier 2027. Selon une note de la Fédération nationale de l’automobile (FNA), le kilométrage devra obligatoirement être saisi dans le système d’immatriculation des véhicules (SIV) lors d’une vente, faute de quoi la démarche sera bloquée. Chaque changement de propriétaire laissera donc une trace du kilométrage déclaré."
+      },
+      {
+        "type": "h2",
+        "text": "Qu’est-ce que la fraude au compteur kilométrique ?"
+      },
+      {
+        "type": "p",
+        "text": "La fraude consiste à faire baisser artificiellement le chiffre affiché au compteur pour faire paraître le véhicule moins usé, et donc le vendre plus cher. Elle peut s’accompagner de faux documents : la DGCCRF signale des factures falsifiées destinées à justifier un kilométrage plus faible."
+      },
+      {
+        "type": "p",
+        "text": "Lors d’une vaste campagne de contrôles menée en 2018 auprès de 1 676 professionnels de l’automobile, la DGCCRF a relevé des anomalies dans 63 % des établissements. Les compteurs trafiqués revenaient régulièrement, en particulier chez des revendeurs indépendants et dans les zones frontalières."
+      },
+      {
+        "type": "h2",
+        "text": "Comment repérer un compteur kilométrique trafiqué ?"
+      },
+      {
+        "type": "p",
+        "text": "Aucun indice ne suffit seul, mais plusieurs vérifications croisées permettent de détecter une incohérence :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Notez le kilométrage affiché au compteur dès le début de la visite.",
+          "Comparez-le avec le carnet d’entretien et les factures : chaque intervention mentionne en général le kilométrage du jour, et les chiffres doivent progresser de façon régulière.",
+          "Demandez les procès-verbaux des contrôles techniques précédents et comparez-les avec les autres documents.",
+          "Consultez l’historique du véhicule sur HistoVec, le service gratuit du ministère de l’Intérieur.",
+          "Regardez l’usure du véhicule : volant, pédales, siège conducteur et levier de vitesses doivent être cohérents avec le kilométrage annoncé.",
+          "Méfiez-vous des mentions « première main » non justifiées : la DGCCRF rappelle qu’elles doivent s’appuyer sur des documents formels."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "En cas de doute sérieux, faites examiner la voiture par un garage ou un expert avant de signer."
+      },
+      {
+        "type": "h2",
+        "text": "Que doit indiquer le vendeur sur le kilométrage ?"
+      },
+      {
+        "type": "p",
+        "text": "Les règles diffèrent selon le type de vendeur, d’après le site du ministère de l’Économie :"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Un professionnel doit afficher le kilométrage parcouru depuis la première immatriculation, et ses documents de vente doivent mentionner le kilométrage total parcouru ou la mention « non garanti ».",
+          "Entre particuliers, le certificat de cession doit indiquer le kilométrage du véhicule.",
+          "Dans les deux cas, le procès-verbal de contrôle technique est obligatoire pour un véhicule de plus de quatre ans : il doit dater de moins de six mois."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "La DGCCRF constate souvent l’absence de kilométrage sur le certificat de cession, alors que cette mention est obligatoire. Refusez de signer un certificat incomplet."
+      },
+      {
+        "type": "h2",
+        "text": "Pourquoi le kilométrage dans le SIV change-t-il la donne en 2027 ?"
+      },
+      {
+        "type": "p",
+        "text": "D’après la FNA, à partir du 1er janvier 2027, six démarches d’immatriculation exigeront le kilométrage, dont la déclaration de cession du vendeur et le changement de titulaire de l’acheteur. Sans ce chiffre, la démarche ne pourra pas aboutir."
+      },
+      {
+        "type": "p",
+        "text": "Pour l’acheteur, c’est une sécurité supplémentaire : le kilométrage déclaré à chaque vente sera enregistré. Pour le vendeur honnête, c’est une raison de plus de relever le compteur avec précision le jour de la vente et d’en garder une preuve, comme une photo datée."
+      },
+      {
+        "type": "h2",
+        "text": "Vendeur : comment se protéger de toute accusation ?"
+      },
+      {
+        "type": "p",
+        "text": "Un vendeur de bonne foi a intérêt à documenter le kilométrage, surtout s’il a lui-même acheté la voiture d’occasion :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Indiquez le kilométrage exact sur le certificat de cession (CERFA 15776), signé par les deux parties.",
+          "Photographiez le compteur le jour de la vente.",
+          "Remettez le carnet d’entretien, les factures et le contrôle technique.",
+          "Si vous avez un doute sur l’historique, écrivez « kilométrage non garanti » plutôt que d’affirmer un chiffre que vous ne pouvez pas prouver."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "ActeDeVente.fr génère gratuitement le certificat de cession (CERFA 15776) et les documents de vente, avec un champ dédié au kilométrage. Vous gardez ainsi une trace écrite et signée du chiffre convenu."
+      },
+      {
+        "type": "h2",
+        "text": "Que faire si vous découvrez une fraude au compteur après l’achat ?"
+      },
+      {
+        "type": "p",
+        "text": "L’Institut national de la consommation (INC) recommande une démarche progressive :"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Rassemblez les preuves : annonce, certificat de cession, factures, contrôles techniques, historique HistoVec, avis d’un expert.",
+          "Cherchez d’abord un accord amiable avec le vendeur.",
+          "À défaut, envoyez-lui une lettre recommandée demandant une réparation ou un remboursement.",
+          "Signalez les faits à la DDPP de votre département ou de celui du vendeur, ou sur la plateforme SignalConso de la DGCCRF.",
+          "Si aucune solution amiable n’est trouvée, déposez plainte pour tromperie."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "La tromperie sur les qualités substantielles d’un véhicule est un délit prévu par le Code de la consommation. L’INC rappelle que tout vendeur, professionnel ou particulier, doit informer l’acheteur sur les qualités et les défauts du véhicule."
+      },
+      {
+        "type": "h2",
+        "text": "Questions fréquentes"
+      },
+      {
+        "type": "h3",
+        "text": "Le kilométrage est-il obligatoire sur le certificat de cession ?"
+      },
+      {
+        "type": "p",
+        "text": "Oui. Le site du ministère de l’Économie indique que, pour une vente entre particuliers, le certificat de cession doit mentionner le kilométrage."
+      },
+      {
+        "type": "h3",
+        "text": "HistoVec indique-t-il le kilométrage ?"
+      },
+      {
+        "type": "p",
+        "text": "HistoVec présente l’historique connu du ministère de l’Intérieur : date de première immatriculation, changements de propriétaire, caractéristiques techniques. La DGCCRF précise qu’il ne contient que les informations connues de l’administration : il ne remplace pas la vérification des factures et des contrôles techniques."
+      },
+      {
+        "type": "h3",
+        "text": "Que signifie « kilométrage non garanti » ?"
+      },
+      {
+        "type": "p",
+        "text": "Le vendeur indique qu’il ne peut pas certifier le chiffre du compteur. Cette mention doit alerter l’acheteur et justifier des vérifications supplémentaires, voire une négociation du prix."
+      },
+      {
+        "type": "h3",
+        "text": "Où signaler une fraude au compteur ?"
+      },
+      {
+        "type": "p",
+        "text": "Sur SignalConso, la plateforme de la DGCCRF, ou auprès de la DDPP de votre département."
+      },
+      {
+        "type": "p",
+        "text": "Mis à jour le 30 décembre 2026. Sources : DGCCRF, « Vente de voitures d’occasion : gare aux tromperies » (13 mai 2020) ; economie.gouv.fr, « Véhicules d’occasion : cinq conseils pour acheter sereinement » (1er septembre 2025) ; INC, fiche « Vous avez été trompé(e) sur l’état réel du véhicule que vous venez d’acheter d’occasion » ; Fédération nationale de l’automobile, note sur l’obligation de renseigner le kilométrage dans le SIV (mise à jour le 21 décembre 2026)."
+      }
+    ]
+  },
+  {
     "slug": "carte-grise-bloquee-ants",
     "title": "Carte grise bloquée sur l’ANTS : que faire ?",
     "description": "Carte grise bloquée sur l’ANTS : code de cession expiré, vente non déclarée, kilométrage manquant en 2027. Les solutions, l’aide gratuite et les recours.",
